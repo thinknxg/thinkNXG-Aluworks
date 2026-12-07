@@ -13,7 +13,7 @@ COMPONENT_FIELDS = [
 
 
 def exchange_rate(from_currency, to_currency, on_date):
-	"""ERPNext exchange rate on a date: 1 for the same currency, 0 when none is recorded."""
+	"""thinkNXG ERP exchange rate on a date: 1 for the same currency, 0 when none is recorded."""
 	if not from_currency or not to_currency:
 		return 0.0
 	if from_currency == to_currency:

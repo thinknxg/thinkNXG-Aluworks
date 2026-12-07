@@ -7,9 +7,9 @@ This is the final phase. It adds no new business documents; it reads what Phases
 | Question | Decision |
 |---|---|
 | Scope | Management dashboards and KPIs; opening-wise traceability; go-live tools; hardening and handover |
-| Dashboards | Standard Frappe Number Cards and Dashboard Charts on the Aluworks workspace |
+| Dashboards | Standard thinkNXG Number Cards and Dashboard Charts on the Aluworks workspace |
 | Mobile | None. Desktop only |
-| Data import | Frappe's own Data Import and ERPNext Stock Reconciliation (no custom importer) |
+| Data import | thinkNXG's own Data Import and thinkNXG ERP Stock Reconciliation (no custom importer) |
 
 ## 2. What it does
 
@@ -35,7 +35,7 @@ flowchart LR
 ## 4. Assumptions
 
 1. Dashboards across all Companies are acceptable; per-Company cards can be added with a Company filter later.
-2. Number Cards and charts respect the viewing user's document permissions in Frappe; a role without read on a DocType sees an error on that card, so give each role a suitable workspace view.
+2. Number Cards and charts respect the viewing user's document permissions in thinkNXG; a role without read on a DocType sees an error on that card, so give each role a suitable workspace view.
 3. The trace reads existing links (Sales Order Item `nxg_project_opening`, quotation item `project_opening`, production opening, QC inspection, dispatch line, installation opening, warranty). Records created outside the app are not traced.
 4. The go-live thresholds are judgement calls and are advice, not enforcement.
 5. Opening data and stock are loaded with Data Import and Stock Reconciliation; this app ships no importer.
@@ -72,5 +72,5 @@ None added. CAD/CNC, machines and tax authorities remain as stated in Phases 3, 
 
 ## 10. What was checked, and what was not
 
-Checked: structural validator against the Frappe and ERPNext source (5,872 checks, 0 failures), 411 pure unit tests plus drawing-editor JS tests, report and card JSON shape.
+Checked: structural validator against the thinkNXG and thinkNXG ERP source (5,872 checks, 0 failures), 411 pure unit tests plus drawing-editor JS tests, report and card JSON shape.
 Not checked: **nothing in this app has been run on a live bench**. That includes all integration tests, the delivery-note mapping, account and VAT template creation, and the dashboard rendering. Treat 1.0.0 as complete in scope and unproven in operation until the checklist above has been run.

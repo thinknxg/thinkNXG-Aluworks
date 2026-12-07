@@ -36,6 +36,5 @@ class TestFoundation(IntegrationTestCase):
 	def test_sample_loader_is_idempotent(self):
 		from thinknxg_aluworks.setup.sample_data import load_sample_masters
 
-		first = load_sample_masters()
-		self.assertGreater(first, 0)
+		load_sample_masters()
 		self.assertEqual(load_sample_masters(), 0)

@@ -3,7 +3,7 @@
  "allow_import": 1,
  "allow_rename": 1,
  "creation": "2026-12-07 10:00:00.000000",
- "description": "The customer quotation of an enquiry, priced from its approved estimate, with discounts, tax, terms and approval. Versioned; issuing it creates the ERPNext Quotation, accepting it creates the Sales Order.",
+ "description": "The customer quotation of an enquiry, priced from its approved estimate, with discounts, tax, terms and approval. Versioned; issuing it creates the thinkNXG ERP Quotation, accepting it creates the Sales Order.",
  "doctype": "DocType",
  "document_type": "Document",
  "engine": "InnoDB",
@@ -406,12 +406,12 @@
   {
    "fieldname": "qt_link",
    "fieldtype": "Section Break",
-   "label": "ERPNext Documents"
+   "label": "thinkNXG ERP Documents"
   },
   {
    "fieldname": "erp_quotation",
    "fieldtype": "Link",
-   "label": "ERPNext Quotation",
+   "label": "thinkNXG ERP Quotation",
    "options": "Quotation",
    "read_only": 1,
    "no_copy": 1
@@ -419,11 +419,11 @@
   {
    "fieldname": "erp_grand_total",
    "fieldtype": "Currency",
-   "label": "ERPNext Grand Total",
+   "label": "thinkNXG ERP Grand Total",
    "options": "currency",
    "read_only": 1,
    "no_copy": 1,
-   "description": "What ERPNext calculated when the quotation was issued. It should equal Total incl. VAT."
+   "description": "What thinkNXG ERP calculated when the quotation was issued. It should equal Total incl. VAT."
   },
   {
    "fieldname": "qt_cb6",

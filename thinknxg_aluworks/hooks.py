@@ -30,18 +30,20 @@ before_install = "thinknxg_aluworks.install.before_install"
 after_install = "thinknxg_aluworks.install.after_install"
 after_migrate = "thinknxg_aluworks.install.after_migrate"
 
-doctype_js = {"Lead": "public/js/lead.js", "Sales Order": "public/js/sales_order.js"}
+doctype_js = {"Lead": "public/js/lead.js", "Sales Order": "public/js/sales_order.js", "Sales Invoice": "public/js/sales_invoice.js"}
 
 scheduler_events = {
 	"daily": [
 		"thinknxg_aluworks.aluworks_crm.reminders.send_followup_reminders",
 		"thinknxg_aluworks.quotation.expiry.expire_quotations",
 		"thinknxg_aluworks.procurement.service.refresh_planned",
+		"thinknxg_aluworks.aftersales.service.expire_warranties",
 	],
 }
 
 doc_events = {
 	"Lead": {"on_update": "thinknxg_aluworks.prospecting.service.lead_saved"},
+	"Sales Invoice": {"on_cancel": "thinknxg_aluworks.einvoice.service.invoice_cancelled"},
 	"Sales Order": {"on_cancel": [
 		"thinknxg_aluworks.procurement.service.sales_order_cancelled",
 		"thinknxg_aluworks.production.service.sales_order_cancelled",

@@ -1,7 +1,7 @@
 {
  "actions": [],
  "creation": "2026-12-07 10:00:00.000000",
- "description": "One material of one opening, in the stock unit of its ERPNext Item, with the quantity reserved for it.",
+ "description": "One material of one opening, in the stock unit of its thinkNXG ERP Item, with the quantity reserved for it.",
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [

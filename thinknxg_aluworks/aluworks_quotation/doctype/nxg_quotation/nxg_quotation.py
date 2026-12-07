@@ -137,6 +137,10 @@ class NXGQuotation(Document):
 			self.append("items", {k: row.get(k) for k in self.ITEM_KEYS})
 
 	def price(self):
+		with pricing.precision(service.currency_digits(self.company)):
+			self._price()
+
+	def _price(self):
 		throw_if_errors(pricing.quotation_errors(self.as_dict() | {"items": [r.as_dict() for r in self.items]}), _("Quotation Error"))
 		lines, totals = pricing.price_quotation([r.as_dict() for r in self.items], self.additional_discount_percent)
 		for row, line in zip(self.items, lines):
@@ -203,7 +207,7 @@ class NXGQuotation(Document):
 		erp = service.create_erp_quotation(self)
 		if not vat.vat_matches(self.tax_total, erp["total_taxes_and_charges"]):
 			frappe.msgprint(
-				_("ERPNext calculated VAT {0} but this quotation shows {1}. Check the tax template and the item tax settings before sending it.").format(
+				_("thinkNXG ERP calculated VAT {0} but this quotation shows {1}. Check the tax template and the item tax settings before sending it.").format(
 					erp["total_taxes_and_charges"], self.tax_total),
 				indicator="red", title=_("VAT differs"),
 			)

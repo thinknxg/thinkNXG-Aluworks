@@ -120,7 +120,7 @@ def check_lead_unique(enquiry):
 
 
 def ensure_contact(customer, enq):
-	"""A Contact for the enquiry's contact person, unless the Customer already has one (ERPNext copies the Lead's)."""
+	"""A Contact for the enquiry's contact person, unless the Customer already has one (thinkNXG ERP copies the Lead's)."""
 	if not (enq.contact_person or enq.mobile_no or enq.email_id):
 		return
 	if frappe.db.exists("Dynamic Link", {"link_doctype": "Customer", "link_name": customer, "parenttype": "Contact"}):
@@ -136,7 +136,7 @@ def ensure_contact(customer, enq):
 
 
 def convert_prospect(prospect, lead=None):
-	"""Create the Customer of a Prospect (once). Mirrors ERPNext's own conversion, without needing Customer create rights.
+	"""Create the Customer of a Prospect (once). Mirrors thinkNXG ERP's own conversion, without needing Customer create rights.
 
 	The Customer is linked to the Prospect, and to the Lead when the Prospect has one lead or `lead` is given."""
 	existing = frappe.db.get_value("Customer", {"prospect_name": prospect}, "name")

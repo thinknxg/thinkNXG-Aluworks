@@ -172,7 +172,7 @@ class TestNXGMaterialRequirement(IntegrationTestCase):
 		profile = next(l for l in doc.lines if l.material_kind == "Profile" and l.status == "Stock")
 		doc.plan_materials()
 		before = next(r for r in doc.items if r.item == profile.item).shortage_qty
-		self._set_stock(profile.item, 1000)
+		self._set_stock(profile.item, 1000000)
 		self.assertGreaterEqual(refresh_planned(), 1)
 		doc.reload()
 		self.assertEqual(next(r for r in doc.items if r.item == profile.item).shortage_qty, 0)

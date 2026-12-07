@@ -34,7 +34,7 @@ frappe.ui.form.on("NXG Quotation", {
     }
     if ((s === "Approved" || (s === "Draft" && !frm.doc.approval_required)) && !frm.is_dirty()) {
       frm.add_custom_button(__("Issue to Customer"), () =>
-        frappe.confirm(__("Create the ERPNext Quotation and mark this version Issued? Earlier issued versions are superseded."), () => nxg_q_call(frm, "issue_quotation")))
+        frappe.confirm(__("Create the thinkNXG ERP Quotation and mark this version Issued? Earlier issued versions are superseded."), () => nxg_q_call(frm, "issue_quotation")))
         .addClass("btn-primary");
     }
     if (s === "Issued") {
@@ -48,7 +48,7 @@ frappe.ui.form.on("NXG Quotation", {
     }
     frm.add_custom_button(__("New Version"), () => frappe.call({ method: "thinknxg_aluworks.api.quotation.new_version", args: { quotation: frm.doc.name } })
       .then((r) => { frappe.model.sync(r.message); frappe.set_route("Form", "NXG Quotation", r.message.name); }), __("Actions"));
-    if (frm.doc.erp_quotation) frm.add_custom_button(__("ERPNext Quotation"), () => frappe.set_route("Form", "Quotation", frm.doc.erp_quotation), __("View"));
+    if (frm.doc.erp_quotation) frm.add_custom_button(__("thinkNXG ERP Quotation"), () => frappe.set_route("Form", "Quotation", frm.doc.erp_quotation), __("View"));
     if (frm.doc.sales_order) frm.add_custom_button(__("Sales Order"), () => frappe.set_route("Form", "Sales Order", frm.doc.sales_order), __("View"));
     if (frm.doc.quotation_to && frm.doc.party_name) frm.add_custom_button(__(frm.doc.quotation_to), () => frappe.set_route("Form", frm.doc.quotation_to, frm.doc.party_name), __("View"));
     frm.add_custom_button(__("Estimate"), () => frappe.set_route("Form", "NXG Estimate", frm.doc.estimate), __("View"));

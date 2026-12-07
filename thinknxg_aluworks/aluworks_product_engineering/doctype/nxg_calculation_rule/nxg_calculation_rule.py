@@ -38,7 +38,7 @@ class NXGCalculationRule(Document):
 				frappe.throw(_("Series {0} belongs to {1}, not {2}").format(self.product_series, system, self.product_system))
 		if not self.disabled:
 			filters = {
-				"product_system": self.product_system, "product_series": self.product_series or "",
+				"product_system": self.product_system, "product_series": self.product_series or ["is", "not set"],
 				"applies_to": self.applies_to, "disabled": 0, "name": ["!=", self.name or ""],
 			}
 			duplicate = frappe.db.get_value("NXG Calculation Rule", filters)

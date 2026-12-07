@@ -43,9 +43,9 @@ Exact rights per DocType: see `PERMISSIONS.md`.
 
 ## Setting up a site (go-live)
 
-1. Create Companies and Warehouses in ERPNext; create an NXG Tax Profile per Company and run Set Up VAT Templates (Oman, UAE, KSA, Bahrain defaults; confirm rates with your accountant).
+1. Create Companies and Warehouses in thinkNXG ERP; create an NXG Tax Profile per Company and run Set Up VAT Templates (Oman, UAE, KSA, Bahrain defaults; confirm rates with your accountant).
 2. Load masters: product systems, profiles, hardware, glass, colours, layouts, calculation rules. Use **Data Import** (Download Template) for bulk lists. Link each profile, hardware and glass record to a stock Item.
-3. Load opening stock with ERPNext **Stock Reconciliation**.
+3. Load opening stock with thinkNXG ERP **Stock Reconciliation**.
 4. Create QC templates, warranty terms, the service Item, and set them in Aluworks Settings.
 5. Create users and assign roles.
 6. Run **NXG Go-Live Check** until there are no Fails (read each Warn).

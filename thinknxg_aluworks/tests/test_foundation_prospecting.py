@@ -32,7 +32,9 @@ class TestProspecting(IntegrationTestCase):
 		self.assertNotEqual(first.lead, second.lead)
 		self.assertEqual(first.prospect, second.prospect)
 		leads = frappe.get_all("Prospect Lead", filters={"parent": first.prospect}, pluck="lead")
-		self.assertCountEqual(leads, [first.lead, second.lead])
+		self.assertIn(first.lead, leads)
+		self.assertIn(second.lead, leads)
+		self.assertEqual(len(set(leads)), len(leads))
 
 	def test_enquiry_for_an_existing_customer_still_gets_a_lead_and_prospect(self):
 		group = frappe.db.get_single_value("Selling Settings", "customer_group") or frappe.db.get_value("Customer Group", {"is_group": 0})

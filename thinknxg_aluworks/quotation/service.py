@@ -1,4 +1,4 @@
-"""Database-backed quotation work: reads the approved estimate, creates the ERPNext Quotation and Sales Order."""
+"""Database-backed quotation work: reads the approved estimate, creates the thinkNXG ERP Quotation and Sales Order."""
 
 import frappe
 from frappe import _
@@ -22,6 +22,12 @@ def limits():
 		"max_discount": flt(settings.max_discount_percent), "min_margin": flt(settings.min_margin_percent),
 		"validity_days": int(settings.quotation_validity_days or 30),
 	}
+
+
+def currency_digits(company):
+	"""Decimals of the Company currency, as thinkNXG ERP rounds its own Quotation (3 for OMR, 2 for AED)."""
+	currency = frappe.get_cached_value("Company", company, "default_currency") if company else None
+	return int(frappe.get_precision("Quotation", "total", currency=currency) or 3)
 
 
 def default_tax_template(company):
@@ -49,7 +55,7 @@ def template_rows(template):
 
 
 def ensure_opening_item():
-	"""The one non-stock sales item that every opening line of an ERPNext quotation uses."""
+	"""The one non-stock sales item that every opening line of an thinkNXG ERP quotation uses."""
 	if frappe.db.exists("Item", OPENING_ITEM):
 		return OPENING_ITEM
 	group = "Finished Windows and Doors" if frappe.db.exists("Item Group", "Finished Windows and Doors") else "All Item Groups"
@@ -68,11 +74,11 @@ def selling_price_list(currency):
 
 
 def create_erp_quotation(doc):
-	"""A submitted ERPNext Quotation carrying the NXG quotation's lines, discounts, tax template and terms."""
+	"""A submitted thinkNXG ERP Quotation carrying the NXG quotation's lines, discounts, tax template and terms."""
 	item_code = ensure_opening_item()
 	price_list = selling_price_list(doc.currency)
 	if not price_list:
-		frappe.throw(_("There is no enabled selling Price List in {0}. Create one so the ERPNext Quotation can be issued.").format(doc.currency))
+		frappe.throw(_("There is no enabled selling Price List in {0}. Create one so the thinkNXG ERP Quotation can be issued.").format(doc.currency))
 	items = [
 		{
 			"item_code": item_code, "item_name": row.opening_ref or item_code, "description": row.description or row.opening_ref, "qty": row.quantity,
@@ -92,13 +98,15 @@ def create_erp_quotation(doc):
 		}
 	)
 	erp.flags.ignore_permissions = True
+	if doc.taxes_and_charges and not erp.get("taxes"):
+		erp.append_taxes_from_master()  # created in code, so the template rows are not loaded by the form
 	erp.insert()
 	erp.submit()
 	return {"name": erp.name, "total_taxes_and_charges": flt(erp.total_taxes_and_charges), "grand_total": flt(erp.grand_total)}
 
 
 def cancel_erp_quotation(name):
-	"""Cancel the ERPNext Quotation of a superseded or rejected version; leave it if a Sales Order already exists."""
+	"""Cancel the thinkNXG ERP Quotation of a superseded or rejected version; leave it if a Sales Order already exists."""
 	if not name or frappe.db.get_value("Quotation", name, "docstatus") != 1:
 		return
 	erp = frappe.get_doc("Quotation", name)
@@ -107,7 +115,7 @@ def cancel_erp_quotation(name):
 
 
 def create_sales_order(doc, delivery_date):
-	"""Draft Sales Order from the ERPNext Quotation: one line per opening, linked to its approved configuration.
+	"""Draft Sales Order from the thinkNXG ERP Quotation: one line per opening, linked to its approved configuration.
 
 	A quotation addressed to a Prospect first turns the Prospect into a Customer (once); the order is made for that
 	Customer. Returns (sales_order, customer)."""

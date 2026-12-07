@@ -1,14 +1,16 @@
 """VAT on a quotation, from a Sales Taxes and Charges Template (framework-free).
 
-ERPNext applies the template to the net total after the overall discount. The rows are worked out in order:
+thinkNXG ERP applies the template to the net total after the overall discount. The rows are worked out in order:
   On Net Total			 rate % of the amount before tax
   On Previous Row Amount   rate % of the tax amount of the row named in row_id
   On Previous Row Total	rate % of the running total up to the row named in row_id
   On Item Quantity		 rate per unit
   Actual				   a fixed amount (shared in proportion over the lines)
 A template with "included in print rate" rows is refused: the estimate prices are net, so tax must be added on top.
-Money is rounded to 3 decimals (OMR); every line's VAT is rounded so the lines add up to the total VAT exactly.
+Money is rounded to the currency precision of the Company (3 for OMR, 2 for AED and SAR); every line's VAT is rounded so the lines add up to the total VAT exactly.
 """
+
+from thinknxg_aluworks.quotation.pricing import _DP
 
 DP = 3
 CHARGE_TYPES = ("On Net Total", "On Previous Row Amount", "On Previous Row Total", "On Item Quantity", "Actual")
@@ -22,7 +24,7 @@ def _f(v):
 
 
 def r3(v):
-	return round(_f(v), DP)
+	return round(_f(v), _DP.get())
 
 
 def template_errors(rows):

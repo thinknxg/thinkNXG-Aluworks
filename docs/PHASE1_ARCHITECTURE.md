@@ -1,10 +1,10 @@
 # thinkNXG Aluworks - Phase 1 (Foundation): Architecture and Implementation Review
 
-*Windows, Doors, Facades & Manufacturing Management System - powered by thinkNXG ERP (Frappe v16 / ERPNext v16)*
+*Windows, Doors, Facades & Manufacturing Management System - powered by thinkNXG ERP (thinkNXG v16 / thinkNXG ERP v16)*
 
 ## 0. Status, decisions and open questions
 
-**What this delivery is.** The Phase 1 foundation as an installable Frappe app (`thinknxg_aluworks` 0.1.0): app scaffold, branding, workspace, 18 roles, field-level cost permissions, 7 foundation/product-engineering DocTypes, idempotent ERPNext master data, optional sample data, and tests. Phases 2-10 are designed here but **not implemented**.
+**What this delivery is.** The Phase 1 foundation as an installable thinkNXG app (`thinknxg_aluworks` 0.1.0): app scaffold, branding, workspace, 18 roles, field-level cost permissions, 7 foundation/product-engineering DocTypes, idempotent thinkNXG ERP master data, optional sample data, and tests. Phases 2-10 are designed here but **not implemented**.
 
 **What was verified, and what was not.**
 
@@ -17,7 +17,7 @@
 
 **Facts about v16 found in source (they shaped the design).**
 
-1. Frappe v16 needs **Python 3.14** and **Node >= 24**; the test base class is `frappe.tests.IntegrationTestCase`.
+1. thinkNXG v16 needs **Python 3.14** and **Node >= 24**; the test base class is `frappe.tests.IntegrationTestCase`.
 2. Desk navigation is being replaced on the `version-16` branch: `Workspace Sidebar` / `Desktop Icon` are now an "inert archive" and apps ship `Sidebar` and `Dock` records instead. Because that schema is still moving, Phase 1 ships only the stable module **Workspace** (with shortcuts and card links) and leaves the Sidebar and Dock to be **exported from your bench in developer mode** (see Decisions taken).
 3. `before_install` runs before DocTypes are synced, so roles that DocType permissions reference are created there (not in `after_install`).
 
@@ -27,7 +27,7 @@
 |---|---|---|
 | A1 | All lengths are stored in **millimetres** (3 dp); cm/in/m/ft are display conversions. | Low - one module (`utils/units.py`). |
 | A2 | Aluminium, uPVC and wood share **one set of masters** (Product System / Series / Profile) with a `material_technology` discriminator and **three calculation engines** behind it. | High - drives Phases 3-4. |
-| A3 | Profile stock is **one-dimensional**: a Profile Master carries a standard bar length; length-aware stock lives in Phase 6 (`NXG Profile Stock`, `NXG Offcut Register`) while ERPNext Item/Bin remain the financial ledger. | High - drives Phases 6-7. |
+| A3 | Profile stock is **one-dimensional**: a Profile Master carries a standard bar length; length-aware stock lives in Phase 6 (`NXG Profile Stock`, `NXG Offcut Register`) while thinkNXG ERP Item/Bin remain the financial ledger. | High - drives Phases 6-7. |
 | A4 | Only 2 of the planned modules are registered now (Foundation, Product Engineering). Other modules are registered in the phase that delivers them, so the desk never shows empty modules. | Low. |
 | A5 | Cost fields use **permlevel 1**; selling-price visibility will use **permlevel 2** (Phases 4-5). | Medium. |
 
@@ -35,7 +35,7 @@
 
 | Topic | Decision | Effect |
 |---|---|---|
-| Market and tax | **Oman / UAE / GCC VAT only.** GST, HSN, e-way bill and India e-invoicing are dropped from the brief. | Phase 9 uses ERPNext tax templates per company (Oman OMR 5%, UAE AED 5%, others as added) and per-country e-invoicing adapters (Oman Fawtara, UAE Peppol PINT AE) reusing the existing thinkNXG Oman Fawtara and E-Invoice Hub work. |
+| Market and tax | **Oman / UAE / GCC VAT only.** GST, HSN, e-way bill and India e-invoicing are dropped from the brief. | Phase 9 uses thinkNXG ERP tax templates per company (Oman OMR 5%, UAE AED 5%, others as added) and per-country e-invoicing adapters (Oman Fawtara, UAE Peppol PINT AE) reusing the existing thinkNXG Oman Fawtara and E-Invoice Hub work. |
 | Deployment | **Multi-country in one site** (several Companies, each with its own currency and tax setup). | Every Aluworks transaction carries `company`; tax, currency, naming series and print format resolve per company. Master data (systems, series, profiles, glass, hardware) is shared across companies. Because a Currency field has no company, **purchase rates on the masters are reference values only**; costing always reads rates per company and currency on Cost Sheets (Phase 4). `NXG Aluworks Settings.default_company` is a convenience default, not a restriction. |
 | Licence | **MIT** | `license.txt` and `hooks.py` updated. |
 | Cost rates | Costing Manager is read-only; Administrator and Purchase Manager edit. | As built. |
@@ -50,13 +50,13 @@
 
 ```mermaid
 flowchart TB
-    subgraph UX["Presentation - Frappe Desk v16"]
+    subgraph UX["Presentation - thinkNXG Desk v16"]
         WS["thinkNXG Aluworks workspace"]
-        CFG["Window Configurator (Phase 3, Frappe UI + SVG)"]
+        CFG["Window Configurator (Phase 3, thinkNXG UI + SVG)"]
         MOB["Mobile installation forms (Phase 8)"]
         DASH["Role dashboards (Phase 9)"]
     end
-    subgraph APP["thinknxg_aluworks (custom app - no ERPNext core changes)"]
+    subgraph APP["thinknxg_aluworks (custom app - no thinkNXG ERP core changes)"]
         direction TB
         API["api/ whitelisted services"]
         subgraph ENG["Calculation services (pure Python, unit-tested)"]
@@ -71,16 +71,16 @@ flowchart TB
         TXN["Aluworks documents: Enquiry, Survey, Estimation, BOQ, Cost Sheet, Cutting Plan, Installation..."]
         BG["Background jobs (frappe.enqueue) - big projects"]
     end
-    subgraph ERP["ERPNext v16 (reused as-is)"]
+    subgraph ERP["thinkNXG ERP v16 (reused as-is)"]
         STD["Customer, Item, Quotation, Sales Order, Project, BOM, Work Order, Job Card, Stock Entry, Purchase, Sales Invoice, Payment Entry, Timesheet"]
         ACC["Accounting, GST/tax templates, stock ledger"]
     end
-    subgraph EXT["External (outside Frappe)"]
+    subgraph EXT["External (outside thinkNXG)"]
         CAD["CAD / DXF"]
         CNC["CNC / saw machine export"]
         GST["E-invoice / e-way bill provider"]
     end
-    FW["Frappe Framework v16: ORM, permissions, workflow, print, reports, jobs, MariaDB, Redis"]
+    FW["thinkNXG Framework v16: ORM, permissions, workflow, print, reports, jobs, MariaDB, Redis"]
     WS --> API
     CFG --> API
     API --> ENG
@@ -98,7 +98,7 @@ flowchart TB
 ```
 
 **Design rules.**
-- **Never edit ERPNext.** Extend with custom DocTypes, link fields, `doc_events`, custom fields and workflows.
+- **Never edit thinkNXG ERP.** Extend with custom DocTypes, link fields, `doc_events`, custom fields and workflows.
 - **Calculation lives in pure Python modules** (`calculators/`, `costing/`, `cutting/`), called by thin DocType controllers and APIs, and unit-tested without a site (Phase 1 already does this for the validators).
 - **Formulas are data, not code.** Rule masters hold formulas per system/series; engines evaluate them in a restricted evaluator (the evaluator choice is a Phase 3 design task; no arbitrary `eval`).
 - **Heavy work is queued** (estimating 1,000+ openings, cutting optimisation) via background jobs; forms never recompute on refresh.
@@ -140,9 +140,9 @@ Traceability key: every document stores `enquiry` and `project_opening` referenc
 
 ## C. Application module hierarchy
 
-Frappe module names cannot contain `&`, so the functional areas map to the modules below. **Registered in Phase 1:** the first two only.
+thinkNXG module names cannot contain `&`, so the functional areas map to the modules below. **Registered in Phase 1:** the first two only.
 
-| Frappe module | Covers (from the brief) | Phase |
+| thinkNXG module | Covers (from the brief) | Phase |
 |---|---|---|
 | **Aluworks Foundation** | Settings, workspace, roles, master-data bootstrap | **1** |
 | **Aluworks Product Engineering** | Product library, series, profiles, hardware, glass, finishes; later configurator and rules | **1** (masters) / 3 |
@@ -164,9 +164,9 @@ Frappe module names cannot contain `&`, so the functional areas map to the modul
 | Aluworks Finance | Accounts and financial integration | 9 |
 | Aluworks MIS | MIS and dashboards | 9 |
 
-## D. Standard ERPNext vs custom DocType mapping
+## D. Standard thinkNXG ERP vs custom DocType mapping
 
-| Business object | Use standard ERPNext | Custom (`NXG ...`) | Link |
+| Business object | Use standard thinkNXG ERP | Custom (`NXG ...`) | Link |
 |---|---|---|---|
 | Customer, Contact, Address, Supplier | Customer, Contact, Address, Supplier | - | Link fields |
 | Lead / opportunity | Lead (optionally) | **NXG Enquiry**, NXG Enquiry Item | Enquiry -> Customer / Lead |
@@ -260,7 +260,7 @@ thinknxg_aluworks/                       repository root
 
 Each DocType folder holds `.json` (schema), `.py` (controller with generated type block), `test_*.py` (bench integration test) and, where needed, `.js`.
 
-## G. Installation procedure (Frappe / ERPNext v16)
+## G. Installation procedure (thinkNXG / thinkNXG ERP v16)
 
 ```bash
 bench init --frappe-branch version-16 --python python3.14 frappe-bench && cd frappe-bench
@@ -292,7 +292,7 @@ Install order inside `install-app`: `before_install` creates roles -> DocTypes a
 
 ## I-J. Foundation roles, permissions and tests
 
-**Roles (18, created in `before_install`):** thinkNXG Administrator, Sales Executive, Sales Manager, Survey Engineer, Estimation Engineer, Design Engineer, Costing Manager, Purchase Manager, Store Manager, Production Planner, Machine Operator, Production Supervisor, Quality Inspector, Project Manager, Installation Supervisor, Service Engineer, Accounts User (ERPNext's existing role is reused), Management User.
+**Roles (18, created in `before_install`):** thinkNXG Administrator, Sales Executive, Sales Manager, Survey Engineer, Estimation Engineer, Design Engineer, Costing Manager, Purchase Manager, Store Manager, Production Planner, Machine Operator, Production Supervisor, Quality Inspector, Project Manager, Installation Supervisor, Service Engineer, Accounts User (thinkNXG ERP's existing role is reused), Management User.
 
 | Capability on the Phase 1 masters | System Manager, thinkNXG Administrator | Design Engineer, Purchase Manager | All other Aluworks roles |
 |---|---|---|---|
@@ -303,7 +303,7 @@ Install order inside `install-app`: `before_install` creates roles -> DocTypes a
 
 *Settings:* read for every Aluworks role; write for System Manager and thinkNXG Administrator only. `utils/permissions.py` exposes `user_can_view_cost()` so reports, print formats and APIs apply the same rule. Selling-price visibility (permlevel 2) is added with the Estimation and Quotation DocTypes.
 
-*Design note:* Frappe needs document-level write before a permlevel-1 field can be saved, so only roles that may edit the master (Administrator, Purchase Manager) can edit cost rates. Costing Manager reads them; rates used in costing are set on Cost Sheets in Phase 4. To let Costing Manager edit rates directly, add the role to `MASTER_WRITE_ROLES` and `COST_WRITE_ROLES`.
+*Design note:* thinkNXG needs document-level write before a permlevel-1 field can be saved, so only roles that may edit the master (Administrator, Purchase Manager) can edit cost rates. Costing Manager reads them; rates used in costing are set on Cost Sheets in Phase 4. To let Costing Manager edit rates directly, add the role to `MASTER_WRITE_ROLES` and `COST_WRITE_ROLES`.
 
 **Tests delivered:**
 

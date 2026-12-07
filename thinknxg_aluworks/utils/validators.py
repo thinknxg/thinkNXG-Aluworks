@@ -1,7 +1,7 @@
 """Framework-free validation and derived-value logic for the Phase 1 masters.
 
 Controllers call these with `doc.as_dict()`; each returns plain-English messages (the controller translates
-and raises one frappe.ValidationError) so the rules can be unit-tested without a Frappe site.
+and raises one frappe.ValidationError) so the rules can be unit-tested without a thinkNXG site.
 """
 
 from thinknxg_aluworks.utils.glass import (

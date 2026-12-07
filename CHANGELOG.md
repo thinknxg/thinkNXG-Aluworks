@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.0.1 - QA on thinkNXG ERP v16
+First full run on a live site. Sidebar and Dock exports for the v16 desk; thinkNXG branding of stock names, logos and support link; currency-aware quotation rounding; tax rows on the thinkNXG ERP Quotation; shortage no longer overstated by purchase rounding; print formats corrected and force-reloaded on upgrade; go-live, calculation-rule and layout-editor fixes.
+
 ## 1.0.0 - Phase 10
 Dashboards (9 Number Cards, 6 charts) on the workspace; opening trace (form button, report, API); Go-Live Check report; user manual, permission matrix, changelog.
 

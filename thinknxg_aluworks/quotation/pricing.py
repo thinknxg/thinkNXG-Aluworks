@@ -4,16 +4,30 @@ A quotation starts from the approved estimate: list rate per opening = the estim
   net rate	= list rate x (1 - line discount %)
   line amount = net rate x quantity
   net total   = sum of line amounts
-  overall discount = net total x overall discount %		  (shown as Additional Discount in ERPNext)
+  overall discount = net total x overall discount %		  (shown as Additional Discount in thinkNXG ERP)
   total before tax = net total - overall discount
 Effective discount % is measured against the list total. Margin is measured against the price actually charged:
   margin % of net = (total before tax - cost) / total before tax
 A quotation needs a manager's approval when the effective discount, or any single line discount, is above the limit,
-when the margin is below the minimum, or when the price is below cost. Tax is not computed here; ERPNext applies the
-tax template when the ERPNext Quotation is created.
+when the margin is below the minimum, or when the price is below cost. Tax is not computed here; thinkNXG ERP applies the
+tax template when the thinkNXG ERP Quotation is created.
 """
 
-DP = 3
+import contextlib
+import contextvars
+
+DP = 3  # the default; quotations use the currency of their Company, see precision()
+_DP = contextvars.ContextVar("nxg_quotation_dp", default=DP)
+
+
+@contextlib.contextmanager
+def precision(digits):
+	"""Round money to `digits` decimals inside the block (the currency precision of the quotation's Company)."""
+	token = _DP.set(int(digits))
+	try:
+		yield
+	finally:
+		_DP.reset(token)
 
 
 def _f(v):
@@ -24,7 +38,7 @@ def _f(v):
 
 
 def r3(v):
-	return round(_f(v), DP)
+	return round(_f(v), _DP.get())
 
 
 def quotation_errors(doc):
@@ -45,6 +59,7 @@ def price_quotation(items, overall_percent):
 	lines = []
 	for it in items:
 		qty, lst, d, cost = int(_f(it.get("quantity"))), _f(it.get("list_rate")), _f(it.get("discount_percent")), _f(it.get("unit_cost"))
+		lst = r3(lst)  # the rate is a price in the quotation currency, rounded before it is multiplied
 		net_rate = r3(lst * (1 - d / 100.0))
 		amount = r3(net_rate * qty)
 		margin = round((net_rate - cost) / net_rate * 100, 2) if net_rate > 0 else 0.0

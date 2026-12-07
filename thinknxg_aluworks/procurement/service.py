@@ -31,7 +31,7 @@ def sales_order_facts(sales_order):
 
 
 def item_info(per_opening):
-	"""The ERPNext Items behind the profiles, hardware, glass and accessories used, with their stock units."""
+	"""The thinkNXG ERP Items behind the profiles, hardware, glass and accessories used, with their stock units."""
 	refs = {"profile": set(), "hardware": set(), "glass_specification": set(), "item": set()}
 	for o in per_opening:
 		for l in o["lines"]:
@@ -144,7 +144,7 @@ def fill_items(doc):
 		prev = old.get(s["item"])
 		actual, incoming = stock.get(s["item"], (0.0, 0.0))
 		requested = flt(prev.requested_qty) if prev else 0.0
-		pos = rules.item_position(s["required_qty"], mine.get(s["item"], 0.0), requested, s["uom"])
+		pos = rules.item_position(s.get("raw_qty", s["required_qty"]), mine.get(s["item"], 0.0), requested, s["uom"])
 		doc.append("items", {
 			"item": s["item"], "item_name": names.get(s["item"]), "uom": s["uom"], "required_qty": s["required_qty"], "on_hand_qty": round(actual, 3),
 			"other_reserved_qty": round(held_other.get(s["item"], 0.0), 3), "incoming_qty": round(incoming, 3),
@@ -194,9 +194,9 @@ def request_materials(doc):
 	"""One draft Material Request for the shortage not yet requested. Returns its name, or None when nothing is short."""
 	todo = []
 	for r in doc.items:
-		pos = rules.item_position(r.required_qty, r.reserved_qty, r.requested_qty, r.uom)
-		if pos["to_request_qty"] > 0:
-			todo.append((r, pos["to_request_qty"]))
+		to_request = max(flt(r.shortage_qty) - flt(r.requested_qty), 0.0)
+		if to_request > 0:
+			todo.append((r, to_request))
 	if not todo:
 		return None
 	mr = frappe.get_doc({

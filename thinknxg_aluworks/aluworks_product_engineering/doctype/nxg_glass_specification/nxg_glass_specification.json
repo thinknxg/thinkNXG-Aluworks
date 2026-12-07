@@ -98,7 +98,7 @@
   {
    "fieldname": "item",
    "fieldtype": "Link",
-   "label": "ERPNext Item",
+   "label": "thinkNXG ERP Item",
    "options": "Item"
   },
   {

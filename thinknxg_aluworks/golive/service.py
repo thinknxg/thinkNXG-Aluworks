@@ -30,7 +30,7 @@ def gather():
 		"require_final_qc": bool(settings.require_final_qc),
 		"warranty_terms": _count("NXG Warranty Terms", {"disabled": 0}),
 		"service_item": settings.service_item,
-		"roles_without_users": [r for r in roles_mod.ROLES if r != roles_mod.ADMIN and r not in used],
+		"roles_without_users": [r for r in roles_mod.ROLES if r != roles_mod.ADMIN_ROLE and r not in used],
 		"companies": [],
 	}
 	for c in frappe.get_all("Company", fields=["name", "tax_id"], limit_page_length=0):

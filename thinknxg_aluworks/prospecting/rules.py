@@ -1,6 +1,6 @@
 """Rules for turning an enquiry into a Lead and finding its Prospect (framework-free).
 
-Every enquiry has its own new Lead. Every Lead sits in exactly one Prospect (an ERPNext Prospect is one company; its
+Every enquiry has its own new Lead. Every Lead sits in exactly one Prospect (an thinkNXG ERP Prospect is one company; its
 name is the company name). Leads of the same company, matched on the cleaned, case-insensitive company name, share a
 Prospect; a company seen for the first time gets a new one.
 """
@@ -38,7 +38,7 @@ def lead_values(enquiry, party_name):
 
 
 def drop_duplicate_email(values, email_in_use, duplicates_allowed):
-	"""ERPNext refuses a second Lead with the same email unless CRM Settings allow it. Keep the Lead, drop the email.
+	"""thinkNXG ERP refuses a second Lead with the same email unless CRM Settings allow it. Keep the Lead, drop the email.
 
 	Returns (values, dropped_email). The email stays on the enquiry."""
 	email = values.get("email_id")

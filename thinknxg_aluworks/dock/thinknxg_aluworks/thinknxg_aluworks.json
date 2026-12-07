@@ -1,0 +1,106 @@
+{
+ "app": "thinknxg_aluworks",
+ "creation": "2026-12-07 00:00:00.000000",
+ "docstatus": 0,
+ "doctype": "Dock",
+ "idx": 0,
+ "items": [
+  {
+   "added": 0,
+   "hidden": 0,
+   "link_to": "Aluworks Foundation",
+   "link_type": "Sidebar",
+   "title": "Aluworks Foundation"
+  },
+  {
+   "added": 0,
+   "hidden": 0,
+   "link_to": "Aluworks Product Engineering",
+   "link_type": "Sidebar",
+   "title": "Aluworks Product Engineering"
+  },
+  {
+   "added": 0,
+   "hidden": 0,
+   "link_to": "Aluworks CRM",
+   "link_type": "Sidebar",
+   "title": "Aluworks CRM"
+  },
+  {
+   "added": 0,
+   "hidden": 0,
+   "link_to": "Aluworks Survey",
+   "link_type": "Sidebar",
+   "title": "Aluworks Survey"
+  },
+  {
+   "added": 0,
+   "hidden": 0,
+   "link_to": "Aluworks Configurator",
+   "link_type": "Sidebar",
+   "title": "Aluworks Configurator"
+  },
+  {
+   "added": 0,
+   "hidden": 0,
+   "link_to": "Aluworks Estimation",
+   "link_type": "Sidebar",
+   "title": "Aluworks Estimation"
+  },
+  {
+   "added": 0,
+   "hidden": 0,
+   "link_to": "Aluworks Quotation",
+   "link_type": "Sidebar",
+   "title": "Aluworks Quotation"
+  },
+  {
+   "added": 0,
+   "hidden": 0,
+   "link_to": "Aluworks Procurement",
+   "link_type": "Sidebar",
+   "title": "Aluworks Procurement"
+  },
+  {
+   "added": 0,
+   "hidden": 0,
+   "link_to": "Aluworks Production",
+   "link_type": "Sidebar",
+   "title": "Aluworks Production"
+  },
+  {
+   "added": 0,
+   "hidden": 0,
+   "link_to": "Aluworks Quality",
+   "link_type": "Sidebar",
+   "title": "Aluworks Quality"
+  },
+  {
+   "added": 0,
+   "hidden": 0,
+   "link_to": "Aluworks Delivery",
+   "link_type": "Sidebar",
+   "title": "Aluworks Delivery"
+  },
+  {
+   "added": 0,
+   "hidden": 0,
+   "link_to": "Aluworks Service",
+   "link_type": "Sidebar",
+   "title": "Aluworks Service"
+  },
+  {
+   "added": 0,
+   "hidden": 0,
+   "link_to": "Aluworks Tax",
+   "link_type": "Sidebar",
+   "title": "Aluworks Tax"
+  }
+ ],
+ "modified": "2026-12-07 00:00:00.000000",
+ "modified_by": "Administrator",
+ "name": "thinknxg_aluworks",
+ "owner": "Administrator",
+ "standard": 1,
+ "user": ""
+}

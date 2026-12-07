@@ -1,6 +1,6 @@
 # thinkNXG Aluworks: Phase 8 - Quality control, dispatch and installation (0.8.0)
 
-Phase 7 leaves each opening at a production stage. Phase 8 proves the work is good, sends it to site, fits it and hands it over: inspection checklists per opening, a dispatch note that raises an ERPNext Delivery Note, and an installation job with snags and a customer sign-off.
+Phase 7 leaves each opening at a production stage. Phase 8 proves the work is good, sends it to site, fits it and hands it over: inspection checklists per opening, a dispatch note that raises an thinkNXG ERP Delivery Note, and an installation job with snags and a customer sign-off.
 
 It is **not** warranty or service, tax templates or e-invoicing (Phase 9), and it does not talk to a handheld scanner, a GPS tracker or a signature pad.
 
@@ -10,7 +10,7 @@ It is **not** warranty or service, tax templates or e-invoicing (Phase 9), and i
 |---|---|
 | Scope | Quality control, dispatch and installation |
 | Quality control | Checklist templates per product system, inspected per opening at Fabrication and before dispatch; failures need rework and re-inspection |
-| Dispatch | A dispatch note per Sales Order with openings loaded, quantities, vehicle and driver; creates a draft ERPNext Delivery Note |
+| Dispatch | A dispatch note per Sales Order with openings loaded, quantities, vehicle and driver; creates a draft thinkNXG ERP Delivery Note |
 | Installation | A job per site and crew, per-opening status, snag list, customer handover sign-off |
 
 ## 2. What it does
@@ -61,7 +61,7 @@ stateDiagram-v2
 - **Installation**: an opening goes on a job only when it is fully delivered (Delivered notes, not just Dispatched) and is not on another open job.
 - **Progress**: *Pending* 0, *In Progress* 50, *Installed* 100, weighted by quantity.
 - **Job status** follows the openings and the snags; *Completed* and *Cancelled* are final. A job whose fitting has started cannot be cancelled until its openings are moved back to *Pending*.
-- **Cancelling a dispatch note**: a draft Delivery Note is deleted; a submitted one must be cancelled in ERPNext first.
+- **Cancelling a dispatch note**: a draft Delivery Note is deleted; a submitted one must be cancelled in thinkNXG ERP first.
 
 ## 4. Assumptions
 
@@ -70,13 +70,13 @@ stateDiagram-v2
 3. **Q3** The latest *completed* inspection of an opening and stage decides; an earlier pass does not survive a later failure.
 4. **Q4** The Fabrication gate applies to every user, supervisors included. A supervisor can switch it off in settings, not skip it per opening.
 5. **Q5** Dispatch is per Sales Order and uses that order's production order. Several dispatch notes per order are normal.
-6. **Q6** The Delivery Note is created as a draft with the Sales Order's own item rows; stock, price and tax come from ERPNext. Submitting it is a normal stock step.
+6. **Q6** The Delivery Note is created as a draft with the Sales Order's own item rows; stock, price and tax come from thinkNXG ERP. Submitting it is a normal stock step.
 7. **Q7** Only a Submitted Sales Order can be dispatched against.
 8. **Q8** "Delivered" is recorded by a person (name of receiver) and is the trigger for installation. The signature is on the printed note; no image of it is stored.
 9. **Q9** Handover signatory is typed text; the signed certificate is printed and kept on paper or attached by hand.
 10. **Q10** Crew members are Employees (optional) with a role text. Attendance and payroll for the crew are not linked.
 11. **Q11** Snags are attached to a job and optionally to an opening. Warranty claims after handover belong to Phase 9.
-12. **Q12** Photos can be attached with the normal ERPNext attachment feature; no special photo field.
+12. **Q12** Photos can be attached with the normal thinkNXG ERP attachment feature; no special photo field.
 
 ## 5. External integration (flagged)
 
@@ -93,7 +93,7 @@ Nothing here sends SMS, email or WhatsApp to the customer, reads a barcode, trac
 | NXG Snag | Defect with severity and a fix and close trail |
 | Settings | *Require Fabrication QC*, *Require Final QC* |
 
-Nothing in ERPNext core is changed. The Delivery Note is made with ERPNext's own `make_delivery_note` and then trimmed to the loaded openings.
+Nothing in thinkNXG ERP core is changed. The Delivery Note is made with thinkNXG ERP's own `make_delivery_note` and then trimmed to the loaded openings.
 
 ## 7. Permissions
 
@@ -132,14 +132,14 @@ Nothing in ERPNext core is changed. The Delivery Note is made with ERPNext's own
 
 - The inspection is per opening, not per unit of a multi-unit opening.
 - If a Sales Order item has no linked opening (added by hand), it cannot be dispatched through this screen.
-- The Delivery Note mapping relies on ERPNext's `make_delivery_note`; if your Sales Order uses a warehouse or tax setup that blocks it, the error is shown unchanged.
+- The Delivery Note mapping relies on thinkNXG ERP's `make_delivery_note`; if your Sales Order uses a warehouse or tax setup that blocks it, the error is shown unchanged.
 - No tablet signature capture and no customer notifications (section 5).
 
 ## 11. What was checked, and what was not
 
-Checked by the generator's validator against the Frappe and ERPNext v16 source: 4,950 checks, 0 failures.
+Checked by the generator's validator against the thinkNXG and thinkNXG ERP v16 source: 4,950 checks, 0 failures.
 
-Unit tests that run without Frappe: 311 in total, of which 65 are new for Phase 8 (29 quality rules: measurements, verdicts, template choice, latest status, stage rules; 36 delivery rules: quantities, dispatch problems, installation eligibility, progress, job status, handover, snag steps).
+Unit tests that run without thinkNXG: 311 in total, of which 65 are new for Phase 8 (29 quality rules: measurements, verdicts, template choice, latest status, stage rules; 36 delivery rules: quantities, dispatch problems, installation eligibility, progress, job status, handover, snag steps).
 
 Integration tests written, **not yet run** (they need a bench): 22 scenario tests (QC lifecycle and gate, dispatch including the Delivery Note, partial delivery, installation to handover, snags) and 5 install checks. The Phase 7 test that moves an opening to Glazing now switches the Fabrication gate off first.
 

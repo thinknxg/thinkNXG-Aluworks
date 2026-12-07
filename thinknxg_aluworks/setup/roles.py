@@ -29,7 +29,7 @@ MASTER_WRITE_ROLES = ["thinkNXG Administrator", "Design Engineer", "Purchase Man
 
 
 def ensure_roles():
-	"""Create any missing Aluworks roles. Idempotent; existing roles (e.g. ERPNext's Accounts User) are untouched."""
+	"""Create any missing Aluworks roles. Idempotent; existing roles (e.g. thinkNXG ERP's Accounts User) are untouched."""
 	import frappe
 
 	for role in ROLES:

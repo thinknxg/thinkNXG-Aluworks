@@ -72,7 +72,7 @@ These are the checks that can be made from the invoice alone. They are **not** t
 1. **T1** Standard rates as built: Oman 5%, UAE 5%, KSA 15%, Bahrain 10%. They are editable defaults on the Tax Profile; confirm them and their zero-rated and exempt treatments with your accountant. This is not tax advice.
 2. **T2** One Tax Profile per Company, so several countries on one site each get their own profile, templates and accounts.
 3. **T3** The VAT accounts are created under the Company's *Duties and Taxes* group with account type *Tax*. If that group does not exist the set-up stops and asks you to create them yourself.
-4. **T4** Template titles are *VAT 5%*, *VAT 0% Zero-rated*, *VAT Exempt* and *Input VAT 5%*; ERPNext adds the company abbreviation. A template with the same title is reused, not changed.
+4. **T4** Template titles are *VAT 5%*, *VAT 0% Zero-rated*, *VAT Exempt* and *Input VAT 5%*; thinkNXG ERP adds the company abbreviation. A template with the same title is reused, not changed.
 5. **T5** Whether a supply is zero-rated or exempt is a decision for the accountant: Aluworks creates the templates and does not apply them by itself.
 6. **W1** The warranty starts on the handover date. A different start date can be typed on the warranty before saving.
 7. **W2** A warranty belongs to one opening; a quantity of several identical units shares one warranty.
@@ -80,8 +80,8 @@ These are the checks that can be made from the invoice alone. They are **not** t
 9. **W4** If no warranty terms exist at handover, the handover stands and a message says so; create terms and use *Issue Warranties*.
 10. **S1** A service request is raised against a warranty, so an opening handed over before Phase 9 needs its warranty issued first.
 11. **S2** Technician is typed text; attendance, payroll and stock issue for parts are not linked. *Parts used* is a note.
-12. **S3** The service invoice has one line with the charge amount. Item rate, income account and cost centre come from ERPNext's Item defaults.
-13. **E1** The customer is a business when its ERPNext *Customer Type* is *Company*.
+12. **S3** The service invoice has one line with the charge amount. Item rate, income account and cost centre come from thinkNXG ERP's Item defaults.
+13. **E1** The customer is a business when its thinkNXG ERP *Customer Type* is *Company*.
 
 ## 5. External integration (flagged)
 
@@ -154,9 +154,9 @@ Hooks: Sales Invoice cancel (refuses a handed-over invoice, removes an unsent re
 
 ## 11. What was checked, and what was not
 
-Checked by the generator's validator against the Frappe and ERPNext v16 source: 5,703 checks, 0 failures.
+Checked by the generator's validator against the thinkNXG and thinkNXG ERP v16 source: 5,703 checks, 0 failures.
 
-Unit tests that run without Frappe: 379 in total, 68 new for Phase 9 (33 warranty and service rules, 9 tax rules, 26 e-invoice rules).
+Unit tests that run without thinkNXG: 379 in total, 68 new for Phase 9 (33 warranty and service rules, 9 tax rules, 26 e-invoice rules).
 
 Integration tests written, **not yet run** (they need a bench): 24 scenario tests (warranty issue and expiry, service verdicts, charge, invoice, tax set-up, e-invoice preparation, hand-over and cancellation) and 6 install checks.
 

@@ -4,7 +4,7 @@
 
 ## 0. Status, decisions and assumptions
 
-**Verified.** `tools/validate_app.py`: 3,474 checks against `frappe` and `erpnext` `version-16`, 0 failures. Every ERPNext field this phase reads or writes on Sales Order, Material Request, Material Request Item, Item, Bin and Warehouse was checked against the v16 source. 195 framework-free unit tests pass (32 new, covering unit conversion, requirement lines, bar rounding, reservation allocation, shortage and request quantities, the estimate match check and the required-by date). The print format was rendered with Jinja against a stand-in document.
+**Verified.** `tools/validate_app.py`: 3,474 checks against `frappe` and `erpnext` `version-16`, 0 failures. Every thinkNXG ERP field this phase reads or writes on Sales Order, Material Request, Material Request Item, Item, Bin and Warehouse was checked against the v16 source. 195 framework-free unit tests pass (32 new, covering unit conversion, requirement lines, bar rounding, reservation allocation, shortage and request quantities, the estimate match check and the required-by date). The print format was rendered with Jinja against a stand-in document.
 
 **Not yet run.** Nothing here has run on a bench or in a browser: the 19 new integration tests (158 in the app), the creation of the requirement from a real estimate, the stock query on `Bin`, the draft Material Request, the Sales Order cancel hook, the daily refresh, the custom field, the form scripts, the report and the print. Run section 10 first and treat any failure as a Phase 6 defect.
 
@@ -16,11 +16,11 @@
 |---|---|---|
 | P1 | One **NXG Material Requirement** per Sales Order (one open at a time). It is built from the order's quotation: each opening's approved configuration is run through the same estimate engine, with the estimate's own cost sheet and conversion rate, and stored. The result must equal the approved estimate's bill of materials; if configurations or masters changed since, building stops and asks you to re-estimate and re-quote. | Medium |
 | P2 | The requirement can be built from a **draft** Sales Order (acceptance creates a draft), but **planning** (reserving and requesting) needs the Sales Order to be **submitted**. | Medium |
-| P3 | Every material needs an **ERPNext Item**: the profile's, hardware's or glass specification's *ERPNext Item* link, or the accessory item itself. A material with no Item is listed under *Not Planned* and left out of stock checks and requests; it is never silently dropped. | High - fill the Item links on the masters first |
+| P3 | Every material needs an **thinkNXG ERP Item**: the profile's, hardware's or glass specification's *thinkNXG ERP Item* link, or the accessory item itself. A material with no Item is listed under *Not Planned* and left out of stock checks and requests; it is never silently dropped. | High - fill the Item links on the masters first |
 | P4 | **Profiles** are estimated in metres (cut length + wastage). If the Item is stocked in metres, metres are used; in kilograms, metres x weight per metre; in anything else (Nos, Bar), **bars** = metres / the profile's standard bar length. Whole units are bought: requirement and shortage round **up** to a whole bar. | High - tell me if your profile Items use another unit |
 | P5 | **Glass** Items must be stocked in **square metres**; the estimate's m2 including wastage is used. Sheet sizes and glass cutting are Phase 7. A glass Item in another unit is flagged as a problem. | Medium |
 | P6 | **Hardware and accessories** are counted in units, one to one. **Finishes** (powder coating, anodising) are a process, not stock, and are left out. | Low |
-| P7 | **Reservation is soft and per opening.** Free stock = actual quantity in the chosen warehouse (and its children) less every active Aluworks reservation. Lines are served in opening order; planning only tops up, never takes stock another order holds, and never reserves more than the line needs. ERPNext stock is untouched. | Medium |
+| P7 | **Reservation is soft and per opening.** Free stock = actual quantity in the chosen warehouse (and its children) less every active Aluworks reservation. Lines are served in opening order; planning only tops up, never takes stock another order holds, and never reserves more than the line needs. thinkNXG ERP stock is untouched. | Medium |
 | P8 | Reservations stay **Active until the requirement is closed or cancelled**, or its Sales Order is cancelled. Consuming them against production issues is Phase 7. | Medium |
 | P9 | The shortage is **required less reserved**. Quantities already on open Purchase Orders are shown (*On Open POs*) but **not** netted off, so purchasing decides. Each *Request Shortage* asks only for what has not been requested before, as **one draft Material Request** of type Purchase. | Medium |
 | P10 | **Required by** = the Sales Order delivery date less *Order Materials Before Delivery (days)* (default 14), never earlier than today. | Low |
@@ -32,7 +32,7 @@
 
 - Know, order by order and opening by opening, which materials are needed in which quantity and unit.
 - Check stock before buying, hold stock for the order, and buy only the shortage.
-- Keep the buyer in ERPNext's own purchasing flow (Material Request, Purchase Order).
+- Keep the buyer in thinkNXG ERP's own purchasing flow (Material Request, Purchase Order).
 - Keep the trail from a Material Request back to the Sales Order, the quotation, the estimate and each opening.
 
 ## 2. Functional specification
@@ -122,7 +122,7 @@ The requirement holds quantities only, no cost or price.
 
 ## 9. External integration flags
 
-No CAD, CNC or machine integration. No e-invoicing. The only ERPNext documents written are **Material Request** (draft, with one custom link field). Stock is only **read** (`Bin`); nothing is moved or reserved in ERPNext. Glass sheet sizes, bar cutting and offcuts are Phase 7.
+No CAD, CNC or machine integration. No e-invoicing. The only thinkNXG ERP documents written are **Material Request** (draft, with one custom link field). Stock is only **read** (`Bin`); nothing is moved or reserved in thinkNXG ERP. Glass sheet sizes, bar cutting and offcuts are Phase 7.
 
 ## 10. Installation and first-run checklist
 
@@ -134,13 +134,13 @@ bench --site your.site clear-cache && bench build --app thinknxg_aluworks
 bench --site your.site run-tests --app thinknxg_aluworks
 ```
 
-1. Masters: give every profile, hardware and glass specification its **ERPNext Item** (profiles in bars or metres, glass in square metres). Check the profile's *Standard Bar Length*.
+1. Masters: give every profile, hardware and glass specification its **thinkNXG ERP Item** (profiles in bars or metres, glass in square metres). Check the profile's *Standard Bar Length*.
 2. Aluworks Settings > Procurement: set the default warehouse and the lead days.
 3. Take an **accepted** quotation (Sales Order is a draft). On the quotation or Sales Order choose *Material Requirement*: lines by opening, the item table, and anything under *Not Planned* if an Item is missing.
 4. Try *Plan Materials*: it refuses while the Sales Order is a draft. Submit the Sales Order and plan again: status Planned, reserved and short quantities appear, reservations exist (*View > Reservations*).
 5. Put stock of one profile into the warehouse (a Stock Entry), press *Refresh Stock*: its reservation rises and its shortage falls.
 6. *Request Shortage*: one draft Material Request, lines in the stock unit (whole bars), with the Sales Order on each line. Press it again: nothing more is requested.
-7. Convert the Material Request to a Purchase Order in ERPNext as usual.
+7. Convert the Material Request to a Purchase Order in thinkNXG ERP as usual.
 8. Run the *Material Shortage* report and print *NXG Material Requirement*.
 9. Close the requirement: reservations show Released. Cancel the Sales Order of another planned requirement: it becomes Cancelled and its stock is free again.
 

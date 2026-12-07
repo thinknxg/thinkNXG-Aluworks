@@ -155,8 +155,11 @@ class TestNXGEInvoiceRecord(IntegrationTestCase):
 			"doctype": "Sales Invoice", "customer": self.customer, "company": self.company, "posting_date": frappe.utils.today(), "due_date": frappe.utils.today(),
 			"taxes_and_charges": tax.template_for(self.company, "sales"), "items": [{"item_code": "_TST-EINV", "qty": 2, "rate": 500}],
 		})
+		inv.set_missing_values()
+		inv.calculate_taxes_and_totals()
 		inv.insert()
-		return inv
+		frappe.db.set_value("Sales Invoice", inv.name, {"company_address_display": "Dubai, UAE", "address_display": "Dubai, UAE", "tax_id": "100234567800003"})
+		return inv.reload()
 
 	def test_prepare_makes_a_record_with_a_payload(self):
 		import json

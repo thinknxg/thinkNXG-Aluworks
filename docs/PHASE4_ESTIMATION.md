@@ -8,7 +8,7 @@
 
 **Not yet run.** Nothing in this phase has run on a bench or in a browser: the 25 new integration tests (93 in total), the Currency Exchange look-up, the form scripts and the two reports and print formats inside the desk. Run section 10 first and treat any failure as a Phase 4 defect.
 
-**Your decisions.** One versioned Estimate per Enquiry; profile quantity is cut length plus wastage %; cost is materials + fabrication + installation + overhead + margin, all set on the Cost Sheet per company; a Cost Sheet may be in any currency and the Estimate converts it to the company currency using the ERPNext exchange rate on the estimate date and stores the rate it used.
+**Your decisions.** One versioned Estimate per Enquiry; profile quantity is cut length plus wastage %; cost is materials + fabrication + installation + overhead + margin, all set on the Cost Sheet per company; a Cost Sheet may be in any currency and the Estimate converts it to the company currency using the thinkNXG ERP exchange rate on the estimate date and stores the rate it used.
 
 **Assumptions I made (tell me if any is wrong).**
 
@@ -24,7 +24,7 @@
 | P8 | Only an opening's **Approved** configuration is estimated. Cancelled and on-hold openings are left out. | Low |
 | P9 | Rates on a Cost Sheet are in the sheet's currency and are converted once with the estimate's rate; a rate you type on the estimate overrides the fetched one. | Low |
 | P10 | The reference purchase rates on the masters carry no currency. *Add Missing Rates from Masters* assumes they are in the sheet's currency. | Medium - check them |
-| P11 | An estimate is **not** Frappe-submittable: it is recalculated every time it is saved until it is approved. Cost Sheets **are** submittable, so the rates an approved estimate used cannot change. | Low |
+| P11 | An estimate is **not** thinkNXG-submittable: it is recalculated every time it is saved until it is approved. Cost Sheets **are** submittable, so the rates an approved estimate used cannot change. | Low |
 | P12 | Money is rounded to 3 decimals (OMR); quantities to 3 decimals. | Low |
 | P13 | No stock-bar optimisation: you pay for cut length + wastage, not whole bars. Bar nesting and offcuts arrive with cutting in Phase 7. | Medium |
 | P14 | The BOQ print lists quantities and areas only. Prices appear on the quotation (Phase 5). | Low |
@@ -141,7 +141,7 @@ Sales Executives do not see estimates. Costs appear only in Estimate, Cost Sheet
 
 ## 9. External integration flags
 
-No CAD, CNC or machine integration in this phase. **Currency Exchange** records (ERPNext) are needed for any cost sheet whose currency differs from the company's; ERPNext may also fetch rates from an online provider if you have enabled that in your site settings, which is outside this app. Supplier price lists and ERPNext Item Price are *not* read: rates live on the Cost Sheet by design.
+No CAD, CNC or machine integration in this phase. **Currency Exchange** records (thinkNXG ERP) are needed for any cost sheet whose currency differs from the company's; thinkNXG ERP may also fetch rates from an online provider if you have enabled that in your site settings, which is outside this app. Supplier price lists and thinkNXG ERP Item Price are *not* read: rates live on the Cost Sheet by design.
 
 ## 10. Installation and first-run checklist
 

@@ -1,9 +1,9 @@
 # thinkNXG Aluworks
 
 **Windows, Doors, Facades & Manufacturing Management System** - an industry ERP for aluminium, uPVC and
-wooden windows and doors, built on Frappe Framework v16 and ERPNext v16 (thinkNXG ERP).
+wooden windows and doors, built on thinkNXG Framework v16 and thinkNXG ERP v16 (thinkNXG ERP).
 
-Status: **1.0.0 - complete (Phase 10: dashboards, opening trace, go-live check, handover)** on top of Phase 9 (Warranty and service, tax templates and e-invoice readiness), Phase 8 (Quality control, dispatch and installation), Phase 7 (Production planning and cutting), Phase 6 (Procurement and stock planning), Phase 5 (Quotation and sales conversion), Phase 4 (Estimation, BOQ and costing), Phase 3.1 (interactive drawing
+Status: **1.0.1 - complete (Phase 10: dashboards, opening trace, go-live check, handover)** on top of Phase 9 (Warranty and service, tax templates and e-invoice readiness), Phase 8 (Quality control, dispatch and installation), Phase 7 (Production planning and cutting), Phase 6 (Procurement and stock planning), Phase 5 (Quotation and sales conversion), Phase 4 (Estimation, BOQ and costing), Phase 3.1 (interactive drawing
 editor), Phase 3 (Product Library & Configurator), Phase 2 (CRM, site survey) and Phase 1 (foundation, product masters). See
 `docs/PHASE1_ARCHITECTURE.md`, `docs/PHASE2_CRM_SURVEY.md`, `docs/PHASE3_CONFIGURATOR.md`, `docs/PHASE3_1_DRAWING_EDITOR.md`,
 `docs/PHASE4_ESTIMATION.md`, `docs/PHASE5_QUOTATION.md`, `docs/PHASE6_PROCUREMENT.md`, `docs/PHASE7_PRODUCTION.md`, `docs/PHASE8_QUALITY_DISPATCH_INSTALL.md` and `docs/PHASE9_WARRANTY_TAX_EINVOICE.md`, `docs/PHASE10_DASHBOARDS_GOLIVE.md`,
@@ -11,7 +11,7 @@ editor), Phase 3 (Product Library & Configurator), Phase 2 (CRM, site survey) an
 
 ## Requirements
 
-- Frappe Framework `version-16` and ERPNext `version-16` (Python 3.14, Node >= 24, MariaDB, Redis)
+- thinkNXG Framework `version-16` and thinkNXG ERP `version-16` (Python 3.14, Node >= 24, MariaDB, Redis)
 - bench CLI
 
 ## Install
@@ -21,7 +21,7 @@ editor), Phase 3 (Product Library & Configurator), Phase 2 (CRM, site survey) an
 bench init --frappe-branch version-16 --python python3.14 frappe-bench
 cd frappe-bench
 
-# 2. ERPNext v16
+# 2. thinkNXG ERP v16
 bench get-app --branch version-16 erpnext
 
 # 3. thinkNXG Aluworks (from the git repo, or from a local folder)

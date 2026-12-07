@@ -82,7 +82,7 @@ class TestNXGProductConfiguration(IntegrationTestCase):
 		from thinknxg_aluworks.api.configurator import preview_configuration
 
 		before = frappe.db.count("NXG Product Configuration")
-		res = preview_configuration(self._config().as_dict())
+		res = preview_configuration(self._config(width_mm=1800, height_mm=1200).as_dict())
 		self.assertEqual(res["errors"], [])
 		self.assertIn("<svg", res["svg"])
 		self.assertEqual(frappe.db.count("NXG Product Configuration"), before)

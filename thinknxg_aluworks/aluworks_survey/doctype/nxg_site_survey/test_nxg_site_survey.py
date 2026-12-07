@@ -52,8 +52,10 @@ class TestNXGSiteSurvey(IntegrationTestCase):
 		first.submit()
 		name = frappe.db.get_value("NXG Project Opening", {"enquiry": enq.name}, "name")
 		first.cancel()
+		first.reload()
 		self.assertEqual(frappe.db.get_value("NXG Project Opening", name, "status"), "Superseded")
 		amended = frappe.copy_doc(first)
+		amended.docstatus = 0
 		amended.amended_from = first.name
 		amended.measurements[0].width = 1250
 		amended.insert()

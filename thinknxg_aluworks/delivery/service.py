@@ -115,7 +115,7 @@ def dispatch(doc):
 
 
 def make_delivery_note(doc):
-	"""A draft ERPNext Delivery Note for the loaded openings, mapped from the Sales Order."""
+	"""A draft thinkNXG ERP Delivery Note for the loaded openings, mapped from the Sales Order."""
 	from erpnext.selling.doctype.sales_order.sales_order import make_delivery_note as mapper
 
 	dn = mapper(doc.sales_order)
@@ -154,12 +154,15 @@ def cancel_note(doc):
 		docstatus = frappe.db.get_value("Delivery Note", doc.delivery_note, "docstatus")
 		if docstatus == 1:
 			frappe.throw(_("Cancel Delivery Note {0} first").format(doc.delivery_note))
-		if docstatus == 0:
-			frappe.delete_doc("Delivery Note", doc.delivery_note, ignore_permissions=True)
+		draft = doc.delivery_note if docstatus == 0 else None
 		doc.delivery_note = None
+	else:
+		draft = None
 	doc.status = "Cancelled"
 	doc.flags.ignore_permissions = True
 	doc.save()
+	if draft:
+		frappe.delete_doc("Delivery Note", draft, ignore_permissions=True)
 
 
 # ---------------------------------------------------------------- installation

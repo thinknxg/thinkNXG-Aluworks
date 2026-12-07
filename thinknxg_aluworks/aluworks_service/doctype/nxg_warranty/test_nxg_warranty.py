@@ -228,6 +228,8 @@ class TestNXGWarranty(IntegrationTestCase):
 		req = frappe.get_doc({"doctype": "NXG Service Request", "warranty": w.name, "component": "Hardware", "description": "Handle", "reported_on": late}).insert()
 		req.chargeable = 0
 		self.assertRaises(frappe.ValidationError, req.save)
+		req.reload()
+		req.chargeable = 0
 		req.charge_reason = "Goodwill"
 		req.save()
 

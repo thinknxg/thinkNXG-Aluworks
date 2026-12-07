@@ -3,7 +3,7 @@ name = "thinknxg_aluworks"
 authors = [
     { name = "Kreatao", email = "sales@kreatao.com" }
 ]
-description = "Windows, Doors, Facades & Manufacturing Management System - industry ERP on thinkNXG ERP (Frappe v16 / ERPNext v16)"
+description = "Windows, Doors, Facades & Manufacturing Management System - industry ERP on thinkNXG ERP (thinkNXG v16 / thinkNXG ERP v16)"
 requires-python = ">=3.14"
 readme = "README.md"
 dynamic = ["version"]

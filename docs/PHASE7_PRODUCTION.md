@@ -84,8 +84,8 @@ Panes of one glass specification go on stock sheets of that specification's size
 | P4 | Offcuts are **profile only**. Glass offcuts are not registered. |
 | P5 | An IGU or laminated unit is cut as one pane of the unit size; the supplier makes up the unit. |
 | P6 | The cutting plan uses *whole bars*. The bars it needs can differ from the bars in the Material Requirement, which is estimated with a wastage percentage. The *Bars by Profile* table gives the plan figure next to the Item so purchasing can compare. |
-| P7 | The soft reservation of Phase 6 stays inside Aluworks. ERPNext stock changes only when the store submits the *Material Issue* entry. |
-| P8 | The issue quantity is what the requirement **reserved**, not what the cutting plan needs. If you reserved less than the plan needs, issue the balance in ERPNext. |
+| P7 | The soft reservation of Phase 6 stays inside Aluworks. thinkNXG ERP stock changes only when the store submits the *Material Issue* entry. |
+| P8 | The issue quantity is what the requirement **reserved**, not what the cutting plan needs. If you reserved less than the plan needs, issue the balance in thinkNXG ERP. |
 | P9 | The *Issue From Warehouse* must be a single warehouse inside the warehouse where the stock was reserved. |
 | P10 | A machine operator moves an opening one stage forward only. Going back or skipping needs a planner or supervisor. |
 | P11 | A released order can be cancelled only while every opening is still *Pending*. A Sales Order with started work cannot be cancelled until the work is moved back. |
@@ -95,7 +95,7 @@ Panes of one glass specification go on stock sheets of that specification's size
 
 ## 7. External integration (flagged)
 
-Nothing here drives a saw, a CNC machine, a glass table or an optimiser outside ERPNext. The cut list is a print format and a list on screen. A machine-ready export (for example an OptiCut or Schüco/Elumatec file) would be a separate, flagged integration for a later phase, and needs your machine make and file format.
+Nothing here drives a saw, a CNC machine, a glass table or an optimiser outside thinkNXG ERP. The cut list is a print format and a list on screen. A machine-ready export (for example an OptiCut or Schüco/Elumatec file) would be a separate, flagged integration for a later phase, and needs your machine make and file format.
 
 ## 8. Data model
 
@@ -106,7 +106,7 @@ Nothing here drives a saw, a CNC machine, a glass table or an optimiser outside 
 | NXG Cutting Summary, Bar, Piece | Child tables of the plan |
 | NXG Glass Sheet, NXG Glass Piece | Child tables of the plan |
 | NXG Offcut | The reusable remnant register |
-| Custom Field | `Stock Entry.nxg_production_order` (a link only; nothing in ERPNext is changed) |
+| Custom Field | `Stock Entry.nxg_production_order` (a link only; nothing in thinkNXG ERP is changed) |
 | Settings | Use offcuts first; glass sheet size, edge trim, gap and rotation |
 | NXG Glass Specification | Optional own sheet size |
 
@@ -152,9 +152,9 @@ Hooks: Sales Order cancel (cancels an unstarted production order, refuses a star
 
 ## 13. What was checked, and what was not
 
-Checked by the generator's validator against the Frappe and ERPNext v16 source: 4,085 checks, 0 failures (DocType JSON, field names used in code, whitelisted methods, hooks, scripts, print formats, reports, permissions).
+Checked by the generator's validator against the thinkNXG and thinkNXG ERP v16 source: 4,085 checks, 0 failures (DocType JSON, field names used in code, whitelisted methods, hooks, scripts, print formats, reports, permissions).
 
-Unit tests that run without Frappe: 246 in total, of which 51 are new for Phase 7 (39 cutting rules covering bars, offcuts, kerf, trim, glass nesting, overlap and bounds; 12 production rules covering stages, progress, status and the locking rule below).
+Unit tests that run without thinkNXG: 246 in total, of which 51 are new for Phase 7 (39 cutting rules covering bars, offcuts, kerf, trim, glass nesting, overlap and bounds; 12 production rules covering stages, progress, status and the locking rule below).
 
 Integration tests written, **not yet run** (they need a bench): 29 for Phase 7 (production order, plan, release and reopen, offcut use, stages, cancel, stock-entry hooks, report, install). The app now holds 195 integration tests in all.
 
@@ -162,4 +162,4 @@ Not verified on a bench or in a browser: creating the documents above, the *Mate
 
 ## 14. A Phase 6 defect fixed in this release
 
-*Plan Materials* (Phase 6) locked the requirement with `Document.lock()` and then saved it. In Frappe v16 a saved document that is locked raises "This document is currently locked and queued", so planning would have failed on the first click. It now takes a database row lock (`for_update`), which holds for the transaction and does not block the save. The same lock protects *Release to Workshop* and *Reopen*. A unit test now fails if any service uses `.lock()` again.
+*Plan Materials* (Phase 6) locked the requirement with `Document.lock()` and then saved it. In thinkNXG v16 a saved document that is locked raises "This document is currently locked and queued", so planning would have failed on the first click. It now takes a database row lock (`for_update`), which holds for the transaction and does not block the save. The same lock protects *Release to Workshop* and *Reopen*. A unit test now fails if any service uses `.lock()` again.

@@ -108,7 +108,7 @@ def build_lines(openings, info):
 			item = line.get("item") if kind == "Accessory" else (info.get("ref_item") or {}).get((kind, ref))
 			rec = (info.get("items") or {}).get(item) if item else None
 			if not item:
-				row.update(status="No Item", note=f"No ERPNext Item is linked to this {kind.lower()}")
+				row.update(status="No Item", note=f"No thinkNXG ERP Item is linked to this {kind.lower()}")
 			elif not rec:
 				row.update(item=item, status="Problem", note=f"Item {item} was not found")
 			elif rec.get("disabled"):
@@ -135,7 +135,7 @@ def summarize(lines):
 			order.append(l["item"])
 			totals[l["item"]], uoms[l["item"]] = 0.0, l.get("uom")
 		totals[l["item"]] += _f(l.get("quantity"))
-	return [{"item": i, "uom": uoms[i], "required_qty": purchase_round(totals[i], uoms[i])} for i in sorted(order)]
+	return [{"item": i, "uom": uoms[i], "required_qty": purchase_round(totals[i], uoms[i]), "raw_qty": round(totals[i], 6)} for i in sorted(order)]
 
 
 def purchase_round(qty, uom):

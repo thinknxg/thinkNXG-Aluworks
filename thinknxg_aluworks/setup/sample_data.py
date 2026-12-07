@@ -128,7 +128,7 @@ def load_sample_rules():
 	]
 	created = 0
 	for applies_to, lines, consts in specs:
-		if frappe.db.exists("NXG Calculation Rule", {"product_system": system, "applies_to": applies_to, "product_series": "", "disabled": 0}):
+		if frappe.db.exists("NXG Calculation Rule", {"product_system": system, "applies_to": applies_to, "product_series": ["is", "not set"], "disabled": 0}):
 			continue
 		frappe.get_doc(
 			{

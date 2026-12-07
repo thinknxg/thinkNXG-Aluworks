@@ -93,7 +93,7 @@ class TestSummary(unittest.TestCase):
 	def test_bars_round_up_over_all_openings(self):
 		lines = R.build_lines([opening("W1", 1, [P1]), opening("W2", 1, [dict(P1, gross_length_m=3.0)])], INFO)
 		s = R.summarize(lines)
-		self.assertEqual(s, [{"item": "ITEM-P1", "uom": "Nos", "required_qty": 2.0}])  # 1.0 + 0.5 bars -> 2
+		self.assertEqual(s, [{"item": "ITEM-P1", "uom": "Nos", "required_qty": 2.0, "raw_qty": 1.5}])  # 1.0 + 0.5 bars -> 2
 
 	def test_metres_do_not_round_up(self):
 		info = dict(INFO, items={"ITEM-P1": {"uom": "Meter"}})

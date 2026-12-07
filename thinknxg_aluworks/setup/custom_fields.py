@@ -1,6 +1,6 @@
-"""Link fields added to ERPNext documents (Custom Fields, never a change to ERPNext itself).
+"""Link fields added to thinkNXG ERP documents (Custom Fields, never a change to thinkNXG ERP itself).
 
-Same-named fields on Quotation / Sales Order and their item tables are copied by ERPNext's own
+Same-named fields on Quotation / Sales Order and their item tables are copied by thinkNXG ERP's own
 Quotation -> Sales Order mapping, so the opening and its approved configuration travel to the order.
 """
 

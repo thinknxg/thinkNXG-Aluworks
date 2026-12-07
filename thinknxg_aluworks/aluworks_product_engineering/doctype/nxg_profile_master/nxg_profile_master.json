@@ -101,7 +101,7 @@
   {
    "fieldname": "item",
    "fieldtype": "Link",
-   "label": "ERPNext Item",
+   "label": "thinkNXG ERP Item",
    "options": "Item",
    "description": "Stock item that carries inventory, valuation and purchasing for this profile."
   },

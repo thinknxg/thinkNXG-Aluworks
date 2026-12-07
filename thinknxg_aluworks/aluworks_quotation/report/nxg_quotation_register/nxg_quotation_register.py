@@ -31,7 +31,7 @@ def execute(filters=None):
 		{"label": _("Total incl. VAT"), "fieldname": "grand_total", "fieldtype": "Currency", "options": "currency", "width": 130},
 		{"label": _("Discount %"), "fieldname": "effective_discount_percent", "fieldtype": "Percent", "width": 90},
 		{"label": _("Needs Approval"), "fieldname": "approval_required", "fieldtype": "Check", "width": 90},
-		{"label": _("ERPNext Quotation"), "fieldname": "erp_quotation", "fieldtype": "Link", "options": "Quotation", "width": 130},
+		{"label": _("thinkNXG ERP Quotation"), "fieldname": "erp_quotation", "fieldtype": "Link", "options": "Quotation", "width": 130},
 		{"label": _("Sales Order"), "fieldname": "sales_order", "fieldtype": "Link", "options": "Sales Order", "width": 120},
 		{"label": _("Currency"), "fieldname": "currency", "fieldtype": "Link", "options": "Currency", "hidden": 1, "width": 60},
 	]

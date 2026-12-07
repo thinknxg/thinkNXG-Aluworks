@@ -11,7 +11,7 @@
 **v16 facts found in source that shaped the build.**
 
 1. `Lead.source` links to **UTM Source** (there is no "Lead Source" DocType in v16). `NXG Enquiry.enquiry_source` links to UTM Source so Lead and Enquiry share one list.
-2. Lost reasons reuse ERPNext **Quotation Lost Reason**, so Phase 5 quotations and enquiries report on the same reasons.
+2. Lost reasons reuse thinkNXG ERP **Quotation Lost Reason**, so Phase 5 quotations and enquiries report on the same reasons.
 3. `frappe.model.open_mapped_doc` calls a whitelisted `(source_name, target_doc=None)` method that returns `get_mapped_doc(...)`; `make_site_survey` follows that contract.
 4. `assign_to.add` already de-duplicates open ToDos per user, and `assign_to.clear` removes all assignments. Enquiry assignment uses both.
 

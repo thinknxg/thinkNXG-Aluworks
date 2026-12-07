@@ -74,7 +74,7 @@ def preview_layout(doc):
 def editor_template_edit(doc, op):
 	"""Apply one drawing edit (set a cell's panel type, add or remove a column or row) to an unsaved Layout Template form."""
 	frappe.has_permission("NXG Layout Template", "read", throw=True)
-	data = frappe.parse_json(doc) if isinstance(doc, str) else doc
+	data = dict(frappe.parse_json(doc) if isinstance(doc, str) else doc)
 	op = frappe.parse_json(op) if isinstance(op, str) else op
 	out = drawing.apply_template_edit(data, op)
 	if out["errors"]:
