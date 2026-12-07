@@ -1,0 +1,476 @@
+{
+ "actions": [],
+ "allow_import": 0,
+ "allow_rename": 0,
+ "creation": "2026-12-07 10:00:00.000000",
+ "description": "Global defaults for thinkNXG Aluworks: units, wastage, cutting allowances and costing method.",
+ "doctype": "DocType",
+ "document_type": "Setup",
+ "engine": "InnoDB",
+ "field_order": [
+  "general_section",
+  "default_company",
+  "general_cb",
+  "display_length_unit",
+  "default_costing_method",
+  "wastage_section",
+  "default_wastage_aluminium",
+  "wastage_cb1",
+  "default_wastage_upvc",
+  "wastage_cb2",
+  "default_wastage_wood",
+  "cutting_section",
+  "default_kerf_mm",
+  "cutting_cb1",
+  "default_end_trim_mm",
+  "cutting_cb2",
+  "reusable_offcut_min_mm",
+  "cutting_cb3",
+  "use_offcuts",
+  "glass_cut_section",
+  "glass_sheet_width_mm",
+  "glass_sheet_height_mm",
+  "glass_cut_cb1",
+  "glass_edge_trim_mm",
+  "glass_cut_gap_mm",
+  "glass_cut_cb2",
+  "glass_allow_rotation",
+  "quality_section",
+  "require_fabrication_qc",
+  "quality_cb1",
+  "require_final_qc",
+  "service_section",
+  "auto_issue_warranty",
+  "service_cb1",
+  "service_item",
+  "procurement_section",
+  "default_source_warehouse",
+  "procurement_cb1",
+  "procurement_lead_days",
+  "prospecting_section",
+  "auto_create_prospects",
+  "quotation_section",
+  "quotation_validity_days",
+  "quotation_cb1",
+  "max_discount_percent",
+  "quotation_cb2",
+  "min_margin_percent"
+ ],
+ "fields": [
+  {
+   "fieldname": "general_section",
+   "fieldtype": "Section Break",
+   "label": "General"
+  },
+  {
+   "fieldname": "default_company",
+   "fieldtype": "Link",
+   "label": "Default Company",
+   "options": "Company"
+  },
+  {
+   "fieldname": "general_cb",
+   "fieldtype": "Column Break",
+   "label": ""
+  },
+  {
+   "fieldname": "display_length_unit",
+   "fieldtype": "Select",
+   "label": "Display Length Unit",
+   "options": "mm\ncm\nin",
+   "default": "mm",
+   "description": "Unit shown on entry forms. All values are stored internally in millimetres."
+  },
+  {
+   "fieldname": "default_costing_method",
+   "fieldtype": "Select",
+   "label": "Default Costing Method",
+   "options": "Standard Rate\nLast Purchase Rate\nWeighted Average",
+   "default": "Standard Rate"
+  },
+  {
+   "fieldname": "wastage_section",
+   "fieldtype": "Section Break",
+   "label": "Default Material Wastage"
+  },
+  {
+   "fieldname": "default_wastage_aluminium",
+   "fieldtype": "Percent",
+   "label": "Aluminium Wastage %",
+   "default": "3"
+  },
+  {
+   "fieldname": "wastage_cb1",
+   "fieldtype": "Column Break",
+   "label": ""
+  },
+  {
+   "fieldname": "default_wastage_upvc",
+   "fieldtype": "Percent",
+   "label": "uPVC Wastage %",
+   "default": "3"
+  },
+  {
+   "fieldname": "wastage_cb2",
+   "fieldtype": "Column Break",
+   "label": ""
+  },
+  {
+   "fieldname": "default_wastage_wood",
+   "fieldtype": "Percent",
+   "label": "Wood Wastage %",
+   "default": "10"
+  },
+  {
+   "fieldname": "cutting_section",
+   "fieldtype": "Section Break",
+   "label": "Profile Cutting Defaults"
+  },
+  {
+   "fieldname": "default_kerf_mm",
+   "fieldtype": "Float",
+   "label": "Saw Kerf (mm)",
+   "default": "3",
+   "non_negative": 1
+  },
+  {
+   "fieldname": "cutting_cb1",
+   "fieldtype": "Column Break",
+   "label": ""
+  },
+  {
+   "fieldname": "default_end_trim_mm",
+   "fieldtype": "Float",
+   "label": "End Trim per Bar End (mm)",
+   "default": "10",
+   "non_negative": 1
+  },
+  {
+   "fieldname": "cutting_cb2",
+   "fieldtype": "Column Break",
+   "label": ""
+  },
+  {
+   "fieldname": "reusable_offcut_min_mm",
+   "fieldtype": "Float",
+   "label": "Reusable Offcut Threshold (mm)",
+   "default": "300",
+   "non_negative": 1,
+   "description": "Remnants at or above this length are registered as reusable offcuts."
+  },
+  {
+   "fieldname": "cutting_cb3",
+   "fieldtype": "Column Break",
+   "label": ""
+  },
+  {
+   "fieldname": "use_offcuts",
+   "fieldtype": "Check",
+   "label": "Use Registered Offcuts First",
+   "default": "1",
+   "description": "Bars are cut from the offcut register before new bars are opened."
+  },
+  {
+   "fieldname": "glass_cut_section",
+   "fieldtype": "Section Break",
+   "label": "Glass Cutting Defaults"
+  },
+  {
+   "fieldname": "glass_sheet_width_mm",
+   "fieldtype": "Float",
+   "label": "Stock Sheet Width (mm)",
+   "default": "3210",
+   "non_negative": 1,
+   "description": "Used when a glass specification has no sheet size of its own."
+  },
+  {
+   "fieldname": "glass_sheet_height_mm",
+   "fieldtype": "Float",
+   "label": "Stock Sheet Height (mm)",
+   "default": "2250",
+   "non_negative": 1
+  },
+  {
+   "fieldname": "glass_cut_cb1",
+   "fieldtype": "Column Break",
+   "label": ""
+  },
+  {
+   "fieldname": "glass_edge_trim_mm",
+   "fieldtype": "Float",
+   "label": "Edge Trim (mm)",
+   "default": "10",
+   "non_negative": 1,
+   "description": "Lost on all four edges of a stock sheet."
+  },
+  {
+   "fieldname": "glass_cut_gap_mm",
+   "fieldtype": "Float",
+   "label": "Gap between Pieces (mm)",
+   "default": "3",
+   "non_negative": 1
+  },
+  {
+   "fieldname": "glass_cut_cb2",
+   "fieldtype": "Column Break",
+   "label": ""
+  },
+  {
+   "fieldname": "glass_allow_rotation",
+   "fieldtype": "Check",
+   "label": "Allow Rotating Pieces",
+   "default": "1",
+   "description": "Switch off for patterned or coated glass that must keep its direction."
+  },
+  {
+   "fieldname": "quality_section",
+   "fieldtype": "Section Break",
+   "label": "Quality and Delivery"
+  },
+  {
+   "fieldname": "require_fabrication_qc",
+   "fieldtype": "Check",
+   "label": "Fabrication Inspection Before Glazing",
+   "default": "1",
+   "description": "An opening cannot move to Glazing until its latest Fabrication inspection has passed."
+  },
+  {
+   "fieldname": "quality_cb1",
+   "fieldtype": "Column Break",
+   "label": ""
+  },
+  {
+   "fieldname": "require_final_qc",
+   "fieldtype": "Check",
+   "label": "Final Inspection Before Dispatch",
+   "default": "1",
+   "description": "An opening can be loaded on a dispatch note only when its latest Final inspection has passed."
+  },
+  {
+   "fieldname": "service_section",
+   "fieldtype": "Section Break",
+   "label": "Warranty and Service"
+  },
+  {
+   "fieldname": "auto_issue_warranty",
+   "fieldtype": "Check",
+   "label": "Issue Warranties at Handover",
+   "default": "1",
+   "description": "When an installation job is handed over, issue a warranty for each opening from the matching warranty terms."
+  },
+  {
+   "fieldname": "service_cb1",
+   "fieldtype": "Column Break",
+   "label": ""
+  },
+  {
+   "fieldname": "service_item",
+   "fieldtype": "Link",
+   "label": "Item for Chargeable Service",
+   "options": "Item",
+   "description": "The service Item put on the Sales Invoice for out-of-warranty work."
+  },
+  {
+   "fieldname": "procurement_section",
+   "fieldtype": "Section Break",
+   "label": "Procurement"
+  },
+  {
+   "fieldname": "default_source_warehouse",
+   "fieldtype": "Link",
+   "label": "Default Warehouse for Planning",
+   "options": "Warehouse",
+   "description": "The warehouse (or group) whose stock a Material Requirement checks and reserves. It can be changed on each requirement."
+  },
+  {
+   "fieldname": "procurement_cb1",
+   "fieldtype": "Column Break",
+   "label": ""
+  },
+  {
+   "fieldname": "procurement_lead_days",
+   "fieldtype": "Int",
+   "label": "Order Materials Before Delivery (days)",
+   "default": "14",
+   "non_negative": 1,
+   "description": "Materials are required this many days before the Sales Order's delivery date."
+  },
+  {
+   "fieldname": "prospecting_section",
+   "fieldtype": "Section Break",
+   "label": "Leads and Prospects"
+  },
+  {
+   "fieldname": "auto_create_prospects",
+   "fieldtype": "Check",
+   "label": "Auto-create Leads and Prospects",
+   "default": "1",
+   "description": "Every saved enquiry gets its own new Lead, and every saved Lead is recorded in a Prospect (the Prospect of the same company name, or a new one)."
+  },
+  {
+   "fieldname": "quotation_section",
+   "fieldtype": "Section Break",
+   "label": "Quotation Limits"
+  },
+  {
+   "fieldname": "quotation_validity_days",
+   "fieldtype": "Int",
+   "label": "Quotation Validity (days)",
+   "default": "30",
+   "non_negative": 1
+  },
+  {
+   "fieldname": "quotation_cb1",
+   "fieldtype": "Column Break",
+   "label": ""
+  },
+  {
+   "fieldname": "max_discount_percent",
+   "fieldtype": "Percent",
+   "label": "Max Discount Without Approval %",
+   "default": "5",
+   "non_negative": 1,
+   "description": "A quotation whose total discount, or any line discount, is above this needs a Sales Manager's approval."
+  },
+  {
+   "fieldname": "quotation_cb2",
+   "fieldtype": "Column Break",
+   "label": ""
+  },
+  {
+   "fieldname": "min_margin_percent",
+   "fieldtype": "Percent",
+   "label": "Min Margin Without Approval % (of net price)",
+   "default": "10",
+   "description": "A quotation whose margin after discount is below this needs approval. Below cost always needs approval."
+  }
+ ],
+ "icon": "settings",
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-07 10:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Aluworks Foundation",
+ "name": "NXG Aluworks Settings",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "report": 1,
+   "share": 1,
+   "role": "System Manager",
+   "permlevel": 0
+  },
+  {
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "report": 1,
+   "share": 1,
+   "role": "thinkNXG Administrator",
+   "permlevel": 0,
+   "import": 1
+  },
+  {
+   "read": 1,
+   "role": "Sales Executive",
+   "permlevel": 0
+  },
+  {
+   "read": 1,
+   "role": "Sales Manager",
+   "permlevel": 0
+  },
+  {
+   "read": 1,
+   "role": "Survey Engineer",
+   "permlevel": 0
+  },
+  {
+   "read": 1,
+   "role": "Estimation Engineer",
+   "permlevel": 0
+  },
+  {
+   "read": 1,
+   "role": "Design Engineer",
+   "permlevel": 0
+  },
+  {
+   "read": 1,
+   "role": "Costing Manager",
+   "permlevel": 0
+  },
+  {
+   "read": 1,
+   "role": "Purchase Manager",
+   "permlevel": 0
+  },
+  {
+   "read": 1,
+   "role": "Store Manager",
+   "permlevel": 0
+  },
+  {
+   "read": 1,
+   "role": "Production Planner",
+   "permlevel": 0
+  },
+  {
+   "read": 1,
+   "role": "Machine Operator",
+   "permlevel": 0
+  },
+  {
+   "read": 1,
+   "role": "Production Supervisor",
+   "permlevel": 0
+  },
+  {
+   "read": 1,
+   "role": "Quality Inspector",
+   "permlevel": 0
+  },
+  {
+   "read": 1,
+   "role": "Project Manager",
+   "permlevel": 0
+  },
+  {
+   "read": 1,
+   "role": "Installation Supervisor",
+   "permlevel": 0
+  },
+  {
+   "read": 1,
+   "role": "Service Engineer",
+   "permlevel": 0
+  },
+  {
+   "read": 1,
+   "role": "Accounts User",
+   "permlevel": 0
+  },
+  {
+   "read": 1,
+   "role": "Management User",
+   "permlevel": 0
+  }
+ ],
+ "row_format": "Dynamic",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1,
+ "issingle": 1
+}

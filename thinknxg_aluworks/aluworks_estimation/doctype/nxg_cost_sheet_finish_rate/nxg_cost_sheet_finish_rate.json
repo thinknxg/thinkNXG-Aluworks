@@ -1,0 +1,56 @@
+{
+ "actions": [],
+ "creation": "2026-12-07 10:00:00.000000",
+ "description": "Cost of a surface finish (powder coating, anodizing, polish) per kg or per metre of profile.",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "colour_finish",
+  "rate_basis",
+  "rate"
+ ],
+ "fields": [
+  {
+   "fieldname": "colour_finish",
+   "fieldtype": "Link",
+   "label": "Colour / Finish",
+   "options": "NXG Colour Finish",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "rate_basis",
+   "fieldtype": "Select",
+   "label": "Basis",
+   "options": "Per Kg\nPer Metre",
+   "reqd": 1,
+   "in_list_view": 1,
+   "default": "Per Kg"
+  },
+  {
+   "fieldname": "rate",
+   "fieldtype": "Currency",
+   "label": "Rate",
+   "options": "currency",
+   "reqd": 1,
+   "in_list_view": 1,
+   "non_negative": 1
+  }
+ ],
+ "icon": "palette",
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-07 10:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Aluworks Estimation",
+ "name": "NXG Cost Sheet Finish Rate",
+ "owner": "Administrator",
+ "permissions": [],
+ "row_format": "Dynamic",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 0,
+ "istable": 1,
+ "editable_grid": 1
+}

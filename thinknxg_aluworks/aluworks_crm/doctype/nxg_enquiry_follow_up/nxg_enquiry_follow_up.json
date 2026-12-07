@@ -1,0 +1,76 @@
+{
+ "actions": [],
+ "creation": "2026-12-07 10:00:00.000000",
+ "description": "One customer contact: call, email, visit or meeting.",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "follow_up_date",
+  "mode",
+  "spoken_with",
+  "notes",
+  "next_follow_up_date",
+  "done_by"
+ ],
+ "fields": [
+  {
+   "fieldname": "follow_up_date",
+   "fieldtype": "Date",
+   "label": "Date",
+   "reqd": 1,
+   "default": "Today",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "mode",
+   "fieldtype": "Select",
+   "label": "Mode",
+   "options": "Call\nEmail\nWhatsApp\nSite Visit\nMeeting\nOther",
+   "default": "Call",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "spoken_with",
+   "fieldtype": "Data",
+   "label": "Spoken With",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "notes",
+   "fieldtype": "Small Text",
+   "label": "Notes",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "next_follow_up_date",
+   "fieldtype": "Date",
+   "label": "Next Follow-up",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "done_by",
+   "fieldtype": "Link",
+   "label": "Done By",
+   "options": "User",
+   "default": "__user"
+  }
+ ],
+ "icon": "phone-call",
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-07 10:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Aluworks CRM",
+ "name": "NXG Enquiry Follow Up",
+ "owner": "Administrator",
+ "permissions": [],
+ "row_format": "Dynamic",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 0,
+ "istable": 1,
+ "editable_grid": 1
+}

@@ -1,0 +1,363 @@
+{
+ "actions": [],
+ "allow_import": 1,
+ "allow_rename": 1,
+ "creation": "2026-12-07 10:00:00.000000",
+ "description": "Handles, locks, rollers, hinges, stays, screws and other fittings.",
+ "doctype": "DocType",
+ "document_type": "Document",
+ "engine": "InnoDB",
+ "field_order": [
+  "hardware_code",
+  "description",
+  "hardware_type",
+  "hw_cb1",
+  "material_technology",
+  "brand",
+  "colour_finish",
+  "item",
+  "disabled",
+  "unique_key",
+  "hw_usage",
+  "usage_basis",
+  "hw_cb2",
+  "max_sash_weight_kg",
+  "hw_cost",
+  "purchase_rate"
+ ],
+ "fields": [
+  {
+   "fieldname": "hardware_code",
+   "fieldtype": "Data",
+   "label": "Hardware Code",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "description",
+   "fieldtype": "Data",
+   "label": "Description",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "hardware_type",
+   "fieldtype": "Select",
+   "label": "Hardware Type",
+   "options": "\nHandle\nLock\nMultipoint Lock\nRoller\nHinge\nStay\nOperator\nCleat\nStopper\nBrush Seal\nScrew\nCorner Cleat\nDrain Cap\nTrack Cap\nAccessory\nOther",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "hw_cb1",
+   "fieldtype": "Column Break",
+   "label": ""
+  },
+  {
+   "fieldname": "material_technology",
+   "fieldtype": "Select",
+   "label": "Material Technology",
+   "options": "All\nAluminium\nuPVC\nWood",
+   "default": "All",
+   "reqd": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "brand",
+   "fieldtype": "Data",
+   "label": "Brand"
+  },
+  {
+   "fieldname": "colour_finish",
+   "fieldtype": "Link",
+   "label": "Colour / Finish",
+   "options": "NXG Colour Finish"
+  },
+  {
+   "fieldname": "item",
+   "fieldtype": "Link",
+   "label": "ERPNext Item",
+   "options": "Item"
+  },
+  {
+   "fieldname": "disabled",
+   "fieldtype": "Check",
+   "label": "Disabled",
+   "default": "0"
+  },
+  {
+   "fieldname": "unique_key",
+   "fieldtype": "Data",
+   "label": "Unique Key",
+   "hidden": 1,
+   "read_only": 1,
+   "unique": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "hw_usage",
+   "fieldtype": "Section Break",
+   "label": "Default Usage and Rating"
+  },
+  {
+   "fieldname": "usage_basis",
+   "fieldtype": "Select",
+   "label": "Default Usage Basis",
+   "options": "Per Opening\nPer Sash\nPer Panel\nPer Fixed Panel\nPer Metre Perimeter\nPer Metre Sash Perimeter",
+   "default": "Per Sash",
+   "description": "Default only. Per-product quantities come from configurable calculation rules (Phase 3)."
+  },
+  {
+   "fieldname": "hw_cb2",
+   "fieldtype": "Column Break",
+   "label": ""
+  },
+  {
+   "fieldname": "max_sash_weight_kg",
+   "fieldtype": "Float",
+   "label": "Rated Sash Weight (kg)",
+   "non_negative": 1
+  },
+  {
+   "fieldname": "hw_cost",
+   "fieldtype": "Section Break",
+   "label": "Cost (restricted)",
+   "permlevel": 1
+  },
+  {
+   "fieldname": "purchase_rate",
+   "fieldtype": "Currency",
+   "label": "Purchase Rate",
+   "permlevel": 1
+  }
+ ],
+ "icon": "wrench",
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-07 10:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Aluworks Product Engineering",
+ "name": "NXG Hardware Master",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "report": 1,
+   "share": 1,
+   "role": "System Manager",
+   "permlevel": 0
+  },
+  {
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "report": 1,
+   "share": 1,
+   "role": "thinkNXG Administrator",
+   "permlevel": 0,
+   "import": 1
+  },
+  {
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "report": 1,
+   "share": 1,
+   "role": "Design Engineer",
+   "permlevel": 0
+  },
+  {
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "report": 1,
+   "share": 1,
+   "role": "Purchase Manager",
+   "permlevel": 0
+  },
+  {
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "role": "Sales Executive",
+   "permlevel": 0
+  },
+  {
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "role": "Sales Manager",
+   "permlevel": 0
+  },
+  {
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "role": "Survey Engineer",
+   "permlevel": 0
+  },
+  {
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "role": "Estimation Engineer",
+   "permlevel": 0
+  },
+  {
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "role": "Costing Manager",
+   "permlevel": 0
+  },
+  {
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "role": "Store Manager",
+   "permlevel": 0
+  },
+  {
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "role": "Production Planner",
+   "permlevel": 0
+  },
+  {
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "role": "Machine Operator",
+   "permlevel": 0
+  },
+  {
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "role": "Production Supervisor",
+   "permlevel": 0
+  },
+  {
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "role": "Quality Inspector",
+   "permlevel": 0
+  },
+  {
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "role": "Project Manager",
+   "permlevel": 0
+  },
+  {
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "role": "Installation Supervisor",
+   "permlevel": 0
+  },
+  {
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "role": "Service Engineer",
+   "permlevel": 0
+  },
+  {
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "role": "Accounts User",
+   "permlevel": 0
+  },
+  {
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "role": "Management User",
+   "permlevel": 0
+  },
+  {
+   "read": 1,
+   "write": 1,
+   "role": "System Manager",
+   "permlevel": 1
+  },
+  {
+   "read": 1,
+   "write": 1,
+   "role": "thinkNXG Administrator",
+   "permlevel": 1
+  },
+  {
+   "read": 1,
+   "write": 0,
+   "role": "Costing Manager",
+   "permlevel": 1
+  },
+  {
+   "read": 1,
+   "write": 1,
+   "role": "Purchase Manager",
+   "permlevel": 1
+  },
+  {
+   "read": 1,
+   "write": 0,
+   "role": "Management User",
+   "permlevel": 1
+  },
+  {
+   "read": 1,
+   "write": 0,
+   "role": "Accounts User",
+   "permlevel": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1,
+ "autoname": "format:HW-{#####}",
+ "naming_rule": "Expression",
+ "title_field": "hardware_code",
+ "search_fields": "hardware_code,description,hardware_type,brand",
+ "show_title_field_in_link": 1,
+ "quick_entry": 0,
+ "show_name_in_global_search": 1
+}

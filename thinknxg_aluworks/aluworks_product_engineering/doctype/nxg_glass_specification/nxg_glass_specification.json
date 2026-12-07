@@ -1,0 +1,401 @@
+{
+ "actions": [],
+ "allow_import": 1,
+ "allow_rename": 1,
+ "creation": "2026-12-07 10:00:00.000000",
+ "description": "Glass and IGU build-ups with thickness, pane count and weight.",
+ "doctype": "DocType",
+ "document_type": "Document",
+ "engine": "InnoDB",
+ "field_order": [
+  "spec_name",
+  "glass_type",
+  "composition",
+  "gl_cb1",
+  "thickness_mm",
+  "pane_count",
+  "sheet_width_mm",
+  "sheet_height_mm",
+  "weight_kg_per_sqm",
+  "item",
+  "disabled",
+  "gl_proc",
+  "edge_processing",
+  "is_tempered",
+  "is_laminated",
+  "gl_cb2",
+  "interlayer_thickness_mm",
+  "spacer_type",
+  "gas_fill",
+  "gl_cost",
+  "purchase_rate_per_sqm"
+ ],
+ "fields": [
+  {
+   "fieldname": "spec_name",
+   "fieldtype": "Data",
+   "label": "Specification Name",
+   "reqd": 1,
+   "unique": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "glass_type",
+   "fieldtype": "Select",
+   "label": "Glass Type",
+   "options": "\nClear\nToughened\nLaminated\nDouble Glazing (IGU)\nTriple Glazing (IGU)\nReflective\nTinted\nFrosted\nAcoustic\nFire-Rated",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "composition",
+   "fieldtype": "Data",
+   "label": "Composition",
+   "in_list_view": 1,
+   "description": "Format 6T+12A+6T. T=toughened, L=laminated, A=air gap, AR=argon gap, no suffix=annealed."
+  },
+  {
+   "fieldname": "gl_cb1",
+   "fieldtype": "Column Break",
+   "label": ""
+  },
+  {
+   "fieldname": "thickness_mm",
+   "fieldtype": "Float",
+   "label": "Overall Thickness (mm)",
+   "reqd": 1,
+   "non_negative": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "pane_count",
+   "fieldtype": "Int",
+   "label": "Glass Panes",
+   "default": "1",
+   "non_negative": 1
+  },
+  {
+   "fieldname": "sheet_width_mm",
+   "fieldtype": "Float",
+   "label": "Stock Sheet Width (mm)",
+   "non_negative": 1,
+   "description": "Blank: the default in Aluworks Settings."
+  },
+  {
+   "fieldname": "sheet_height_mm",
+   "fieldtype": "Float",
+   "label": "Stock Sheet Height (mm)",
+   "non_negative": 1
+  },
+  {
+   "fieldname": "weight_kg_per_sqm",
+   "fieldtype": "Float",
+   "label": "Weight (kg/m2)",
+   "precision": "2",
+   "read_only": 1
+  },
+  {
+   "fieldname": "item",
+   "fieldtype": "Link",
+   "label": "ERPNext Item",
+   "options": "Item"
+  },
+  {
+   "fieldname": "disabled",
+   "fieldtype": "Check",
+   "label": "Disabled",
+   "default": "0"
+  },
+  {
+   "fieldname": "gl_proc",
+   "fieldtype": "Section Break",
+   "label": "Processing"
+  },
+  {
+   "fieldname": "edge_processing",
+   "fieldtype": "Select",
+   "label": "Edge Processing",
+   "options": "None\nSeamed\nFlat Polished\nPencil Polished\nBevelled",
+   "default": "Seamed"
+  },
+  {
+   "fieldname": "is_tempered",
+   "fieldtype": "Check",
+   "label": "Tempered",
+   "default": "0"
+  },
+  {
+   "fieldname": "is_laminated",
+   "fieldtype": "Check",
+   "label": "Laminated",
+   "default": "0"
+  },
+  {
+   "fieldname": "gl_cb2",
+   "fieldtype": "Column Break",
+   "label": ""
+  },
+  {
+   "fieldname": "interlayer_thickness_mm",
+   "fieldtype": "Float",
+   "label": "Interlayer Thickness (mm)",
+   "depends_on": "eval:doc.is_laminated",
+   "non_negative": 1
+  },
+  {
+   "fieldname": "spacer_type",
+   "fieldtype": "Data",
+   "label": "Spacer Type",
+   "depends_on": "eval:doc.pane_count>1"
+  },
+  {
+   "fieldname": "gas_fill",
+   "fieldtype": "Select",
+   "label": "Gas Fill",
+   "options": "\nAir\nArgon",
+   "depends_on": "eval:doc.pane_count>1"
+  },
+  {
+   "fieldname": "gl_cost",
+   "fieldtype": "Section Break",
+   "label": "Cost (restricted)",
+   "permlevel": 1
+  },
+  {
+   "fieldname": "purchase_rate_per_sqm",
+   "fieldtype": "Currency",
+   "label": "Purchase Rate per m2",
+   "permlevel": 1
+  }
+ ],
+ "icon": "square",
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-07 10:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Aluworks Product Engineering",
+ "name": "NXG Glass Specification",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "report": 1,
+   "share": 1,
+   "role": "System Manager",
+   "permlevel": 0
+  },
+  {
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "report": 1,
+   "share": 1,
+   "role": "thinkNXG Administrator",
+   "permlevel": 0,
+   "import": 1
+  },
+  {
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "report": 1,
+   "share": 1,
+   "role": "Design Engineer",
+   "permlevel": 0
+  },
+  {
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "report": 1,
+   "share": 1,
+   "role": "Purchase Manager",
+   "permlevel": 0
+  },
+  {
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "role": "Sales Executive",
+   "permlevel": 0
+  },
+  {
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "role": "Sales Manager",
+   "permlevel": 0
+  },
+  {
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "role": "Survey Engineer",
+   "permlevel": 0
+  },
+  {
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "role": "Estimation Engineer",
+   "permlevel": 0
+  },
+  {
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "role": "Costing Manager",
+   "permlevel": 0
+  },
+  {
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "role": "Store Manager",
+   "permlevel": 0
+  },
+  {
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "role": "Production Planner",
+   "permlevel": 0
+  },
+  {
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "role": "Machine Operator",
+   "permlevel": 0
+  },
+  {
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "role": "Production Supervisor",
+   "permlevel": 0
+  },
+  {
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "role": "Quality Inspector",
+   "permlevel": 0
+  },
+  {
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "role": "Project Manager",
+   "permlevel": 0
+  },
+  {
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "role": "Installation Supervisor",
+   "permlevel": 0
+  },
+  {
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "role": "Service Engineer",
+   "permlevel": 0
+  },
+  {
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "role": "Accounts User",
+   "permlevel": 0
+  },
+  {
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "role": "Management User",
+   "permlevel": 0
+  },
+  {
+   "read": 1,
+   "write": 1,
+   "role": "System Manager",
+   "permlevel": 1
+  },
+  {
+   "read": 1,
+   "write": 1,
+   "role": "thinkNXG Administrator",
+   "permlevel": 1
+  },
+  {
+   "read": 1,
+   "write": 0,
+   "role": "Costing Manager",
+   "permlevel": 1
+  },
+  {
+   "read": 1,
+   "write": 1,
+   "role": "Purchase Manager",
+   "permlevel": 1
+  },
+  {
+   "read": 1,
+   "write": 0,
+   "role": "Management User",
+   "permlevel": 1
+  },
+  {
+   "read": 1,
+   "write": 0,
+   "role": "Accounts User",
+   "permlevel": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1,
+ "autoname": "field:spec_name",
+ "naming_rule": "By fieldname",
+ "title_field": "spec_name",
+ "search_fields": "spec_name,glass_type,composition",
+ "show_title_field_in_link": 0,
+ "quick_entry": 0,
+ "show_name_in_global_search": 1
+}

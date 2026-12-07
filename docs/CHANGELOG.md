@@ -1,0 +1,31 @@
+# Changelog
+
+## 1.0.0 - Phase 10
+Dashboards (9 Number Cards, 6 charts) on the workspace; opening trace (form button, report, API); Go-Live Check report; user manual, permission matrix, changelog.
+
+## 0.9.0 - Phase 9
+Warranty terms, warranties and service requests; per-country VAT templates; e-invoice readiness and handler hook.
+
+## 0.8.0 - Phase 8
+QC templates and inspections with production and dispatch gates; dispatch notes; installation jobs, snags, handover.
+
+## 0.7.0 - Phase 7
+Production orders, stage tracking, cutting plans.
+
+## 0.6.0 - Phase 6
+Material requirements, procurement and stock planning.
+
+## 0.5.0 - Phase 5
+Quotations and sales conversion.
+
+## 0.4.0 - Phase 4
+Estimation, BOQ and costing.
+
+## 0.3.1 / 0.3.0 - Phase 3
+Interactive drawing editor; product library and configurator.
+
+## 0.2.0 - Phase 2
+CRM, enquiries, site survey.
+
+## 0.1.0 - Phase 1
+Foundation, roles, settings, product masters.

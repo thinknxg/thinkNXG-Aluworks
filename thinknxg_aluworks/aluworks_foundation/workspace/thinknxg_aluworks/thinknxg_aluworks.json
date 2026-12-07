@@ -1,0 +1,818 @@
+{
+ "app": "thinknxg_aluworks",
+ "charts": [
+  {
+   "chart_name": "Enquiries by Status",
+   "label": "Enquiries by Status"
+  },
+  {
+   "chart_name": "Quotations by Status",
+   "label": "Quotations by Status"
+  },
+  {
+   "chart_name": "Production Orders by Status",
+   "label": "Production Orders by Status"
+  },
+  {
+   "chart_name": "Open Snags by Severity",
+   "label": "Open Snags by Severity"
+  },
+  {
+   "chart_name": "Service Requests by Cover",
+   "label": "Service Requests by Cover"
+  },
+  {
+   "chart_name": "Enquiries Created per Month",
+   "label": "Enquiries Created per Month"
+  }
+ ],
+ "content": "[{\"id\": \"2510c39011\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\"><b>thinkNXG Aluworks</b></span>\", \"col\": 12}}, {\"id\": \"83878c9117\", \"type\": \"paragraph\", \"data\": {\"text\": \"<span class=\\\"text-muted\\\">Windows, Doors, Facades &amp; Manufacturing Management System. Powered by thinkNXG ERP.</span>\", \"col\": 12}}, {\"id\": \"700f6fa0ed\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h5\\\"><b>At a Glance</b></span>\", \"col\": 12}}, {\"id\": \"6c7a6b49c2\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Open Enquiries\", \"col\": 4}}, {\"id\": \"b901767a2f\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Quotations Awaiting Answer\", \"col\": 4}}, {\"id\": \"a6b2ff45b3\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Production In Progress\", \"col\": 4}}, {\"id\": \"248b6e9e9d\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Failed Inspections\", \"col\": 4}}, {\"id\": \"e88dfb045d\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Loads On the Road\", \"col\": 4}}, {\"id\": \"fc85cd4768\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Open Snags\", \"col\": 4}}, {\"id\": \"28c27004b3\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Open Service Requests\", \"col\": 4}}, {\"id\": \"9101729f57\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Active Warranties\", \"col\": 4}}, {\"id\": \"cac03b8300\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"E-Invoices Not Ready\", \"col\": 4}}, {\"id\": \"161d1e794c\", \"type\": \"chart\", \"data\": {\"chart_name\": \"Enquiries by Status\", \"col\": 6}}, {\"id\": \"a0c133bf03\", \"type\": \"chart\", \"data\": {\"chart_name\": \"Quotations by Status\", \"col\": 6}}, {\"id\": \"cf58c4b953\", \"type\": \"chart\", \"data\": {\"chart_name\": \"Production Orders by Status\", \"col\": 6}}, {\"id\": \"857dc7dab0\", \"type\": \"chart\", \"data\": {\"chart_name\": \"Open Snags by Severity\", \"col\": 6}}, {\"id\": \"9b3f9d0672\", \"type\": \"chart\", \"data\": {\"chart_name\": \"Service Requests by Cover\", \"col\": 6}}, {\"id\": \"c0e34eeeb9\", \"type\": \"chart\", \"data\": {\"chart_name\": \"Enquiries Created per Month\", \"col\": 6}}, {\"id\": \"77cbc257e6\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h5\\\"><b>Quick Access</b></span>\", \"col\": 12}}, {\"id\": \"c7a3e45033\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Enquiries\", \"col\": 3}}, {\"id\": \"ee87f1635e\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Site Surveys\", \"col\": 3}}, {\"id\": \"ba60364f21\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Project Openings\", \"col\": 3}}, {\"id\": \"b4c55843c0\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Configurations\", \"col\": 3}}, {\"id\": \"c055c44afe\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Calculation Rules\", \"col\": 3}}, {\"id\": \"c0f69b8b84\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Layout Templates\", \"col\": 3}}, {\"id\": \"ed3f0b766b\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Quotations\", \"col\": 3}}, {\"id\": \"36f11cbb8c\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Material Requirements\", \"col\": 3}}, {\"id\": \"87e981d6e8\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Production Orders\", \"col\": 3}}, {\"id\": \"44de1c8be4\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Cutting Plans\", \"col\": 3}}, {\"id\": \"a68228c63b\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Inspections\", \"col\": 3}}, {\"id\": \"2deb374dd6\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Dispatch Notes\", \"col\": 3}}, {\"id\": \"91697bf75f\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Installation Jobs\", \"col\": 3}}, {\"id\": \"0e425baf49\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Warranties\", \"col\": 3}}, {\"id\": \"de3403d326\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Service Requests\", \"col\": 3}}, {\"id\": \"cbaa7f07df\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"E-Invoices\", \"col\": 3}}, {\"id\": \"9e99cd07a7\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Estimates\", \"col\": 3}}, {\"id\": \"f1b122538d\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Cost Sheets\", \"col\": 3}}, {\"id\": \"1310b6be9d\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Product Systems\", \"col\": 3}}, {\"id\": \"b2fd4ea632\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Product Series\", \"col\": 3}}, {\"id\": \"b8d4e22307\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Profiles\", \"col\": 3}}, {\"id\": \"dbddc03164\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Hardware\", \"col\": 3}}, {\"id\": \"e2437be87f\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Glass\", \"col\": 3}}, {\"id\": \"bef7371663\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Colours & Finishes\", \"col\": 3}}, {\"id\": \"b46995562e\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Settings\", \"col\": 3}}, {\"id\": \"1952a01898\", \"type\": \"spacer\", \"data\": {\"col\": 12}}, {\"id\": \"7b25a45019\", \"type\": \"card\", \"data\": {\"card_name\": \"CRM and Survey\", \"col\": 4}}, {\"id\": \"9c4a13473d\", \"type\": \"card\", \"data\": {\"card_name\": \"Configurator\", \"col\": 4}}, {\"id\": \"ec08dd3cc5\", \"type\": \"card\", \"data\": {\"card_name\": \"Quotation and Sales\", \"col\": 4}}, {\"id\": \"95ec4bf5bb\", \"type\": \"card\", \"data\": {\"card_name\": \"Procurement\", \"col\": 4}}, {\"id\": \"f6e40c4e17\", \"type\": \"card\", \"data\": {\"card_name\": \"Production\", \"col\": 4}}, {\"id\": \"2fd57d48ca\", \"type\": \"card\", \"data\": {\"card_name\": \"Quality\", \"col\": 4}}, {\"id\": \"fe765e54dc\", \"type\": \"card\", \"data\": {\"card_name\": \"Dispatch and Installation\", \"col\": 4}}, {\"id\": \"0fc79120ef\", \"type\": \"card\", \"data\": {\"card_name\": \"Warranty and Service\", \"col\": 4}}, {\"id\": \"f85dd1610d\", \"type\": \"card\", \"data\": {\"card_name\": \"Tax and E-Invoicing\", \"col\": 4}}, {\"id\": \"d369a735b7\", \"type\": \"card\", \"data\": {\"card_name\": \"Control\", \"col\": 4}}, {\"id\": \"13acf31329\", \"type\": \"card\", \"data\": {\"card_name\": \"Estimation and Costing\", \"col\": 4}}, {\"id\": \"63501e4e8d\", \"type\": \"card\", \"data\": {\"card_name\": \"Reports\", \"col\": 4}}, {\"id\": \"ff90653b43\", \"type\": \"card\", \"data\": {\"card_name\": \"Product Engineering Masters\", \"col\": 4}}, {\"id\": \"e9e65c66b5\", \"type\": \"card\", \"data\": {\"card_name\": \"Foundation\", \"col\": 4}}]",
+ "creation": "2026-12-07 10:00:00.000000",
+ "custom_blocks": [],
+ "docstatus": 0,
+ "doctype": "Workspace",
+ "for_user": "",
+ "hide_custom": 0,
+ "icon": "layout-dashboard",
+ "idx": 0,
+ "is_hidden": 0,
+ "label": "thinkNXG Aluworks",
+ "links": [
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "CRM and Survey",
+   "link_count": 3,
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Enquiries",
+   "link_count": 0,
+   "link_to": "NXG Enquiry",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Site Surveys",
+   "link_count": 0,
+   "link_to": "NXG Site Survey",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Project Openings",
+   "link_count": 0,
+   "link_to": "NXG Project Opening",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Configurator",
+   "link_count": 3,
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Configurations",
+   "link_count": 0,
+   "link_to": "NXG Product Configuration",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Calculation Rules",
+   "link_count": 0,
+   "link_to": "NXG Calculation Rule",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Layout Templates",
+   "link_count": 0,
+   "link_to": "NXG Layout Template",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Quotation and Sales",
+   "link_count": 2,
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Quotations",
+   "link_count": 0,
+   "link_to": "NXG Quotation",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Quotation Register",
+   "link_count": 0,
+   "link_to": "NXG Quotation Register",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Procurement",
+   "link_count": 3,
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Material Requirements",
+   "link_count": 0,
+   "link_to": "NXG Material Requirement",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Stock Reservations",
+   "link_count": 0,
+   "link_to": "NXG Stock Reservation",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Material Shortage",
+   "link_count": 0,
+   "link_to": "NXG Material Shortage",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Production",
+   "link_count": 4,
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Production Orders",
+   "link_count": 0,
+   "link_to": "NXG Production Order",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Cutting Plans",
+   "link_count": 0,
+   "link_to": "NXG Cutting Plan",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Offcuts",
+   "link_count": 0,
+   "link_to": "NXG Offcut",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Production Progress",
+   "link_count": 0,
+   "link_to": "NXG Production Progress",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Quality",
+   "link_count": 2,
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Inspections",
+   "link_count": 0,
+   "link_to": "NXG QC Inspection",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "QC Templates",
+   "link_count": 0,
+   "link_to": "NXG QC Template",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Dispatch and Installation",
+   "link_count": 5,
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Dispatch Notes",
+   "link_count": 0,
+   "link_to": "NXG Dispatch Note",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Installation Jobs",
+   "link_count": 0,
+   "link_to": "NXG Installation Job",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Snags",
+   "link_count": 0,
+   "link_to": "NXG Snag",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Dispatch Status",
+   "link_count": 0,
+   "link_to": "NXG Dispatch Status",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Open Snags",
+   "link_count": 0,
+   "link_to": "NXG Open Snags",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Warranty and Service",
+   "link_count": 5,
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Warranties",
+   "link_count": 0,
+   "link_to": "NXG Warranty",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Warranty Terms",
+   "link_count": 0,
+   "link_to": "NXG Warranty Terms",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Service Requests",
+   "link_count": 0,
+   "link_to": "NXG Service Request",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Warranty Expiry",
+   "link_count": 0,
+   "link_to": "NXG Warranty Expiry",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Service Request Report",
+   "link_count": 0,
+   "link_to": "NXG Service Requests",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Tax and E-Invoicing",
+   "link_count": 3,
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Tax Profiles",
+   "link_count": 0,
+   "link_to": "NXG Tax Profile",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "E-Invoice Records",
+   "link_count": 0,
+   "link_to": "NXG EInvoice Record",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "E-Invoice Status",
+   "link_count": 0,
+   "link_to": "NXG E-Invoice Status",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Control",
+   "link_count": 2,
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Opening Trace",
+   "link_count": 0,
+   "link_to": "NXG Opening Trace",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Go-Live Check",
+   "link_count": 0,
+   "link_to": "NXG Go-Live Check",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Estimation and Costing",
+   "link_count": 2,
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Estimates",
+   "link_count": 0,
+   "link_to": "NXG Estimate",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Cost Sheets",
+   "link_count": 0,
+   "link_to": "NXG Cost Sheet",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Reports",
+   "link_count": 5,
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Enquiry Conversion",
+   "link_count": 0,
+   "link_to": "NXG Enquiry Conversion",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Opening Schedule",
+   "link_count": 0,
+   "link_to": "NXG Opening Schedule",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Opening Configuration Status",
+   "link_count": 0,
+   "link_to": "NXG Opening Configuration Status",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Estimate Versions",
+   "link_count": 0,
+   "link_to": "NXG Estimate Versions",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Estimate Bill of Materials",
+   "link_count": 0,
+   "link_to": "NXG Estimate Bill of Materials",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Product Engineering Masters",
+   "link_count": 6,
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Product Systems",
+   "link_count": 0,
+   "link_to": "NXG Product System",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Product Series",
+   "link_count": 0,
+   "link_to": "NXG Product Series",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Profiles",
+   "link_count": 0,
+   "link_to": "NXG Profile Master",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Hardware",
+   "link_count": 0,
+   "link_to": "NXG Hardware Master",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Glass",
+   "link_count": 0,
+   "link_to": "NXG Glass Specification",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Colours & Finishes",
+   "link_count": 0,
+   "link_to": "NXG Colour Finish",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Foundation",
+   "link_count": 1,
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Aluworks Settings",
+   "link_count": 0,
+   "link_to": "NXG Aluworks Settings",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  }
+ ],
+ "modified": "2026-12-07 10:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Aluworks Foundation",
+ "name": "thinkNXG Aluworks",
+ "number_cards": [
+  {
+   "label": "Open Enquiries",
+   "number_card_name": "Open Enquiries"
+  },
+  {
+   "label": "Quotations Awaiting Answer",
+   "number_card_name": "Quotations Awaiting Answer"
+  },
+  {
+   "label": "Production In Progress",
+   "number_card_name": "Production In Progress"
+  },
+  {
+   "label": "Failed Inspections",
+   "number_card_name": "Failed Inspections"
+  },
+  {
+   "label": "Loads On the Road",
+   "number_card_name": "Loads On the Road"
+  },
+  {
+   "label": "Open Snags",
+   "number_card_name": "Open Snags"
+  },
+  {
+   "label": "Open Service Requests",
+   "number_card_name": "Open Service Requests"
+  },
+  {
+   "label": "Active Warranties",
+   "number_card_name": "Active Warranties"
+  },
+  {
+   "label": "E-Invoices Not Ready",
+   "number_card_name": "E-Invoices Not Ready"
+  }
+ ],
+ "owner": "Administrator",
+ "parent_page": "",
+ "public": 1,
+ "quick_lists": [],
+ "restrict_to_domain": "",
+ "roles": [],
+ "sequence_id": 1.0,
+ "shortcuts": [
+  {
+   "doc_view": "List",
+   "label": "Enquiries",
+   "link_to": "NXG Enquiry",
+   "type": "DocType"
+  },
+  {
+   "doc_view": "List",
+   "label": "Site Surveys",
+   "link_to": "NXG Site Survey",
+   "type": "DocType"
+  },
+  {
+   "doc_view": "List",
+   "label": "Project Openings",
+   "link_to": "NXG Project Opening",
+   "type": "DocType"
+  },
+  {
+   "doc_view": "List",
+   "label": "Configurations",
+   "link_to": "NXG Product Configuration",
+   "type": "DocType"
+  },
+  {
+   "doc_view": "List",
+   "label": "Calculation Rules",
+   "link_to": "NXG Calculation Rule",
+   "type": "DocType"
+  },
+  {
+   "doc_view": "List",
+   "label": "Layout Templates",
+   "link_to": "NXG Layout Template",
+   "type": "DocType"
+  },
+  {
+   "doc_view": "List",
+   "label": "Quotations",
+   "link_to": "NXG Quotation",
+   "type": "DocType"
+  },
+  {
+   "doc_view": "List",
+   "label": "Material Requirements",
+   "link_to": "NXG Material Requirement",
+   "type": "DocType"
+  },
+  {
+   "doc_view": "List",
+   "label": "Production Orders",
+   "link_to": "NXG Production Order",
+   "type": "DocType"
+  },
+  {
+   "doc_view": "List",
+   "label": "Cutting Plans",
+   "link_to": "NXG Cutting Plan",
+   "type": "DocType"
+  },
+  {
+   "doc_view": "List",
+   "label": "Inspections",
+   "link_to": "NXG QC Inspection",
+   "type": "DocType"
+  },
+  {
+   "doc_view": "List",
+   "label": "Dispatch Notes",
+   "link_to": "NXG Dispatch Note",
+   "type": "DocType"
+  },
+  {
+   "doc_view": "List",
+   "label": "Installation Jobs",
+   "link_to": "NXG Installation Job",
+   "type": "DocType"
+  },
+  {
+   "doc_view": "List",
+   "label": "Warranties",
+   "link_to": "NXG Warranty",
+   "type": "DocType"
+  },
+  {
+   "doc_view": "List",
+   "label": "Service Requests",
+   "link_to": "NXG Service Request",
+   "type": "DocType"
+  },
+  {
+   "doc_view": "List",
+   "label": "E-Invoices",
+   "link_to": "NXG EInvoice Record",
+   "type": "DocType"
+  },
+  {
+   "doc_view": "List",
+   "label": "Estimates",
+   "link_to": "NXG Estimate",
+   "type": "DocType"
+  },
+  {
+   "doc_view": "List",
+   "label": "Cost Sheets",
+   "link_to": "NXG Cost Sheet",
+   "type": "DocType"
+  },
+  {
+   "doc_view": "List",
+   "label": "Product Systems",
+   "link_to": "NXG Product System",
+   "type": "DocType"
+  },
+  {
+   "doc_view": "List",
+   "label": "Product Series",
+   "link_to": "NXG Product Series",
+   "type": "DocType"
+  },
+  {
+   "doc_view": "List",
+   "label": "Profiles",
+   "link_to": "NXG Profile Master",
+   "type": "DocType"
+  },
+  {
+   "doc_view": "List",
+   "label": "Hardware",
+   "link_to": "NXG Hardware Master",
+   "type": "DocType"
+  },
+  {
+   "doc_view": "List",
+   "label": "Glass",
+   "link_to": "NXG Glass Specification",
+   "type": "DocType"
+  },
+  {
+   "doc_view": "List",
+   "label": "Colours & Finishes",
+   "link_to": "NXG Colour Finish",
+   "type": "DocType"
+  },
+  {
+   "doc_view": "List",
+   "label": "Settings",
+   "link_to": "NXG Aluworks Settings",
+   "type": "DocType"
+  }
+ ],
+ "standard": 1,
+ "title": "thinkNXG Aluworks",
+ "type": "Workspace"
+}

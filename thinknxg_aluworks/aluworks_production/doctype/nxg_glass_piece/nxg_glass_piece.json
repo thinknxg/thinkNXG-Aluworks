@@ -1,0 +1,101 @@
+{
+ "actions": [],
+ "creation": "2026-12-07 10:00:00.000000",
+ "description": "One pane to cut, and where it sits on its sheet.",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "sheet_no",
+  "glass_specification",
+  "opening_ref",
+  "element",
+  "width_mm",
+  "height_mm",
+  "x_mm",
+  "y_mm",
+  "rotated"
+ ],
+ "fields": [
+  {
+   "fieldname": "sheet_no",
+   "fieldtype": "Int",
+   "label": "Sheet",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "glass_specification",
+   "fieldtype": "Link",
+   "label": "Glass",
+   "options": "NXG Glass Specification",
+   "read_only": 1
+  },
+  {
+   "fieldname": "opening_ref",
+   "fieldtype": "Data",
+   "label": "Opening",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "element",
+   "fieldtype": "Data",
+   "label": "Element",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "width_mm",
+   "fieldtype": "Float",
+   "label": "Width (mm)",
+   "read_only": 1,
+   "precision": "1",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "height_mm",
+   "fieldtype": "Float",
+   "label": "Height (mm)",
+   "read_only": 1,
+   "precision": "1",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "x_mm",
+   "fieldtype": "Float",
+   "label": "X (mm)",
+   "read_only": 1,
+   "precision": "1"
+  },
+  {
+   "fieldname": "y_mm",
+   "fieldtype": "Float",
+   "label": "Y (mm)",
+   "read_only": 1,
+   "precision": "1"
+  },
+  {
+   "fieldname": "rotated",
+   "fieldtype": "Check",
+   "label": "Rotated",
+   "read_only": 1,
+   "in_list_view": 1
+  }
+ ],
+ "icon": "square",
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-07 10:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Aluworks Production",
+ "name": "NXG Glass Piece",
+ "owner": "Administrator",
+ "permissions": [],
+ "row_format": "Dynamic",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 0,
+ "istable": 1,
+ "editable_grid": 1
+}

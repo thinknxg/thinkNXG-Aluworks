@@ -1,0 +1,608 @@
+{
+ "actions": [],
+ "allow_import": 1,
+ "allow_rename": 1,
+ "creation": "2026-12-07 10:00:00.000000",
+ "description": "The customer quotation of an enquiry, priced from its approved estimate, with discounts, tax, terms and approval. Versioned; issuing it creates the ERPNext Quotation, accepting it creates the Sales Order.",
+ "doctype": "DocType",
+ "document_type": "Document",
+ "engine": "InnoDB",
+ "field_order": [
+  "title",
+  "enquiry",
+  "estimate",
+  "version",
+  "status",
+  "qt_cb1",
+  "company",
+  "quotation_to",
+  "party_name",
+  "customer",
+  "customer_name",
+  "project_name",
+  "quotation_date",
+  "valid_till",
+  "currency",
+  "qt_items",
+  "items",
+  "qt_disc",
+  "additional_discount_percent",
+  "taxes_and_charges",
+  "payment_terms_template",
+  "qt_cb2",
+  "tc_name",
+  "expected_delivery_date",
+  "qt_terms",
+  "terms",
+  "qt_tot",
+  "total_list",
+  "line_discount_total",
+  "net_total",
+  "qt_cb3",
+  "additional_discount_amount",
+  "total_after_discount",
+  "effective_discount_percent",
+  "qt_cb3b",
+  "tax_total",
+  "grand_total",
+  "qt_cb4",
+  "total_cost",
+  "margin_percent",
+  "qt_tax",
+  "taxes",
+  "qt_appr",
+  "approval_required",
+  "approval_reason",
+  "qt_cb5",
+  "approved_by",
+  "approved_on",
+  "qt_link",
+  "erp_quotation",
+  "erp_grand_total",
+  "qt_cb6",
+  "sales_order",
+  "qt_lost",
+  "lost_reason",
+  "lost_remarks"
+ ],
+ "fields": [
+  {
+   "fieldname": "title",
+   "fieldtype": "Data",
+   "label": "Title",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "enquiry",
+   "fieldtype": "Link",
+   "label": "Enquiry",
+   "options": "NXG Enquiry",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "estimate",
+   "fieldtype": "Link",
+   "label": "Estimate",
+   "options": "NXG Estimate",
+   "reqd": 1,
+   "in_list_view": 1,
+   "description": "Must be the approved estimate of the enquiry."
+  },
+  {
+   "fieldname": "version",
+   "fieldtype": "Int",
+   "label": "Version",
+   "read_only": 1,
+   "no_copy": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "options": "Draft\nPending Approval\nApproved\nIssued\nAccepted\nRejected\nExpired\nSuperseded",
+   "default": "Draft",
+   "read_only": 1,
+   "no_copy": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "qt_cb1",
+   "fieldtype": "Column Break",
+   "label": ""
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "options": "Company",
+   "read_only": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "quotation_to",
+   "fieldtype": "Select",
+   "label": "Quotation To",
+   "options": "\nCustomer\nProspect",
+   "read_only": 1,
+   "no_copy": 1,
+   "description": "The enquiry's Customer, else the Prospect that holds its Lead."
+  },
+  {
+   "fieldname": "party_name",
+   "fieldtype": "Dynamic Link",
+   "label": "Quoted To",
+   "options": "quotation_to",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "customer",
+   "fieldtype": "Link",
+   "label": "Customer",
+   "options": "Customer",
+   "read_only": 1,
+   "description": "Filled when the quotation goes to a Customer, or once an accepted Prospect becomes one."
+  },
+  {
+   "fieldname": "customer_name",
+   "fieldtype": "Data",
+   "label": "Name",
+   "read_only": 1
+  },
+  {
+   "fieldname": "project_name",
+   "fieldtype": "Data",
+   "label": "Project",
+   "read_only": 1
+  },
+  {
+   "fieldname": "quotation_date",
+   "fieldtype": "Date",
+   "label": "Quotation Date",
+   "default": "Today",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "valid_till",
+   "fieldtype": "Date",
+   "label": "Valid Till",
+   "in_list_view": 1,
+   "description": "Blank: quotation date plus the validity days in Aluworks Settings."
+  },
+  {
+   "fieldname": "currency",
+   "fieldtype": "Link",
+   "label": "Currency",
+   "options": "Currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "qt_items",
+   "fieldtype": "Section Break",
+   "label": "Openings"
+  },
+  {
+   "fieldname": "items",
+   "fieldtype": "Table",
+   "label": "Openings",
+   "options": "NXG Quotation Item",
+   "no_copy": 1
+  },
+  {
+   "fieldname": "qt_disc",
+   "fieldtype": "Section Break",
+   "label": "Discount, Tax and Terms"
+  },
+  {
+   "fieldname": "additional_discount_percent",
+   "fieldtype": "Percent",
+   "label": "Overall Discount %",
+   "non_negative": 1,
+   "description": "Applied to the net total after the line discounts."
+  },
+  {
+   "fieldname": "taxes_and_charges",
+   "fieldtype": "Link",
+   "label": "Sales Taxes and Charges Template",
+   "options": "Sales Taxes and Charges Template",
+   "description": "VAT is worked out from this template and shown on every line. Blank: the company default. The template must add tax on top of the price."
+  },
+  {
+   "fieldname": "payment_terms_template",
+   "fieldtype": "Link",
+   "label": "Payment Terms",
+   "options": "Payment Terms Template"
+  },
+  {
+   "fieldname": "qt_cb2",
+   "fieldtype": "Column Break",
+   "label": ""
+  },
+  {
+   "fieldname": "tc_name",
+   "fieldtype": "Link",
+   "label": "Terms and Conditions",
+   "options": "Terms and Conditions"
+  },
+  {
+   "fieldname": "expected_delivery_date",
+   "fieldtype": "Date",
+   "label": "Expected Delivery Date",
+   "description": "Copied to the Sales Order; asked again on acceptance if blank."
+  },
+  {
+   "fieldname": "qt_terms",
+   "fieldtype": "Section Break",
+   "label": "Terms",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "terms",
+   "fieldtype": "Text Editor",
+   "label": "Terms"
+  },
+  {
+   "fieldname": "qt_tot",
+   "fieldtype": "Section Break",
+   "label": "Totals"
+  },
+  {
+   "fieldname": "total_list",
+   "fieldtype": "Currency",
+   "label": "List Total",
+   "options": "currency",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "line_discount_total",
+   "fieldtype": "Currency",
+   "label": "Line Discounts",
+   "options": "currency",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "net_total",
+   "fieldtype": "Currency",
+   "label": "Net Total",
+   "options": "currency",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "qt_cb3",
+   "fieldtype": "Column Break",
+   "label": ""
+  },
+  {
+   "fieldname": "additional_discount_amount",
+   "fieldtype": "Currency",
+   "label": "Overall Discount",
+   "options": "currency",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "total_after_discount",
+   "fieldtype": "Currency",
+   "label": "Total before VAT",
+   "options": "currency",
+   "read_only": 1,
+   "no_copy": 1,
+   "bold": 1
+  },
+  {
+   "fieldname": "effective_discount_percent",
+   "fieldtype": "Percent",
+   "label": "Total Discount %",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "qt_cb3b",
+   "fieldtype": "Column Break",
+   "label": ""
+  },
+  {
+   "fieldname": "tax_total",
+   "fieldtype": "Currency",
+   "label": "VAT and Charges",
+   "options": "currency",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "grand_total",
+   "fieldtype": "Currency",
+   "label": "Total incl. VAT",
+   "options": "currency",
+   "read_only": 1,
+   "no_copy": 1,
+   "bold": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "qt_cb4",
+   "fieldtype": "Column Break",
+   "label": ""
+  },
+  {
+   "fieldname": "total_cost",
+   "fieldtype": "Currency",
+   "label": "Total Cost",
+   "options": "currency",
+   "read_only": 1,
+   "no_copy": 1,
+   "permlevel": 1
+  },
+  {
+   "fieldname": "margin_percent",
+   "fieldtype": "Percent",
+   "label": "Margin % of Net",
+   "read_only": 1,
+   "no_copy": 1,
+   "permlevel": 1
+  },
+  {
+   "fieldname": "qt_tax",
+   "fieldtype": "Section Break",
+   "label": "VAT Breakdown",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "taxes",
+   "fieldtype": "Table",
+   "label": "VAT and Charges",
+   "options": "NXG Quotation Tax",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "qt_appr",
+   "fieldtype": "Section Break",
+   "label": "Approval"
+  },
+  {
+   "fieldname": "approval_required",
+   "fieldtype": "Check",
+   "label": "Approval Required",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "approval_reason",
+   "fieldtype": "Small Text",
+   "label": "Why",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "qt_cb5",
+   "fieldtype": "Column Break",
+   "label": ""
+  },
+  {
+   "fieldname": "approved_by",
+   "fieldtype": "Link",
+   "label": "Approved By",
+   "options": "User",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "approved_on",
+   "fieldtype": "Datetime",
+   "label": "Approved On",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "qt_link",
+   "fieldtype": "Section Break",
+   "label": "ERPNext Documents"
+  },
+  {
+   "fieldname": "erp_quotation",
+   "fieldtype": "Link",
+   "label": "ERPNext Quotation",
+   "options": "Quotation",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "erp_grand_total",
+   "fieldtype": "Currency",
+   "label": "ERPNext Grand Total",
+   "options": "currency",
+   "read_only": 1,
+   "no_copy": 1,
+   "description": "What ERPNext calculated when the quotation was issued. It should equal Total incl. VAT."
+  },
+  {
+   "fieldname": "qt_cb6",
+   "fieldtype": "Column Break",
+   "label": ""
+  },
+  {
+   "fieldname": "sales_order",
+   "fieldtype": "Link",
+   "label": "Sales Order",
+   "options": "Sales Order",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "qt_lost",
+   "fieldtype": "Section Break",
+   "label": "Rejection",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "lost_reason",
+   "fieldtype": "Link",
+   "label": "Reason",
+   "options": "Quotation Lost Reason",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "lost_remarks",
+   "fieldtype": "Small Text",
+   "label": "Remarks",
+   "read_only": 1,
+   "no_copy": 1
+  }
+ ],
+ "icon": "file-text",
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-07 10:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Aluworks Quotation",
+ "name": "NXG Quotation",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "report": 1,
+   "share": 1,
+   "role": "System Manager",
+   "permlevel": 0
+  },
+  {
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "report": 1,
+   "share": 1,
+   "role": "thinkNXG Administrator",
+   "permlevel": 0,
+   "import": 1
+  },
+  {
+   "role": "Sales Manager",
+   "permlevel": 0,
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "report": 1,
+   "share": 1
+  },
+  {
+   "role": "Sales Executive",
+   "permlevel": 0,
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "report": 1,
+   "share": 1
+  },
+  {
+   "role": "Estimation Engineer",
+   "permlevel": 0,
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1
+  },
+  {
+   "role": "Costing Manager",
+   "permlevel": 0,
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1
+  },
+  {
+   "role": "Management User",
+   "permlevel": 0,
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1
+  },
+  {
+   "role": "Accounts User",
+   "permlevel": 0,
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1
+  },
+  {
+   "role": "Project Manager",
+   "permlevel": 0,
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1
+  },
+  {
+   "role": "System Manager",
+   "permlevel": 1,
+   "read": 1,
+   "write": 1
+  },
+  {
+   "role": "thinkNXG Administrator",
+   "permlevel": 1,
+   "read": 1
+  },
+  {
+   "role": "Sales Manager",
+   "permlevel": 1,
+   "read": 1
+  },
+  {
+   "role": "Costing Manager",
+   "permlevel": 1,
+   "read": 1
+  },
+  {
+   "role": "Management User",
+   "permlevel": 1,
+   "read": 1
+  },
+  {
+   "role": "Accounts User",
+   "permlevel": 1,
+   "read": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1,
+ "autoname": "format:QTN-{#####}",
+ "naming_rule": "Expression",
+ "title_field": "title",
+ "search_fields": "title,enquiry,customer_name,project_name",
+ "show_title_field_in_link": 1,
+ "quick_entry": 0,
+ "show_name_in_global_search": 1
+}

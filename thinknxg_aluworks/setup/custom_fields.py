@@ -1,0 +1,35 @@
+"""Link fields added to ERPNext documents (Custom Fields, never a change to ERPNext itself).
+
+Same-named fields on Quotation / Sales Order and their item tables are copied by ERPNext's own
+Quotation -> Sales Order mapping, so the opening and its approved configuration travel to the order.
+"""
+
+LINKS = {
+	"Quotation": [("nxg_quotation", "NXG Quotation", "NXG Quotation"), ("nxg_enquiry", "NXG Enquiry", "NXG Enquiry")],
+	"Sales Order": [("nxg_quotation", "NXG Quotation", "NXG Quotation"), ("nxg_enquiry", "NXG Enquiry", "NXG Enquiry")],
+	"Material Request": [("nxg_requirement", "NXG Requirement", "NXG Material Requirement")],
+	"Stock Entry": [("nxg_production_order", "NXG Production Order", "NXG Production Order")],
+	"Sales Invoice": [("nxg_service_request", "NXG Service Request", "NXG Service Request")],
+	"Quotation Item": [("nxg_project_opening", "NXG Opening", "NXG Project Opening"), ("nxg_configuration", "NXG Configuration", "NXG Product Configuration")],
+	"Sales Order Item": [("nxg_project_opening", "NXG Opening", "NXG Project Opening"), ("nxg_configuration", "NXG Configuration", "NXG Product Configuration")],
+}
+
+
+def custom_field_spec():
+	return {
+		doctype: [
+			{"fieldname": name, "label": label, "fieldtype": "Link", "options": options, "read_only": 1, "no_copy": 0, "insert_after": "append", "print_hide": 1}
+			for name, label, options in rows
+		]
+		for doctype, rows in LINKS.items()
+	}
+
+
+def create_aluworks_custom_fields():
+	import frappe
+
+	if not frappe.db.exists("DocType", "Quotation") or not frappe.db.exists("DocType", "Sales Order"):
+		return
+	from frappe.custom.doctype.custom_field.custom_field import create_custom_fields
+
+	create_custom_fields(custom_field_spec())

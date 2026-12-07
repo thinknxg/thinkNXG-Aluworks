@@ -1,0 +1,452 @@
+{
+ "actions": [],
+ "allow_import": 1,
+ "allow_rename": 1,
+ "creation": "2026-12-07 10:00:00.000000",
+ "description": "The estimate of an enquiry: a BOQ over its openings (from approved configurations), a bill of materials and the cost build-up. Versioned.",
+ "doctype": "DocType",
+ "document_type": "Document",
+ "engine": "InnoDB",
+ "field_order": [
+  "title",
+  "enquiry",
+  "version",
+  "status",
+  "est_cb1",
+  "company",
+  "customer_name",
+  "project_name",
+  "estimate_date",
+  "est_rates",
+  "cost_sheet",
+  "cost_sheet_currency",
+  "currency",
+  "est_cb2",
+  "conversion_rate",
+  "overhead_percent",
+  "margin_percent",
+  "est_items",
+  "items",
+  "est_bom",
+  "materials",
+  "est_tot",
+  "total_openings",
+  "total_units",
+  "unpriced_count",
+  "total_material",
+  "total_fabrication",
+  "total_installation",
+  "est_cb3",
+  "total_overhead",
+  "total_cost",
+  "total_margin",
+  "total_selling",
+  "margin_of_selling_percent",
+  "warnings",
+  "est_appr",
+  "approved_by",
+  "est_cb4",
+  "approved_on",
+  "est_notes",
+  "notes"
+ ],
+ "fields": [
+  {
+   "fieldname": "title",
+   "fieldtype": "Data",
+   "label": "Title",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "enquiry",
+   "fieldtype": "Link",
+   "label": "Enquiry",
+   "options": "NXG Enquiry",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "version",
+   "fieldtype": "Int",
+   "label": "Version",
+   "read_only": 1,
+   "no_copy": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "options": "Draft\nCosted\nApproved\nSuperseded",
+   "default": "Draft",
+   "read_only": 1,
+   "no_copy": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "est_cb1",
+   "fieldtype": "Column Break",
+   "label": ""
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "options": "Company",
+   "fetch_from": "enquiry.company",
+   "read_only": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "customer_name",
+   "fieldtype": "Data",
+   "label": "Customer",
+   "fetch_from": "enquiry.customer_name",
+   "read_only": 1
+  },
+  {
+   "fieldname": "project_name",
+   "fieldtype": "Data",
+   "label": "Project",
+   "fetch_from": "enquiry.project_name",
+   "read_only": 1
+  },
+  {
+   "fieldname": "estimate_date",
+   "fieldtype": "Date",
+   "label": "Estimate Date",
+   "default": "Today",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "est_rates",
+   "fieldtype": "Section Break",
+   "label": "Rates and Currency"
+  },
+  {
+   "fieldname": "cost_sheet",
+   "fieldtype": "Link",
+   "label": "Cost Sheet",
+   "options": "NXG Cost Sheet",
+   "reqd": 1,
+   "description": "Choose a submitted cost sheet of the same company; newest valid sheet is suggested."
+  },
+  {
+   "fieldname": "cost_sheet_currency",
+   "fieldtype": "Link",
+   "label": "Cost Sheet Currency",
+   "options": "Currency",
+   "fetch_from": "cost_sheet.currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "currency",
+   "fieldtype": "Link",
+   "label": "Currency",
+   "options": "Currency",
+   "fetch_from": "company.default_currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "est_cb2",
+   "fieldtype": "Column Break",
+   "label": ""
+  },
+  {
+   "fieldname": "conversion_rate",
+   "fieldtype": "Float",
+   "label": "Conversion Rate",
+   "precision": "6",
+   "default": "1",
+   "description": "Cost sheet currency to company currency. Filled from Currency Exchange when blank; you may enter your own."
+  },
+  {
+   "fieldname": "overhead_percent",
+   "fieldtype": "Percent",
+   "label": "Overhead %",
+   "description": "Taken from the cost sheet; change it here for this estimate only."
+  },
+  {
+   "fieldname": "margin_percent",
+   "fieldtype": "Percent",
+   "label": "Margin % (markup on cost)",
+   "description": "Taken from the cost sheet; change it here for this estimate only."
+  },
+  {
+   "fieldname": "est_items",
+   "fieldtype": "Section Break",
+   "label": "Openings (BOQ)"
+  },
+  {
+   "fieldname": "items",
+   "fieldtype": "Table",
+   "label": "Openings",
+   "options": "NXG Estimate Opening",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "est_bom",
+   "fieldtype": "Section Break",
+   "label": "Bill of Materials"
+  },
+  {
+   "fieldname": "materials",
+   "fieldtype": "Table",
+   "label": "Materials",
+   "options": "NXG Estimate Material",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "est_tot",
+   "fieldtype": "Section Break",
+   "label": "Totals"
+  },
+  {
+   "fieldname": "total_openings",
+   "fieldtype": "Int",
+   "label": "Openings",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "total_units",
+   "fieldtype": "Int",
+   "label": "Units",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "unpriced_count",
+   "fieldtype": "Int",
+   "label": "Unpriced",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "total_material",
+   "fieldtype": "Currency",
+   "label": "Materials",
+   "options": "currency",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "total_fabrication",
+   "fieldtype": "Currency",
+   "label": "Fabrication",
+   "options": "currency",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "total_installation",
+   "fieldtype": "Currency",
+   "label": "Installation",
+   "options": "currency",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "est_cb3",
+   "fieldtype": "Column Break",
+   "label": ""
+  },
+  {
+   "fieldname": "total_overhead",
+   "fieldtype": "Currency",
+   "label": "Overhead",
+   "options": "currency",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "total_cost",
+   "fieldtype": "Currency",
+   "label": "Total Cost",
+   "options": "currency",
+   "read_only": 1,
+   "no_copy": 1,
+   "bold": 1
+  },
+  {
+   "fieldname": "total_margin",
+   "fieldtype": "Currency",
+   "label": "Margin",
+   "options": "currency",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "total_selling",
+   "fieldtype": "Currency",
+   "label": "Total Selling",
+   "options": "currency",
+   "read_only": 1,
+   "no_copy": 1,
+   "bold": 1
+  },
+  {
+   "fieldname": "margin_of_selling_percent",
+   "fieldtype": "Percent",
+   "label": "Margin of Selling %",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "warnings",
+   "fieldtype": "Small Text",
+   "label": "Warnings",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "est_appr",
+   "fieldtype": "Section Break",
+   "label": "Approval",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "approved_by",
+   "fieldtype": "Link",
+   "label": "Approved By",
+   "options": "User",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "est_cb4",
+   "fieldtype": "Column Break",
+   "label": ""
+  },
+  {
+   "fieldname": "approved_on",
+   "fieldtype": "Datetime",
+   "label": "Approved On",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "est_notes",
+   "fieldtype": "Section Break",
+   "label": "Notes",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "notes",
+   "fieldtype": "Small Text",
+   "label": "Notes"
+  }
+ ],
+ "icon": "calculator",
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-07 10:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Aluworks Estimation",
+ "name": "NXG Estimate",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "report": 1,
+   "share": 1,
+   "role": "System Manager",
+   "permlevel": 0
+  },
+  {
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "report": 1,
+   "share": 1,
+   "role": "thinkNXG Administrator",
+   "permlevel": 0,
+   "import": 1
+  },
+  {
+   "role": "Costing Manager",
+   "permlevel": 0,
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "report": 1,
+   "share": 1,
+   "delete": 1
+  },
+  {
+   "role": "Estimation Engineer",
+   "permlevel": 0,
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "report": 1,
+   "share": 1
+  },
+  {
+   "role": "Management User",
+   "permlevel": 0,
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1
+  },
+  {
+   "role": "Purchase Manager",
+   "permlevel": 0,
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1
+  },
+  {
+   "role": "Accounts User",
+   "permlevel": 0,
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1
+  },
+  {
+   "role": "Sales Manager",
+   "permlevel": 0,
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1,
+ "autoname": "format:EST-{#####}",
+ "naming_rule": "Expression",
+ "title_field": "title",
+ "search_fields": "title,enquiry,customer_name,project_name",
+ "show_title_field_in_link": 1,
+ "quick_entry": 0,
+ "show_name_in_global_search": 1
+}

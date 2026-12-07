@@ -1,0 +1,197 @@
+{
+ "actions": [],
+ "creation": "2026-12-07 10:00:00.000000",
+ "description": "One measured opening on a site survey. Entered in mm, cm or inches, stored in mm.",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "building",
+  "floor",
+  "room",
+  "opening_ref",
+  "product_category",
+  "quantity",
+  "unit",
+  "width",
+  "height",
+  "width_mm",
+  "height_mm",
+  "product_system",
+  "product_series",
+  "wall_thickness_mm",
+  "sill_level_mm",
+  "lintel_level_mm",
+  "installation_type",
+  "opening_direction",
+  "frame_requirement",
+  "site_conditions",
+  "photo",
+  "sketch",
+  "remarks"
+ ],
+ "fields": [
+  {
+   "fieldname": "building",
+   "fieldtype": "Data",
+   "label": "Building",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "floor",
+   "fieldtype": "Data",
+   "label": "Floor",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "room",
+   "fieldtype": "Data",
+   "label": "Room",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "opening_ref",
+   "fieldtype": "Data",
+   "label": "Opening",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "product_category",
+   "fieldtype": "Select",
+   "label": "Category",
+   "options": "\nWindow\nDoor\nPartition\nCurtain Wall\nStructural Glazing\nShopfront\nLouver\nRailing\nShower Enclosure\nCustom Fabrication",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "quantity",
+   "fieldtype": "Int",
+   "label": "Qty",
+   "default": "1",
+   "non_negative": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "unit",
+   "fieldtype": "Select",
+   "label": "Unit",
+   "options": "mm\ncm\nin",
+   "default": "mm",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "width",
+   "fieldtype": "Float",
+   "label": "Width",
+   "reqd": 1,
+   "non_negative": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "height",
+   "fieldtype": "Float",
+   "label": "Height",
+   "reqd": 1,
+   "non_negative": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "width_mm",
+   "fieldtype": "Float",
+   "label": "Width (mm)",
+   "read_only": 1,
+   "precision": "1"
+  },
+  {
+   "fieldname": "height_mm",
+   "fieldtype": "Float",
+   "label": "Height (mm)",
+   "read_only": 1,
+   "precision": "1"
+  },
+  {
+   "fieldname": "product_system",
+   "fieldtype": "Link",
+   "label": "Product System",
+   "options": "NXG Product System"
+  },
+  {
+   "fieldname": "product_series",
+   "fieldtype": "Link",
+   "label": "Product Series",
+   "options": "NXG Product Series"
+  },
+  {
+   "fieldname": "wall_thickness_mm",
+   "fieldtype": "Float",
+   "label": "Wall Thickness (mm)",
+   "non_negative": 1
+  },
+  {
+   "fieldname": "sill_level_mm",
+   "fieldtype": "Float",
+   "label": "Sill Level (mm)"
+  },
+  {
+   "fieldname": "lintel_level_mm",
+   "fieldtype": "Float",
+   "label": "Lintel Level (mm)"
+  },
+  {
+   "fieldname": "installation_type",
+   "fieldtype": "Select",
+   "label": "Installation Type",
+   "options": "\nInside Reveal\nOutside Reveal\nFace Fix\nBetween Walls\nCurtain Wall Anchor\nOther"
+  },
+  {
+   "fieldname": "opening_direction",
+   "fieldtype": "Select",
+   "label": "Opening Direction",
+   "options": "\nLeft Hand\nRight Hand\nCentre Opening\nBi-Parting\nFixed\nNot Applicable"
+  },
+  {
+   "fieldname": "frame_requirement",
+   "fieldtype": "Select",
+   "label": "Frame Requirement",
+   "options": "\nFrame Required\nExisting Frame\nSubframe / Liner Required\nNo Frame"
+  },
+  {
+   "fieldname": "site_conditions",
+   "fieldtype": "Small Text",
+   "label": "Existing Site Conditions"
+  },
+  {
+   "fieldname": "photo",
+   "fieldtype": "Attach Image",
+   "label": "Site Photograph"
+  },
+  {
+   "fieldname": "sketch",
+   "fieldtype": "Attach",
+   "label": "Measurement Sketch"
+  },
+  {
+   "fieldname": "remarks",
+   "fieldtype": "Small Text",
+   "label": "Remarks"
+  }
+ ],
+ "icon": "ruler",
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-07 10:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Aluworks Survey",
+ "name": "NXG Site Measurement",
+ "owner": "Administrator",
+ "permissions": [],
+ "row_format": "Dynamic",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 0,
+ "istable": 1,
+ "editable_grid": 1
+}

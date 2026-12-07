@@ -1,0 +1,86 @@
+{
+ "actions": [],
+ "creation": "2026-12-07 10:00:00.000000",
+ "description": "One stock sheet of glass and how well it is used.",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "sheet_no",
+  "glass_specification",
+  "sheet_width_mm",
+  "sheet_height_mm",
+  "piece_count",
+  "used_area_sqm",
+  "utilisation_percent"
+ ],
+ "fields": [
+  {
+   "fieldname": "sheet_no",
+   "fieldtype": "Int",
+   "label": "Sheet",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "glass_specification",
+   "fieldtype": "Link",
+   "label": "Glass",
+   "options": "NXG Glass Specification",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "sheet_width_mm",
+   "fieldtype": "Float",
+   "label": "Width (mm)",
+   "read_only": 1,
+   "precision": "1",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "sheet_height_mm",
+   "fieldtype": "Float",
+   "label": "Height (mm)",
+   "read_only": 1,
+   "precision": "1",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "piece_count",
+   "fieldtype": "Int",
+   "label": "Pieces",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "used_area_sqm",
+   "fieldtype": "Float",
+   "label": "Pieces (m2)",
+   "read_only": 1,
+   "precision": "3"
+  },
+  {
+   "fieldname": "utilisation_percent",
+   "fieldtype": "Percent",
+   "label": "Used %",
+   "read_only": 1,
+   "in_list_view": 1
+  }
+ ],
+ "icon": "square",
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-07 10:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Aluworks Production",
+ "name": "NXG Glass Sheet",
+ "owner": "Administrator",
+ "permissions": [],
+ "row_format": "Dynamic",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 0,
+ "istable": 1,
+ "editable_grid": 1
+}

@@ -1,0 +1,54 @@
+{
+ "actions": [],
+ "creation": "2026-12-07 10:00:00.000000",
+ "description": "A panel whose type differs from the layout template, set in the drawing editor.",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "row_no",
+  "col_no",
+  "panel_type"
+ ],
+ "fields": [
+  {
+   "fieldname": "row_no",
+   "fieldtype": "Int",
+   "label": "Row",
+   "reqd": 1,
+   "in_list_view": 1,
+   "default": "1"
+  },
+  {
+   "fieldname": "col_no",
+   "fieldtype": "Int",
+   "label": "Column",
+   "reqd": 1,
+   "in_list_view": 1,
+   "default": "1"
+  },
+  {
+   "fieldname": "panel_type",
+   "fieldtype": "Select",
+   "label": "Panel Type",
+   "options": "\nFixed\nSliding Left\nSliding Right\nCasement Left\nCasement Right\nTilt and Turn Left\nTilt and Turn Right\nTop Hung\nDoor Leaf Left\nDoor Leaf Right\nLouver",
+   "reqd": 1,
+   "in_list_view": 1
+  }
+ ],
+ "icon": "grid",
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-07 10:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Aluworks Configurator",
+ "name": "NXG Configuration Panel",
+ "owner": "Administrator",
+ "permissions": [],
+ "row_format": "Dynamic",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 0,
+ "istable": 1,
+ "editable_grid": 1
+}

@@ -1,0 +1,160 @@
+{
+ "actions": [],
+ "creation": "2026-12-07 10:00:00.000000",
+ "description": "A resolved component of an opening: profile, glass, hardware or accessory, with size and quantity.",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "element",
+  "panel_no",
+  "panel_type",
+  "component_kind",
+  "profile_role",
+  "description",
+  "qty",
+  "length_mm",
+  "width_mm",
+  "height_mm",
+  "area_sqm",
+  "cut_angle",
+  "profile",
+  "hardware",
+  "item",
+  "resolved",
+  "note"
+ ],
+ "fields": [
+  {
+   "fieldname": "element",
+   "fieldtype": "Data",
+   "label": "Element",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "panel_no",
+   "fieldtype": "Int",
+   "label": "Panel",
+   "read_only": 1
+  },
+  {
+   "fieldname": "panel_type",
+   "fieldtype": "Data",
+   "label": "Panel Type",
+   "read_only": 1
+  },
+  {
+   "fieldname": "component_kind",
+   "fieldtype": "Data",
+   "label": "Kind",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "profile_role",
+   "fieldtype": "Data",
+   "label": "Role",
+   "read_only": 1
+  },
+  {
+   "fieldname": "description",
+   "fieldtype": "Data",
+   "label": "Description",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "qty",
+   "fieldtype": "Float",
+   "label": "Qty",
+   "read_only": 1,
+   "in_list_view": 1,
+   "precision": "3"
+  },
+  {
+   "fieldname": "length_mm",
+   "fieldtype": "Float",
+   "label": "Length (mm)",
+   "read_only": 1,
+   "in_list_view": 1,
+   "precision": "1"
+  },
+  {
+   "fieldname": "width_mm",
+   "fieldtype": "Float",
+   "label": "Width (mm)",
+   "read_only": 1,
+   "precision": "1"
+  },
+  {
+   "fieldname": "height_mm",
+   "fieldtype": "Float",
+   "label": "Height (mm)",
+   "read_only": 1,
+   "precision": "1"
+  },
+  {
+   "fieldname": "area_sqm",
+   "fieldtype": "Float",
+   "label": "Area (m2)",
+   "read_only": 1,
+   "precision": "4"
+  },
+  {
+   "fieldname": "cut_angle",
+   "fieldtype": "Data",
+   "label": "Cut",
+   "read_only": 1
+  },
+  {
+   "fieldname": "profile",
+   "fieldtype": "Link",
+   "label": "Profile",
+   "options": "NXG Profile Master",
+   "read_only": 1
+  },
+  {
+   "fieldname": "hardware",
+   "fieldtype": "Link",
+   "label": "Hardware",
+   "options": "NXG Hardware Master",
+   "read_only": 1
+  },
+  {
+   "fieldname": "item",
+   "fieldtype": "Link",
+   "label": "Item",
+   "options": "Item",
+   "read_only": 1
+  },
+  {
+   "fieldname": "resolved",
+   "fieldtype": "Check",
+   "label": "Resolved",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "note",
+   "fieldtype": "Small Text",
+   "label": "Note",
+   "read_only": 1
+  }
+ ],
+ "icon": "package",
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-07 10:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Aluworks Configurator",
+ "name": "NXG Configuration Component",
+ "owner": "Administrator",
+ "permissions": [],
+ "row_format": "Dynamic",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 0,
+ "istable": 1,
+ "editable_grid": 1
+}

@@ -1,0 +1,478 @@
+{
+ "actions": [],
+ "allow_import": 1,
+ "allow_rename": 1,
+ "creation": "2026-12-07 10:00:00.000000",
+ "description": "Aluminium and uPVC extrusions and timber sections. One-dimensional stock with a standard bar length.",
+ "doctype": "DocType",
+ "document_type": "Document",
+ "engine": "InnoDB",
+ "field_order": [
+  "profile_code",
+  "material_technology",
+  "profile_role",
+  "description",
+  "pm_cb1",
+  "product_series",
+  "brand",
+  "colour_finish",
+  "item",
+  "disabled",
+  "unique_key",
+  "pm_section",
+  "width_mm",
+  "depth_mm",
+  "wall_thickness_mm",
+  "pm_cb2",
+  "weight_per_metre_kg",
+  "standard_length_mm",
+  "weight_per_bar_kg",
+  "pm_cb3",
+  "chambers",
+  "reinforcement_required",
+  "reinforcement_profile",
+  "pm_wood",
+  "timber_species",
+  "timber_grade",
+  "pm_cb4",
+  "moisture_content_percent",
+  "pm_cost",
+  "purchase_rate_per_kg",
+  "pm_cb5",
+  "purchase_rate_per_metre"
+ ],
+ "fields": [
+  {
+   "fieldname": "profile_code",
+   "fieldtype": "Data",
+   "label": "Profile Code",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "material_technology",
+   "fieldtype": "Select",
+   "label": "Material Technology",
+   "options": "\nAluminium\nuPVC\nWood",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "profile_role",
+   "fieldtype": "Select",
+   "label": "Profile Role",
+   "options": "\nFrame\nSash\nMullion\nTransom\nInterlock\nTrack\nBead\nGasket\nCover Profile\nAdapter\nReinforcement\nStile\nRail\nMoulding\nOther",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "description",
+   "fieldtype": "Data",
+   "label": "Description",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "pm_cb1",
+   "fieldtype": "Column Break",
+   "label": ""
+  },
+  {
+   "fieldname": "product_series",
+   "fieldtype": "Link",
+   "label": "Product Series",
+   "options": "NXG Product Series",
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "brand",
+   "fieldtype": "Data",
+   "label": "Brand",
+   "fetch_from": "product_series.brand",
+   "read_only": 1
+  },
+  {
+   "fieldname": "colour_finish",
+   "fieldtype": "Link",
+   "label": "Colour / Finish",
+   "options": "NXG Colour Finish"
+  },
+  {
+   "fieldname": "item",
+   "fieldtype": "Link",
+   "label": "ERPNext Item",
+   "options": "Item",
+   "description": "Stock item that carries inventory, valuation and purchasing for this profile."
+  },
+  {
+   "fieldname": "disabled",
+   "fieldtype": "Check",
+   "label": "Disabled",
+   "default": "0"
+  },
+  {
+   "fieldname": "unique_key",
+   "fieldtype": "Data",
+   "label": "Unique Key",
+   "hidden": 1,
+   "read_only": 1,
+   "unique": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "pm_section",
+   "fieldtype": "Section Break",
+   "label": "Section and Stock Length"
+  },
+  {
+   "fieldname": "width_mm",
+   "fieldtype": "Float",
+   "label": "Section Width (mm)",
+   "non_negative": 1
+  },
+  {
+   "fieldname": "depth_mm",
+   "fieldtype": "Float",
+   "label": "Section Depth (mm)",
+   "non_negative": 1
+  },
+  {
+   "fieldname": "wall_thickness_mm",
+   "fieldtype": "Float",
+   "label": "Wall Thickness (mm)",
+   "non_negative": 1
+  },
+  {
+   "fieldname": "pm_cb2",
+   "fieldtype": "Column Break",
+   "label": ""
+  },
+  {
+   "fieldname": "weight_per_metre_kg",
+   "fieldtype": "Float",
+   "label": "Weight per Metre (kg)",
+   "precision": "4",
+   "non_negative": 1
+  },
+  {
+   "fieldname": "standard_length_mm",
+   "fieldtype": "Float",
+   "label": "Standard Bar Length (mm)",
+   "default": "6000",
+   "reqd": 1,
+   "non_negative": 1
+  },
+  {
+   "fieldname": "weight_per_bar_kg",
+   "fieldtype": "Float",
+   "label": "Weight per Bar (kg)",
+   "precision": "3",
+   "read_only": 1
+  },
+  {
+   "fieldname": "pm_cb3",
+   "fieldtype": "Column Break",
+   "label": ""
+  },
+  {
+   "fieldname": "chambers",
+   "fieldtype": "Int",
+   "label": "Chambers",
+   "depends_on": "eval:doc.material_technology=='uPVC'"
+  },
+  {
+   "fieldname": "reinforcement_required",
+   "fieldtype": "Check",
+   "label": "Steel Reinforcement Required",
+   "default": "0",
+   "depends_on": "eval:doc.material_technology=='uPVC'"
+  },
+  {
+   "fieldname": "reinforcement_profile",
+   "fieldtype": "Link",
+   "label": "Reinforcement Profile",
+   "options": "NXG Profile Master",
+   "depends_on": "eval:doc.reinforcement_required",
+   "mandatory_depends_on": "eval:doc.reinforcement_required"
+  },
+  {
+   "fieldname": "pm_wood",
+   "fieldtype": "Section Break",
+   "label": "Timber",
+   "depends_on": "eval:doc.material_technology=='Wood'"
+  },
+  {
+   "fieldname": "timber_species",
+   "fieldtype": "Data",
+   "label": "Timber Species"
+  },
+  {
+   "fieldname": "timber_grade",
+   "fieldtype": "Data",
+   "label": "Timber Grade"
+  },
+  {
+   "fieldname": "pm_cb4",
+   "fieldtype": "Column Break",
+   "label": ""
+  },
+  {
+   "fieldname": "moisture_content_percent",
+   "fieldtype": "Percent",
+   "label": "Moisture Content %"
+  },
+  {
+   "fieldname": "pm_cost",
+   "fieldtype": "Section Break",
+   "label": "Cost (restricted)",
+   "permlevel": 1
+  },
+  {
+   "fieldname": "purchase_rate_per_kg",
+   "fieldtype": "Currency",
+   "label": "Purchase Rate per kg",
+   "permlevel": 1
+  },
+  {
+   "fieldname": "pm_cb5",
+   "fieldtype": "Column Break",
+   "label": ""
+  },
+  {
+   "fieldname": "purchase_rate_per_metre",
+   "fieldtype": "Currency",
+   "label": "Purchase Rate per Metre",
+   "permlevel": 1
+  }
+ ],
+ "icon": "ruler",
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-07 10:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Aluworks Product Engineering",
+ "name": "NXG Profile Master",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "report": 1,
+   "share": 1,
+   "role": "System Manager",
+   "permlevel": 0
+  },
+  {
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "report": 1,
+   "share": 1,
+   "role": "thinkNXG Administrator",
+   "permlevel": 0,
+   "import": 1
+  },
+  {
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "report": 1,
+   "share": 1,
+   "role": "Design Engineer",
+   "permlevel": 0
+  },
+  {
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "report": 1,
+   "share": 1,
+   "role": "Purchase Manager",
+   "permlevel": 0
+  },
+  {
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "role": "Sales Executive",
+   "permlevel": 0
+  },
+  {
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "role": "Sales Manager",
+   "permlevel": 0
+  },
+  {
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "role": "Survey Engineer",
+   "permlevel": 0
+  },
+  {
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "role": "Estimation Engineer",
+   "permlevel": 0
+  },
+  {
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "role": "Costing Manager",
+   "permlevel": 0
+  },
+  {
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "role": "Store Manager",
+   "permlevel": 0
+  },
+  {
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "role": "Production Planner",
+   "permlevel": 0
+  },
+  {
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "role": "Machine Operator",
+   "permlevel": 0
+  },
+  {
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "role": "Production Supervisor",
+   "permlevel": 0
+  },
+  {
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "role": "Quality Inspector",
+   "permlevel": 0
+  },
+  {
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "role": "Project Manager",
+   "permlevel": 0
+  },
+  {
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "role": "Installation Supervisor",
+   "permlevel": 0
+  },
+  {
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "role": "Service Engineer",
+   "permlevel": 0
+  },
+  {
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "role": "Accounts User",
+   "permlevel": 0
+  },
+  {
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "role": "Management User",
+   "permlevel": 0
+  },
+  {
+   "read": 1,
+   "write": 1,
+   "role": "System Manager",
+   "permlevel": 1
+  },
+  {
+   "read": 1,
+   "write": 1,
+   "role": "thinkNXG Administrator",
+   "permlevel": 1
+  },
+  {
+   "read": 1,
+   "write": 0,
+   "role": "Costing Manager",
+   "permlevel": 1
+  },
+  {
+   "read": 1,
+   "write": 1,
+   "role": "Purchase Manager",
+   "permlevel": 1
+  },
+  {
+   "read": 1,
+   "write": 0,
+   "role": "Management User",
+   "permlevel": 1
+  },
+  {
+   "read": 1,
+   "write": 0,
+   "role": "Accounts User",
+   "permlevel": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1,
+ "autoname": "format:PRF-{#####}",
+ "naming_rule": "Expression",
+ "title_field": "profile_code",
+ "search_fields": "profile_code,description,product_series,brand",
+ "show_title_field_in_link": 1,
+ "quick_entry": 0,
+ "show_name_in_global_search": 1
+}

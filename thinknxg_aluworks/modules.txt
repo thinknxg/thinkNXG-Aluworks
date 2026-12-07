@@ -1,0 +1,13 @@
+Aluworks Foundation
+Aluworks Product Engineering
+Aluworks CRM
+Aluworks Survey
+Aluworks Configurator
+Aluworks Estimation
+Aluworks Quotation
+Aluworks Procurement
+Aluworks Production
+Aluworks Quality
+Aluworks Delivery
+Aluworks Service
+Aluworks Tax

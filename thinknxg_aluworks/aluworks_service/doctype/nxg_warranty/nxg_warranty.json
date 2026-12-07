@@ -1,0 +1,365 @@
+{
+ "actions": [],
+ "allow_import": 1,
+ "allow_rename": 1,
+ "creation": "2026-12-07 10:00:00.000000",
+ "description": "The warranty of one handed-over opening, with an end date for each part.",
+ "doctype": "DocType",
+ "document_type": "Document",
+ "engine": "InnoDB",
+ "field_order": [
+  "title",
+  "installation_job",
+  "sales_order",
+  "project_opening",
+  "opening_ref",
+  "wty_cb1",
+  "status",
+  "company",
+  "customer_name",
+  "project_name",
+  "wty_cover",
+  "terms",
+  "start_date",
+  "frame_until",
+  "glass_until",
+  "wty_cb2",
+  "hardware_until",
+  "finish_until",
+  "installation_until",
+  "last_cover_date",
+  "wty_text",
+  "terms_text",
+  "void_reason"
+ ],
+ "fields": [
+  {
+   "fieldname": "title",
+   "fieldtype": "Data",
+   "label": "Title",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "installation_job",
+   "fieldtype": "Link",
+   "label": "Installation Job",
+   "options": "NXG Installation Job",
+   "read_only": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "sales_order",
+   "fieldtype": "Link",
+   "label": "Sales Order",
+   "options": "Sales Order",
+   "read_only": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "project_opening",
+   "fieldtype": "Link",
+   "label": "Opening",
+   "options": "NXG Project Opening",
+   "read_only": 1
+  },
+  {
+   "fieldname": "opening_ref",
+   "fieldtype": "Data",
+   "label": "Opening Ref",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "wty_cb1",
+   "fieldtype": "Column Break",
+   "label": ""
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "options": "Active\nExpired\nVoid",
+   "default": "Active",
+   "read_only": 1,
+   "no_copy": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "options": "Company",
+   "read_only": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "customer_name",
+   "fieldtype": "Data",
+   "label": "Customer",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "project_name",
+   "fieldtype": "Data",
+   "label": "Project",
+   "read_only": 1
+  },
+  {
+   "fieldname": "wty_cover",
+   "fieldtype": "Section Break",
+   "label": "Cover"
+  },
+  {
+   "fieldname": "terms",
+   "fieldtype": "Link",
+   "label": "Warranty Terms",
+   "options": "NXG Warranty Terms",
+   "reqd": 1
+  },
+  {
+   "fieldname": "start_date",
+   "fieldtype": "Date",
+   "label": "Starts On",
+   "reqd": 1,
+   "in_list_view": 1,
+   "description": "The handover date."
+  },
+  {
+   "fieldname": "frame_until",
+   "fieldtype": "Date",
+   "label": "Frame Until",
+   "read_only": 1
+  },
+  {
+   "fieldname": "glass_until",
+   "fieldtype": "Date",
+   "label": "Glass Until",
+   "read_only": 1
+  },
+  {
+   "fieldname": "wty_cb2",
+   "fieldtype": "Column Break",
+   "label": ""
+  },
+  {
+   "fieldname": "hardware_until",
+   "fieldtype": "Date",
+   "label": "Hardware Until",
+   "read_only": 1
+  },
+  {
+   "fieldname": "finish_until",
+   "fieldtype": "Date",
+   "label": "Finish Until",
+   "read_only": 1
+  },
+  {
+   "fieldname": "installation_until",
+   "fieldtype": "Date",
+   "label": "Installation Until",
+   "read_only": 1
+  },
+  {
+   "fieldname": "last_cover_date",
+   "fieldtype": "Date",
+   "label": "Cover Ends",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "wty_text",
+   "fieldtype": "Section Break",
+   "label": "Terms and Exclusions"
+  },
+  {
+   "fieldname": "terms_text",
+   "fieldtype": "Small Text",
+   "label": "Terms",
+   "read_only": 1
+  },
+  {
+   "fieldname": "void_reason",
+   "fieldtype": "Small Text",
+   "label": "Reason Voided",
+   "read_only": 1,
+   "no_copy": 1
+  }
+ ],
+ "icon": "shield",
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-07 10:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Aluworks Service",
+ "name": "NXG Warranty",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "report": 1,
+   "share": 1,
+   "role": "System Manager",
+   "permlevel": 0
+  },
+  {
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "report": 1,
+   "share": 1,
+   "role": "thinkNXG Administrator",
+   "permlevel": 0,
+   "import": 1
+  },
+  {
+   "role": "Project Manager",
+   "permlevel": 0,
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "report": 1,
+   "share": 1
+  },
+  {
+   "role": "Installation Supervisor",
+   "permlevel": 0,
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "report": 1,
+   "share": 1
+  },
+  {
+   "role": "Sales Manager",
+   "permlevel": 0,
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "report": 1,
+   "share": 1
+  },
+  {
+   "role": "Quality Inspector",
+   "permlevel": 0,
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1
+  },
+  {
+   "role": "Production Planner",
+   "permlevel": 0,
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1
+  },
+  {
+   "role": "Production Supervisor",
+   "permlevel": 0,
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1
+  },
+  {
+   "role": "Store Manager",
+   "permlevel": 0,
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1
+  },
+  {
+   "role": "Sales Executive",
+   "permlevel": 0,
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1
+  },
+  {
+   "role": "Management User",
+   "permlevel": 0,
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1
+  },
+  {
+   "role": "Costing Manager",
+   "permlevel": 0,
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1
+  },
+  {
+   "role": "Accounts User",
+   "permlevel": 0,
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1
+  },
+  {
+   "role": "Accounts Manager",
+   "permlevel": 0,
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1
+  },
+  {
+   "role": "Service Engineer",
+   "permlevel": 0,
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1
+  },
+  {
+   "role": "Machine Operator",
+   "permlevel": 0,
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1,
+ "autoname": "format:WTY-{#####}",
+ "naming_rule": "Expression",
+ "title_field": "title",
+ "search_fields": "title,sales_order,customer_name,opening_ref",
+ "show_title_field_in_link": 1,
+ "quick_entry": 0,
+ "show_name_in_global_search": 1
+}

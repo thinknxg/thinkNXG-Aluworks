@@ -1,0 +1,188 @@
+{
+ "actions": [],
+ "creation": "2026-12-07 10:00:00.000000",
+ "description": "One opening of an estimate: size, quantity and the cost build-up for one unit and in total.",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "project_opening",
+  "opening_ref",
+  "location",
+  "configuration",
+  "technology",
+  "width_mm",
+  "height_mm",
+  "area_sqm",
+  "quantity",
+  "unit_material",
+  "unit_fabrication",
+  "unit_installation",
+  "unit_overhead",
+  "unit_cost",
+  "unit_margin",
+  "unit_selling",
+  "total_cost",
+  "total_selling",
+  "unpriced_count",
+  "remarks"
+ ],
+ "fields": [
+  {
+   "fieldname": "project_opening",
+   "fieldtype": "Link",
+   "label": "Opening",
+   "options": "NXG Project Opening",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "opening_ref",
+   "fieldtype": "Data",
+   "label": "Ref",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "location",
+   "fieldtype": "Data",
+   "label": "Location",
+   "read_only": 1
+  },
+  {
+   "fieldname": "configuration",
+   "fieldtype": "Link",
+   "label": "Configuration",
+   "options": "NXG Product Configuration",
+   "read_only": 1
+  },
+  {
+   "fieldname": "technology",
+   "fieldtype": "Data",
+   "label": "Technology",
+   "read_only": 1
+  },
+  {
+   "fieldname": "width_mm",
+   "fieldtype": "Float",
+   "label": "Width (mm)",
+   "read_only": 1,
+   "precision": "1"
+  },
+  {
+   "fieldname": "height_mm",
+   "fieldtype": "Float",
+   "label": "Height (mm)",
+   "read_only": 1,
+   "precision": "1"
+  },
+  {
+   "fieldname": "area_sqm",
+   "fieldtype": "Float",
+   "label": "Area (m2)",
+   "read_only": 1,
+   "precision": "3"
+  },
+  {
+   "fieldname": "quantity",
+   "fieldtype": "Int",
+   "label": "Qty",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "unit_material",
+   "fieldtype": "Currency",
+   "label": "Material / Unit",
+   "options": "currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "unit_fabrication",
+   "fieldtype": "Currency",
+   "label": "Fabrication / Unit",
+   "options": "currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "unit_installation",
+   "fieldtype": "Currency",
+   "label": "Installation / Unit",
+   "options": "currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "unit_overhead",
+   "fieldtype": "Currency",
+   "label": "Overhead / Unit",
+   "options": "currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "unit_cost",
+   "fieldtype": "Currency",
+   "label": "Cost / Unit",
+   "options": "currency",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "unit_margin",
+   "fieldtype": "Currency",
+   "label": "Margin / Unit",
+   "options": "currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "unit_selling",
+   "fieldtype": "Currency",
+   "label": "Selling / Unit",
+   "options": "currency",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "total_cost",
+   "fieldtype": "Currency",
+   "label": "Total Cost",
+   "options": "currency",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "total_selling",
+   "fieldtype": "Currency",
+   "label": "Total Selling",
+   "options": "currency",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "unpriced_count",
+   "fieldtype": "Int",
+   "label": "Unpriced",
+   "read_only": 1
+  },
+  {
+   "fieldname": "remarks",
+   "fieldtype": "Small Text",
+   "label": "Remarks",
+   "read_only": 1
+  }
+ ],
+ "icon": "layout-grid",
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-07 10:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Aluworks Estimation",
+ "name": "NXG Estimate Opening",
+ "owner": "Administrator",
+ "permissions": [],
+ "row_format": "Dynamic",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 0,
+ "istable": 1,
+ "editable_grid": 1
+}

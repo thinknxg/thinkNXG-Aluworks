@@ -1,0 +1,19 @@
+:root {
+  /* thinkNXG Aluworks design tokens, taken from the thinkNXG product logo family (deep maroon + brand red). */
+  --nxg-primary: #ff0000;
+  --nxg-accent: #2a0c0f;
+  --nxg-ink: #2a0c0f;
+  --nxg-steel: #5b6b7c;
+  --nxg-surface: #f5f7fa;
+  --nxg-radius: 8px;
+}
+
+.nxg-brand-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: var(--nxg-radius);
+  background: var(--nxg-primary);
+  color: #fff;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}

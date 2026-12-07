@@ -1,0 +1,80 @@
+{
+ "actions": [],
+ "creation": "2026-12-07 10:00:00.000000",
+ "description": "One check of a QC template: a pass or fail check, or a measurement with a target and tolerance.",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "description",
+  "check_type",
+  "target_value",
+  "tolerance",
+  "unit",
+  "mandatory"
+ ],
+ "fields": [
+  {
+   "fieldname": "description",
+   "fieldtype": "Data",
+   "label": "Check",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "check_type",
+   "fieldtype": "Select",
+   "label": "Type",
+   "options": "Pass/Fail\nMeasurement",
+   "default": "Pass/Fail",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "target_value",
+   "fieldtype": "Float",
+   "label": "Target",
+   "precision": "2",
+   "in_list_view": 1,
+   "depends_on": "eval:doc.check_type=='Measurement'"
+  },
+  {
+   "fieldname": "tolerance",
+   "fieldtype": "Float",
+   "label": "Tolerance (+/-)",
+   "precision": "2",
+   "non_negative": 1,
+   "in_list_view": 1,
+   "depends_on": "eval:doc.check_type=='Measurement'"
+  },
+  {
+   "fieldname": "unit",
+   "fieldtype": "Data",
+   "label": "Unit",
+   "default": "mm",
+   "depends_on": "eval:doc.check_type=='Measurement'"
+  },
+  {
+   "fieldname": "mandatory",
+   "fieldtype": "Check",
+   "label": "Mandatory",
+   "default": "1",
+   "in_list_view": 1
+  }
+ ],
+ "icon": "check",
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-07 10:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Aluworks Quality",
+ "name": "NXG QC Check",
+ "owner": "Administrator",
+ "permissions": [],
+ "row_format": "Dynamic",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 0,
+ "istable": 1,
+ "editable_grid": 1
+}

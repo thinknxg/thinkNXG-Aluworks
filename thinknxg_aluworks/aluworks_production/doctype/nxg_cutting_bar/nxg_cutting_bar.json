@@ -1,0 +1,127 @@
+{
+ "actions": [],
+ "creation": "2026-12-07 10:00:00.000000",
+ "description": "One bar (or offcut) to be sawn, with what comes out of it.",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "bar_no",
+  "profile",
+  "colour_finish",
+  "source",
+  "offcut",
+  "stock_length_mm",
+  "cuts",
+  "piece_count",
+  "used_mm",
+  "loss_mm",
+  "remainder_mm",
+  "remainder_kind"
+ ],
+ "fields": [
+  {
+   "fieldname": "bar_no",
+   "fieldtype": "Int",
+   "label": "Bar",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "profile",
+   "fieldtype": "Link",
+   "label": "Profile",
+   "options": "NXG Profile Master",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "colour_finish",
+   "fieldtype": "Link",
+   "label": "Colour / Finish",
+   "options": "NXG Colour Finish",
+   "read_only": 1
+  },
+  {
+   "fieldname": "source",
+   "fieldtype": "Select",
+   "label": "Source",
+   "options": "New Bar\nOffcut",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "offcut",
+   "fieldtype": "Link",
+   "label": "Offcut",
+   "options": "NXG Offcut",
+   "read_only": 1
+  },
+  {
+   "fieldname": "stock_length_mm",
+   "fieldtype": "Float",
+   "label": "Bar Length (mm)",
+   "read_only": 1,
+   "precision": "1",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "cuts",
+   "fieldtype": "Small Text",
+   "label": "Cuts (mm)",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "piece_count",
+   "fieldtype": "Int",
+   "label": "Pieces",
+   "read_only": 1
+  },
+  {
+   "fieldname": "used_mm",
+   "fieldtype": "Float",
+   "label": "Pieces (mm)",
+   "read_only": 1,
+   "precision": "1"
+  },
+  {
+   "fieldname": "loss_mm",
+   "fieldtype": "Float",
+   "label": "Trim and Kerf (mm)",
+   "read_only": 1,
+   "precision": "1"
+  },
+  {
+   "fieldname": "remainder_mm",
+   "fieldtype": "Float",
+   "label": "Remainder (mm)",
+   "read_only": 1,
+   "precision": "1",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "remainder_kind",
+   "fieldtype": "Select",
+   "label": "Remainder Is",
+   "options": "None\nScrap\nReusable Offcut",
+   "read_only": 1,
+   "in_list_view": 1
+  }
+ ],
+ "icon": "minus",
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-07 10:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Aluworks Production",
+ "name": "NXG Cutting Bar",
+ "owner": "Administrator",
+ "permissions": [],
+ "row_format": "Dynamic",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 0,
+ "istable": 1,
+ "editable_grid": 1
+}

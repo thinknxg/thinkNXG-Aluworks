@@ -1,0 +1,73 @@
+{
+ "actions": [],
+ "creation": "2026-12-07 10:00:00.000000",
+ "description": "Fabrication and installation rates for one material technology.",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "technology",
+  "fabrication_per_sqm",
+  "fabrication_per_opening",
+  "installation_per_sqm",
+  "installation_per_opening"
+ ],
+ "fields": [
+  {
+   "fieldname": "technology",
+   "fieldtype": "Select",
+   "label": "Technology",
+   "options": "All\nAluminium\nuPVC\nWood",
+   "reqd": 1,
+   "in_list_view": 1,
+   "default": "All"
+  },
+  {
+   "fieldname": "fabrication_per_sqm",
+   "fieldtype": "Currency",
+   "label": "Fabrication per m2",
+   "options": "currency",
+   "in_list_view": 1,
+   "non_negative": 1
+  },
+  {
+   "fieldname": "fabrication_per_opening",
+   "fieldtype": "Currency",
+   "label": "Fabrication per Opening",
+   "options": "currency",
+   "in_list_view": 1,
+   "non_negative": 1
+  },
+  {
+   "fieldname": "installation_per_sqm",
+   "fieldtype": "Currency",
+   "label": "Installation per m2",
+   "options": "currency",
+   "in_list_view": 1,
+   "non_negative": 1
+  },
+  {
+   "fieldname": "installation_per_opening",
+   "fieldtype": "Currency",
+   "label": "Installation per Opening",
+   "options": "currency",
+   "in_list_view": 1,
+   "non_negative": 1
+  }
+ ],
+ "icon": "settings",
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-07 10:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Aluworks Estimation",
+ "name": "NXG Cost Sheet Process Rate",
+ "owner": "Administrator",
+ "permissions": [],
+ "row_format": "Dynamic",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 0,
+ "istable": 1,
+ "editable_grid": 1
+}

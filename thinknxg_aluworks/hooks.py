@@ -1,0 +1,55 @@
+app_name = "thinknxg_aluworks"
+app_title = "thinkNXG Aluworks"
+app_publisher = "Kreatao"
+app_description = "Windows, Doors, Facades & Manufacturing Management System"
+app_email = "sales@kreatao.com"
+app_license = "MIT"
+app_icon = "fa fa-th-large"
+app_color = "#FF0000"
+app_logo_url = "/assets/thinknxg_aluworks/images/thinknxg-aluworks-logo.svg"
+app_home = "/desk/thinknxg-aluworks"
+source_link = "https://github.com/thinknxg/thinkNXG-Aluworks"
+
+required_apps = ["frappe/erpnext"]
+
+add_to_apps_screen = [
+	{
+		"name": app_name,
+		"logo": "/assets/thinknxg_aluworks/images/thinknxg-aluworks-mark.svg",
+		"title": app_title,
+		"route": app_home,
+		"has_permission": "thinknxg_aluworks.utils.permissions.check_app_permission",
+	}
+]
+
+app_include_css = "/assets/thinknxg_aluworks/css/thinknxg_aluworks.css"
+app_include_js = "/assets/thinknxg_aluworks/js/thinknxg_aluworks.js"
+
+# Roles must exist BEFORE doctypes are synced (doctype permissions reference them).
+before_install = "thinknxg_aluworks.install.before_install"
+after_install = "thinknxg_aluworks.install.after_install"
+after_migrate = "thinknxg_aluworks.install.after_migrate"
+
+doctype_js = {"Lead": "public/js/lead.js", "Sales Order": "public/js/sales_order.js"}
+
+scheduler_events = {
+	"daily": [
+		"thinknxg_aluworks.aluworks_crm.reminders.send_followup_reminders",
+		"thinknxg_aluworks.quotation.expiry.expire_quotations",
+		"thinknxg_aluworks.procurement.service.refresh_planned",
+	],
+}
+
+doc_events = {
+	"Lead": {"on_update": "thinknxg_aluworks.prospecting.service.lead_saved"},
+	"Sales Order": {"on_cancel": [
+		"thinknxg_aluworks.procurement.service.sales_order_cancelled",
+		"thinknxg_aluworks.production.service.sales_order_cancelled",
+	]},
+	"Stock Entry": {
+		"on_submit": "thinknxg_aluworks.production.service.stock_entry_submitted",
+		"on_cancel": "thinknxg_aluworks.production.service.stock_entry_cancelled",
+	},
+}
+
+export_python_type_annotations = True

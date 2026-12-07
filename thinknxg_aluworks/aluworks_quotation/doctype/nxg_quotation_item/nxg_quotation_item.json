@@ -1,0 +1,176 @@
+{
+ "actions": [],
+ "creation": "2026-12-07 10:00:00.000000",
+ "description": "One opening of a quotation: size, quantity, list price from the estimate and the discount given.",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "project_opening",
+  "opening_ref",
+  "location",
+  "configuration",
+  "description",
+  "width_mm",
+  "height_mm",
+  "quantity",
+  "list_rate",
+  "discount_percent",
+  "net_rate",
+  "amount",
+  "net_after_discount",
+  "vat_amount",
+  "rate_with_vat",
+  "amount_with_vat",
+  "unit_cost",
+  "line_margin_percent"
+ ],
+ "fields": [
+  {
+   "fieldname": "project_opening",
+   "fieldtype": "Link",
+   "label": "Opening",
+   "options": "NXG Project Opening",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "opening_ref",
+   "fieldtype": "Data",
+   "label": "Ref",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "location",
+   "fieldtype": "Data",
+   "label": "Location",
+   "read_only": 1
+  },
+  {
+   "fieldname": "configuration",
+   "fieldtype": "Link",
+   "label": "Configuration",
+   "options": "NXG Product Configuration",
+   "read_only": 1
+  },
+  {
+   "fieldname": "description",
+   "fieldtype": "Small Text",
+   "label": "Description",
+   "read_only": 1
+  },
+  {
+   "fieldname": "width_mm",
+   "fieldtype": "Float",
+   "label": "Width (mm)",
+   "read_only": 1,
+   "precision": "1"
+  },
+  {
+   "fieldname": "height_mm",
+   "fieldtype": "Float",
+   "label": "Height (mm)",
+   "read_only": 1,
+   "precision": "1"
+  },
+  {
+   "fieldname": "quantity",
+   "fieldtype": "Int",
+   "label": "Qty",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "list_rate",
+   "fieldtype": "Currency",
+   "label": "List Rate",
+   "options": "currency",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "discount_percent",
+   "fieldtype": "Percent",
+   "label": "Discount %",
+   "in_list_view": 1,
+   "non_negative": 1
+  },
+  {
+   "fieldname": "net_rate",
+   "fieldtype": "Currency",
+   "label": "Net Rate",
+   "options": "currency",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "amount",
+   "fieldtype": "Currency",
+   "label": "Amount",
+   "options": "currency",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "net_after_discount",
+   "fieldtype": "Currency",
+   "label": "After Overall Discount",
+   "options": "currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "vat_amount",
+   "fieldtype": "Currency",
+   "label": "VAT",
+   "options": "currency",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "rate_with_vat",
+   "fieldtype": "Currency",
+   "label": "Net Rate incl. VAT",
+   "options": "currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "amount_with_vat",
+   "fieldtype": "Currency",
+   "label": "Amount incl. VAT",
+   "options": "currency",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "unit_cost",
+   "fieldtype": "Currency",
+   "label": "Unit Cost",
+   "options": "currency",
+   "read_only": 1,
+   "permlevel": 1
+  },
+  {
+   "fieldname": "line_margin_percent",
+   "fieldtype": "Percent",
+   "label": "Margin % of Net",
+   "read_only": 1,
+   "permlevel": 1
+  }
+ ],
+ "icon": "layout-grid",
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-07 10:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Aluworks Quotation",
+ "name": "NXG Quotation Item",
+ "owner": "Administrator",
+ "permissions": [],
+ "row_format": "Dynamic",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 0,
+ "istable": 1,
+ "editable_grid": 1
+}

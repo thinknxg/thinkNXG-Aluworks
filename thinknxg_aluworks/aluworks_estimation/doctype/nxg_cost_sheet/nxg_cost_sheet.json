@@ -1,0 +1,252 @@
+{
+ "actions": [],
+ "allow_import": 1,
+ "allow_rename": 1,
+ "creation": "2026-12-07 10:00:00.000000",
+ "description": "Purchase and conversion rates for one company and currency from a start date. Submitted sheets are frozen; estimates snapshot what they used.",
+ "doctype": "DocType",
+ "document_type": "Document",
+ "engine": "InnoDB",
+ "field_order": [
+  "sheet_name",
+  "company",
+  "currency",
+  "cs_cb1",
+  "valid_from",
+  "overhead_percent",
+  "margin_percent",
+  "glass_wastage_percent",
+  "cs_rates",
+  "rates",
+  "cs_finish",
+  "finish_rates",
+  "cs_proc",
+  "process_rates",
+  "cs_notes",
+  "notes",
+  "amended_from"
+ ],
+ "fields": [
+  {
+   "fieldname": "sheet_name",
+   "fieldtype": "Data",
+   "label": "Sheet Name",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "options": "Company",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "currency",
+   "fieldtype": "Link",
+   "label": "Rate Currency",
+   "options": "Currency",
+   "reqd": 1,
+   "in_list_view": 1,
+   "description": "The currency every rate on this sheet is in. Estimates convert it to the company currency."
+  },
+  {
+   "fieldname": "cs_cb1",
+   "fieldtype": "Column Break",
+   "label": ""
+  },
+  {
+   "fieldname": "valid_from",
+   "fieldtype": "Date",
+   "label": "Valid From",
+   "reqd": 1,
+   "default": "Today",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "overhead_percent",
+   "fieldtype": "Percent",
+   "label": "Overhead %",
+   "default": "0",
+   "non_negative": 1,
+   "description": "Added to materials + fabrication + installation."
+  },
+  {
+   "fieldname": "margin_percent",
+   "fieldtype": "Percent",
+   "label": "Margin % (markup on cost)",
+   "default": "0",
+   "non_negative": 1,
+   "description": "Added to cost including overhead: selling = cost x (1 + margin %)."
+  },
+  {
+   "fieldname": "glass_wastage_percent",
+   "fieldtype": "Percent",
+   "label": "Glass Wastage %",
+   "default": "5",
+   "non_negative": 1,
+   "description": "Profile wastage comes from the product system or the Aluworks Settings."
+  },
+  {
+   "fieldname": "cs_rates",
+   "fieldtype": "Section Break",
+   "label": "Material Rates"
+  },
+  {
+   "fieldname": "rates",
+   "fieldtype": "Table",
+   "label": "Rates",
+   "options": "NXG Cost Sheet Rate"
+  },
+  {
+   "fieldname": "cs_finish",
+   "fieldtype": "Section Break",
+   "label": "Finish Rates"
+  },
+  {
+   "fieldname": "finish_rates",
+   "fieldtype": "Table",
+   "label": "Finish Rates",
+   "options": "NXG Cost Sheet Finish Rate",
+   "description": "Applied to profiles of a configuration with a colour or finish, except gaskets and reinforcement, and not to profiles that already carry their own finish."
+  },
+  {
+   "fieldname": "cs_proc",
+   "fieldtype": "Section Break",
+   "label": "Fabrication and Installation"
+  },
+  {
+   "fieldname": "process_rates",
+   "fieldtype": "Table",
+   "label": "Conversion Rates",
+   "options": "NXG Cost Sheet Process Rate",
+   "description": "One row per technology; a row for All is used when the technology has none of its own."
+  },
+  {
+   "fieldname": "cs_notes",
+   "fieldtype": "Section Break",
+   "label": "Notes"
+  },
+  {
+   "fieldname": "notes",
+   "fieldtype": "Small Text",
+   "label": "Notes"
+  },
+  {
+   "fieldname": "amended_from",
+   "fieldtype": "Link",
+   "label": "Amended From",
+   "options": "NXG Cost Sheet",
+   "read_only": 1,
+   "no_copy": 1,
+   "print_hide": 1,
+   "search_index": 0
+  }
+ ],
+ "icon": "file-spreadsheet",
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-07 10:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Aluworks Estimation",
+ "name": "NXG Cost Sheet",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "report": 1,
+   "share": 1,
+   "role": "System Manager",
+   "permlevel": 0,
+   "submit": 1,
+   "cancel": 1,
+   "amend": 1
+  },
+  {
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "report": 1,
+   "share": 1,
+   "role": "thinkNXG Administrator",
+   "permlevel": 0,
+   "import": 1,
+   "submit": 1,
+   "cancel": 1,
+   "amend": 1
+  },
+  {
+   "role": "Purchase Manager",
+   "permlevel": 0,
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "report": 1,
+   "share": 1,
+   "submit": 1,
+   "cancel": 1,
+   "amend": 1
+  },
+  {
+   "role": "Costing Manager",
+   "permlevel": 0,
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1
+  },
+  {
+   "role": "Management User",
+   "permlevel": 0,
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1
+  },
+  {
+   "role": "Accounts User",
+   "permlevel": 0,
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1
+  },
+  {
+   "role": "Estimation Engineer",
+   "permlevel": 0,
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1,
+ "autoname": "format:CS-{#####}",
+ "naming_rule": "Expression",
+ "title_field": "sheet_name",
+ "search_fields": "sheet_name,company,currency",
+ "show_title_field_in_link": 1,
+ "quick_entry": 0,
+ "show_name_in_global_search": 1,
+ "is_submittable": 1
+}

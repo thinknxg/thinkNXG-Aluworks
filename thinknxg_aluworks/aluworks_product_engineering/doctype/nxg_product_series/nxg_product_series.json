@@ -1,0 +1,355 @@
+{
+ "actions": [],
+ "allow_import": 1,
+ "allow_rename": 1,
+ "creation": "2026-12-07 10:00:00.000000",
+ "description": "A profile series within a product system, with its dimensional limits.",
+ "doctype": "DocType",
+ "document_type": "Document",
+ "engine": "InnoDB",
+ "field_order": [
+  "product_system",
+  "series_code",
+  "series_name",
+  "sr_cb1",
+  "material_technology",
+  "brand",
+  "disabled",
+  "sr_limits",
+  "min_width_mm",
+  "max_width_mm",
+  "sr_cb2",
+  "min_height_mm",
+  "max_height_mm",
+  "sr_cb3",
+  "max_sash_weight_kg",
+  "sr_profile",
+  "frame_depth_mm",
+  "sr_cb4",
+  "sash_depth_mm",
+  "sr_cb5",
+  "max_glass_thickness_mm"
+ ],
+ "fields": [
+  {
+   "fieldname": "product_system",
+   "fieldtype": "Link",
+   "label": "Product System",
+   "options": "NXG Product System",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "series_code",
+   "fieldtype": "Data",
+   "label": "Series Code",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "series_name",
+   "fieldtype": "Data",
+   "label": "Series Name",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "sr_cb1",
+   "fieldtype": "Column Break",
+   "label": ""
+  },
+  {
+   "fieldname": "material_technology",
+   "fieldtype": "Data",
+   "label": "Material Technology",
+   "fetch_from": "product_system.material_technology",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "brand",
+   "fieldtype": "Data",
+   "label": "Brand",
+   "fetch_from": "product_system.brand",
+   "fetch_if_empty": 1
+  },
+  {
+   "fieldname": "disabled",
+   "fieldtype": "Check",
+   "label": "Disabled",
+   "default": "0"
+  },
+  {
+   "fieldname": "sr_limits",
+   "fieldtype": "Section Break",
+   "label": "Dimensional Limits (mm)"
+  },
+  {
+   "fieldname": "min_width_mm",
+   "fieldtype": "Float",
+   "label": "Min Width",
+   "non_negative": 1
+  },
+  {
+   "fieldname": "max_width_mm",
+   "fieldtype": "Float",
+   "label": "Max Width",
+   "non_negative": 1
+  },
+  {
+   "fieldname": "sr_cb2",
+   "fieldtype": "Column Break",
+   "label": ""
+  },
+  {
+   "fieldname": "min_height_mm",
+   "fieldtype": "Float",
+   "label": "Min Height",
+   "non_negative": 1
+  },
+  {
+   "fieldname": "max_height_mm",
+   "fieldtype": "Float",
+   "label": "Max Height",
+   "non_negative": 1
+  },
+  {
+   "fieldname": "sr_cb3",
+   "fieldtype": "Column Break",
+   "label": ""
+  },
+  {
+   "fieldname": "max_sash_weight_kg",
+   "fieldtype": "Float",
+   "label": "Max Sash Weight (kg)",
+   "non_negative": 1
+  },
+  {
+   "fieldname": "sr_profile",
+   "fieldtype": "Section Break",
+   "label": "Section Depths (mm)"
+  },
+  {
+   "fieldname": "frame_depth_mm",
+   "fieldtype": "Float",
+   "label": "Frame Depth",
+   "non_negative": 1
+  },
+  {
+   "fieldname": "sr_cb4",
+   "fieldtype": "Column Break",
+   "label": ""
+  },
+  {
+   "fieldname": "sash_depth_mm",
+   "fieldtype": "Float",
+   "label": "Sash Depth",
+   "non_negative": 1
+  },
+  {
+   "fieldname": "sr_cb5",
+   "fieldtype": "Column Break",
+   "label": ""
+  },
+  {
+   "fieldname": "max_glass_thickness_mm",
+   "fieldtype": "Float",
+   "label": "Max Glass Thickness",
+   "non_negative": 1
+  }
+ ],
+ "icon": "layers",
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-07 10:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Aluworks Product Engineering",
+ "name": "NXG Product Series",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "report": 1,
+   "share": 1,
+   "role": "System Manager",
+   "permlevel": 0
+  },
+  {
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "report": 1,
+   "share": 1,
+   "role": "thinkNXG Administrator",
+   "permlevel": 0,
+   "import": 1
+  },
+  {
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "report": 1,
+   "share": 1,
+   "role": "Design Engineer",
+   "permlevel": 0
+  },
+  {
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "report": 1,
+   "share": 1,
+   "role": "Purchase Manager",
+   "permlevel": 0
+  },
+  {
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "role": "Sales Executive",
+   "permlevel": 0
+  },
+  {
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "role": "Sales Manager",
+   "permlevel": 0
+  },
+  {
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "role": "Survey Engineer",
+   "permlevel": 0
+  },
+  {
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "role": "Estimation Engineer",
+   "permlevel": 0
+  },
+  {
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "role": "Costing Manager",
+   "permlevel": 0
+  },
+  {
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "role": "Store Manager",
+   "permlevel": 0
+  },
+  {
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "role": "Production Planner",
+   "permlevel": 0
+  },
+  {
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "role": "Machine Operator",
+   "permlevel": 0
+  },
+  {
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "role": "Production Supervisor",
+   "permlevel": 0
+  },
+  {
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "role": "Quality Inspector",
+   "permlevel": 0
+  },
+  {
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "role": "Project Manager",
+   "permlevel": 0
+  },
+  {
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "role": "Installation Supervisor",
+   "permlevel": 0
+  },
+  {
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "role": "Service Engineer",
+   "permlevel": 0
+  },
+  {
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "role": "Accounts User",
+   "permlevel": 0
+  },
+  {
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "role": "Management User",
+   "permlevel": 0
+  }
+ ],
+ "row_format": "Dynamic",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1,
+ "autoname": "format:{product_system}-{series_code}",
+ "naming_rule": "Expression",
+ "title_field": "series_name",
+ "search_fields": "series_code,series_name,product_system,brand",
+ "show_title_field_in_link": 0,
+ "quick_entry": 0,
+ "show_name_in_global_search": 1
+}

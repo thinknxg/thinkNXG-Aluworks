@@ -1,0 +1,158 @@
+{
+ "actions": [],
+ "creation": "2026-12-07 10:00:00.000000",
+ "description": "One material of one opening, in the stock unit of its ERPNext Item, with the quantity reserved for it.",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "project_opening",
+  "opening_ref",
+  "location",
+  "material_kind",
+  "description",
+  "profile",
+  "hardware",
+  "glass_specification",
+  "item",
+  "uom",
+  "basis_quantity",
+  "basis_unit",
+  "quantity",
+  "reserved_qty",
+  "status",
+  "note"
+ ],
+ "fields": [
+  {
+   "fieldname": "project_opening",
+   "fieldtype": "Link",
+   "label": "Opening",
+   "options": "NXG Project Opening",
+   "read_only": 1
+  },
+  {
+   "fieldname": "opening_ref",
+   "fieldtype": "Data",
+   "label": "Ref",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "location",
+   "fieldtype": "Data",
+   "label": "Location",
+   "read_only": 1
+  },
+  {
+   "fieldname": "material_kind",
+   "fieldtype": "Data",
+   "label": "Kind",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "description",
+   "fieldtype": "Data",
+   "label": "Material",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "profile",
+   "fieldtype": "Link",
+   "label": "Profile",
+   "options": "NXG Profile Master",
+   "read_only": 1
+  },
+  {
+   "fieldname": "hardware",
+   "fieldtype": "Link",
+   "label": "Hardware",
+   "options": "NXG Hardware Master",
+   "read_only": 1
+  },
+  {
+   "fieldname": "glass_specification",
+   "fieldtype": "Link",
+   "label": "Glass",
+   "options": "NXG Glass Specification",
+   "read_only": 1
+  },
+  {
+   "fieldname": "item",
+   "fieldtype": "Link",
+   "label": "Item",
+   "options": "Item",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "uom",
+   "fieldtype": "Link",
+   "label": "UOM",
+   "options": "UOM",
+   "read_only": 1
+  },
+  {
+   "fieldname": "basis_quantity",
+   "fieldtype": "Float",
+   "label": "Estimated Qty",
+   "read_only": 1,
+   "precision": "3"
+  },
+  {
+   "fieldname": "basis_unit",
+   "fieldtype": "Data",
+   "label": "Estimated Unit",
+   "read_only": 1
+  },
+  {
+   "fieldname": "quantity",
+   "fieldtype": "Float",
+   "label": "Qty in Stock Unit",
+   "read_only": 1,
+   "precision": "4",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "reserved_qty",
+   "fieldtype": "Float",
+   "label": "Reserved",
+   "read_only": 1,
+   "precision": "4",
+   "no_copy": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "options": "Stock\nService\nNo Item\nProblem\nSkipped",
+   "default": "Stock",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "note",
+   "fieldtype": "Small Text",
+   "label": "Note",
+   "read_only": 1
+  }
+ ],
+ "icon": "list",
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-07 10:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Aluworks Procurement",
+ "name": "NXG Requirement Line",
+ "owner": "Administrator",
+ "permissions": [],
+ "row_format": "Dynamic",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 0,
+ "istable": 1,
+ "editable_grid": 1
+}

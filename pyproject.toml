@@ -1,0 +1,30 @@
+[project]
+name = "thinknxg_aluworks"
+authors = [
+    { name = "Kreatao", email = "sales@kreatao.com" }
+]
+description = "Windows, Doors, Facades & Manufacturing Management System - industry ERP on thinkNXG ERP (Frappe v16 / ERPNext v16)"
+requires-python = ">=3.14"
+readme = "README.md"
+dynamic = ["version"]
+dependencies = []
+
+[build-system]
+requires = ["flit_core >=3.4,<4"]
+build-backend = "flit_core.buildapi"
+
+[tool.bench.frappe-dependencies]
+frappe = ">=16.0.0,<17.0.0"
+erpnext = ">=16.0.0,<17.0.0"
+
+[tool.ruff]
+line-length = 110
+target-version = "py314"
+
+[tool.ruff.lint]
+select = ["F", "E", "W", "I"]
+ignore = ["E501"]
+
+[tool.ruff.format]
+indent-style = "tab"
+docstring-code-format = true

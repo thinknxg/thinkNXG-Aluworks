@@ -1,0 +1,75 @@
+{
+ "actions": [],
+ "creation": "2026-12-07 10:00:00.000000",
+ "description": "One opening loaded on a dispatch note.",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "project_opening",
+  "opening_ref",
+  "location",
+  "quantity",
+  "ordered",
+  "previously"
+ ],
+ "fields": [
+  {
+   "fieldname": "project_opening",
+   "fieldtype": "Link",
+   "label": "Opening",
+   "options": "NXG Project Opening",
+   "reqd": 1
+  },
+  {
+   "fieldname": "opening_ref",
+   "fieldtype": "Data",
+   "label": "Ref",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "location",
+   "fieldtype": "Data",
+   "label": "Location",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "quantity",
+   "fieldtype": "Int",
+   "label": "Qty Loaded",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "ordered",
+   "fieldtype": "Int",
+   "label": "Ordered",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "previously",
+   "fieldtype": "Int",
+   "label": "Sent Before",
+   "read_only": 1,
+   "in_list_view": 1
+  }
+ ],
+ "icon": "truck",
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-07 10:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Aluworks Delivery",
+ "name": "NXG Dispatch Line",
+ "owner": "Administrator",
+ "permissions": [],
+ "row_format": "Dynamic",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 0,
+ "istable": 1,
+ "editable_grid": 1
+}

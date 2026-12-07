@@ -1,0 +1,110 @@
+# Copyright (c) 2026, Kreatao and contributors
+# For license information, please see license.txt
+
+import frappe
+from frappe import _
+from frappe.model.document import Document
+
+import json
+
+from thinknxg_aluworks.calculators.pipeline import COMPONENT_KEYS
+from thinknxg_aluworks.calculators.service import run_configuration
+from thinknxg_aluworks.utils.errors import throw_if_errors
+
+
+class NXGProductConfiguration(Document):
+	# begin: auto-generated types
+	# This code is auto-generated. Do not modify anything in this block.
+
+	from typing import TYPE_CHECKING
+
+	if TYPE_CHECKING:
+		from typing import Literal
+
+		from frappe.types import DF
+
+		title: DF.Data | None
+		project_opening: DF.Link
+		version: DF.Int
+		status: Literal["Draft", "Configured", "Approved", "Superseded"] | None
+		enquiry: DF.Link | None
+		company: DF.Link | None
+		opening_ref: DF.Data | None
+		product_system: DF.Link
+		product_series: DF.Link
+		layout_template: DF.Link
+		colour_finish: DF.Link | None
+		glass_specification: DF.Link | None
+		width_mm: DF.Float
+		height_mm: DF.Float
+		divisions: DF.Table[NXGConfigurationDivision]
+		panel_overrides: DF.Table[NXGConfigurationPanel]
+		components: DF.Table[NXGConfigurationComponent]
+		total_components: DF.Int
+		unresolved_count: DF.Int
+		profile_length_m: DF.Float
+		glass_area_sqm: DF.Float
+		warnings: DF.SmallText | None
+		geometry_json: DF.Code | None
+		approved_by: DF.Link | None
+		approved_on: DF.Datetime | None
+	# end: auto-generated types
+
+	LOCKED = ("Approved", "Superseded")
+
+	def validate(self):
+		before = self.get_doc_before_save()
+		if before and before.status in self.LOCKED:
+			frappe.throw(_("A {0} configuration is locked. Create a new version instead.").format(before.status.lower()))
+		self.apply_opening_defaults()
+		result = run_configuration(self.engine_input())
+		throw_if_errors(result["errors"], _("Configuration Error"))
+		self.set("components", [])
+		for comp in result["components"]:
+			self.append("components", {k: comp.get(k) for k in COMPONENT_KEYS})
+		self.geometry_json = json.dumps(result["geometry"])
+		self.update(result["summary"])
+		self.warnings = "\n".join(result["warnings"])
+		self.status = "Configured" if not result["unresolved"] else "Draft"
+		if self.is_new():
+			last = frappe.db.sql("select max(version) from `tabNXG Product Configuration` where project_opening = %s", self.project_opening)[0][0]
+			self.version = (last or 0) + 1
+		self.title = f"{self.opening_ref or self.project_opening} v{self.version}"
+
+	def engine_input(self):
+		data = self.as_dict()
+		data["divisions"] = [d.as_dict() for d in self.divisions]
+		data["panel_overrides"] = [d.as_dict() for d in self.panel_overrides]
+		return data
+
+	def apply_opening_defaults(self):
+		"""Blank size, system and series default to the measured opening."""
+		if not self.project_opening:
+			return
+		opening = frappe.db.get_value(
+			"NXG Project Opening", self.project_opening,
+			["width_mm", "height_mm", "product_system", "product_series", "status"], as_dict=True,
+		)
+		if not opening:
+			return
+		if opening.status != "Active" and self.is_new():
+			frappe.throw(_("Opening {0} is {1}; configure an active opening").format(self.project_opening, opening.status))
+		self.width_mm = self.width_mm or opening.width_mm
+		self.height_mm = self.height_mm or opening.height_mm
+		self.product_system = self.product_system or opening.product_system
+		self.product_series = self.product_series or opening.product_series
+
+	def approve(self):
+		if self.status != "Configured":
+			frappe.throw(_("Only a Configured configuration (no unresolved components) can be approved"))
+		others = frappe.get_all(
+			"NXG Product Configuration",
+			filters={"project_opening": self.project_opening, "status": "Approved", "name": ["!=", self.name]}, pluck="name",
+		)
+		for name in others:
+			frappe.db.set_value("NXG Product Configuration", name, "status", "Superseded")
+		self.db_set({"status": "Approved", "approved_by": frappe.session.user, "approved_on": frappe.utils.now_datetime()})
+		frappe.db.set_value(
+			"NXG Project Opening", self.project_opening,
+			{"active_configuration": self.name, "product_system": self.product_system, "product_series": self.product_series},
+		)

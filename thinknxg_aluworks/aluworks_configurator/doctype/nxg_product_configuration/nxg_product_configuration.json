@@ -1,0 +1,506 @@
+{
+ "actions": [],
+ "allow_import": 1,
+ "allow_rename": 1,
+ "creation": "2026-12-07 10:00:00.000000",
+ "description": "The product configuration of one opening: system, series, layout, finish, glass, panel sizes and the resolved components.",
+ "doctype": "DocType",
+ "document_type": "Document",
+ "engine": "InnoDB",
+ "field_order": [
+  "title",
+  "project_opening",
+  "version",
+  "status",
+  "pc_cb1",
+  "enquiry",
+  "company",
+  "opening_ref",
+  "pc_prod",
+  "product_system",
+  "product_series",
+  "layout_template",
+  "pc_cb2",
+  "colour_finish",
+  "glass_specification",
+  "pc_size",
+  "width_mm",
+  "height_mm",
+  "pc_cb3",
+  "divisions",
+  "pc_over",
+  "panel_overrides",
+  "pc_preview",
+  "preview_html",
+  "pc_comp",
+  "components",
+  "pc_sum",
+  "total_components",
+  "unresolved_count",
+  "pc_cb4",
+  "profile_length_m",
+  "glass_area_sqm",
+  "warnings",
+  "geometry_json",
+  "pc_appr",
+  "approved_by",
+  "pc_cb5",
+  "approved_on"
+ ],
+ "fields": [
+  {
+   "fieldname": "title",
+   "fieldtype": "Data",
+   "label": "Title",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "project_opening",
+   "fieldtype": "Link",
+   "label": "Project Opening",
+   "options": "NXG Project Opening",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "version",
+   "fieldtype": "Int",
+   "label": "Version",
+   "read_only": 1,
+   "no_copy": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "options": "Draft\nConfigured\nApproved\nSuperseded",
+   "default": "Draft",
+   "read_only": 1,
+   "no_copy": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "pc_cb1",
+   "fieldtype": "Column Break",
+   "label": ""
+  },
+  {
+   "fieldname": "enquiry",
+   "fieldtype": "Link",
+   "label": "Enquiry",
+   "options": "NXG Enquiry",
+   "fetch_from": "project_opening.enquiry",
+   "read_only": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "options": "Company",
+   "fetch_from": "project_opening.company",
+   "read_only": 1
+  },
+  {
+   "fieldname": "opening_ref",
+   "fieldtype": "Data",
+   "label": "Opening",
+   "fetch_from": "project_opening.opening_ref",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "pc_prod",
+   "fieldtype": "Section Break",
+   "label": "Product"
+  },
+  {
+   "fieldname": "product_system",
+   "fieldtype": "Link",
+   "label": "Product System",
+   "options": "NXG Product System",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "product_series",
+   "fieldtype": "Link",
+   "label": "Product Series",
+   "options": "NXG Product Series",
+   "reqd": 1
+  },
+  {
+   "fieldname": "layout_template",
+   "fieldtype": "Link",
+   "label": "Layout Template",
+   "options": "NXG Layout Template",
+   "reqd": 1
+  },
+  {
+   "fieldname": "pc_cb2",
+   "fieldtype": "Column Break",
+   "label": ""
+  },
+  {
+   "fieldname": "colour_finish",
+   "fieldtype": "Link",
+   "label": "Colour / Finish",
+   "options": "NXG Colour Finish"
+  },
+  {
+   "fieldname": "glass_specification",
+   "fieldtype": "Link",
+   "label": "Glass Specification",
+   "options": "NXG Glass Specification"
+  },
+  {
+   "fieldname": "pc_size",
+   "fieldtype": "Section Break",
+   "label": "Size (mm)"
+  },
+  {
+   "fieldname": "width_mm",
+   "fieldtype": "Float",
+   "label": "Overall Width",
+   "reqd": 1,
+   "non_negative": 1,
+   "precision": "1"
+  },
+  {
+   "fieldname": "height_mm",
+   "fieldtype": "Float",
+   "label": "Overall Height",
+   "reqd": 1,
+   "non_negative": 1,
+   "precision": "1"
+  },
+  {
+   "fieldname": "pc_cb3",
+   "fieldtype": "Column Break",
+   "label": ""
+  },
+  {
+   "fieldname": "divisions",
+   "fieldtype": "Table",
+   "label": "Panel Sizes",
+   "options": "NXG Configuration Division",
+   "description": "Optional. Set fixed panel widths or heights; the rest share the remainder equally."
+  },
+  {
+   "fieldname": "pc_over",
+   "fieldtype": "Section Break",
+   "label": "Panel Type Changes",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "panel_overrides",
+   "fieldtype": "Table",
+   "label": "Panel Type Changes",
+   "options": "NXG Configuration Panel",
+   "description": "Optional. Cells whose panel type differs from the layout template; normally set by dropping a type onto the drawing."
+  },
+  {
+   "fieldname": "pc_preview",
+   "fieldtype": "Section Break",
+   "label": "Elevation and Checks"
+  },
+  {
+   "fieldname": "preview_html",
+   "fieldtype": "HTML",
+   "label": "Preview"
+  },
+  {
+   "fieldname": "pc_comp",
+   "fieldtype": "Section Break",
+   "label": "Components"
+  },
+  {
+   "fieldname": "components",
+   "fieldtype": "Table",
+   "label": "Components",
+   "options": "NXG Configuration Component",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "pc_sum",
+   "fieldtype": "Section Break",
+   "label": "Summary"
+  },
+  {
+   "fieldname": "total_components",
+   "fieldtype": "Int",
+   "label": "Components",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "unresolved_count",
+   "fieldtype": "Int",
+   "label": "Unresolved",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "pc_cb4",
+   "fieldtype": "Column Break",
+   "label": ""
+  },
+  {
+   "fieldname": "profile_length_m",
+   "fieldtype": "Float",
+   "label": "Profile Length (m)",
+   "read_only": 1,
+   "no_copy": 1,
+   "precision": "3"
+  },
+  {
+   "fieldname": "glass_area_sqm",
+   "fieldtype": "Float",
+   "label": "Glass Area (m2)",
+   "read_only": 1,
+   "no_copy": 1,
+   "precision": "3"
+  },
+  {
+   "fieldname": "warnings",
+   "fieldtype": "Small Text",
+   "label": "Warnings",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "geometry_json",
+   "fieldtype": "Code",
+   "label": "Geometry",
+   "options": "JSON",
+   "read_only": 1,
+   "no_copy": 1,
+   "hidden": 1
+  },
+  {
+   "fieldname": "pc_appr",
+   "fieldtype": "Section Break",
+   "label": "Approval",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "approved_by",
+   "fieldtype": "Link",
+   "label": "Approved By",
+   "options": "User",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "pc_cb5",
+   "fieldtype": "Column Break",
+   "label": ""
+  },
+  {
+   "fieldname": "approved_on",
+   "fieldtype": "Datetime",
+   "label": "Approved On",
+   "read_only": 1,
+   "no_copy": 1
+  }
+ ],
+ "icon": "sliders",
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-07 10:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Aluworks Configurator",
+ "name": "NXG Product Configuration",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "report": 1,
+   "share": 1,
+   "role": "System Manager",
+   "permlevel": 0
+  },
+  {
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "report": 1,
+   "share": 1,
+   "role": "thinkNXG Administrator",
+   "permlevel": 0,
+   "import": 1
+  },
+  {
+   "role": "Design Engineer",
+   "permlevel": 0,
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "report": 1,
+   "share": 1,
+   "delete": 1
+  },
+  {
+   "role": "Estimation Engineer",
+   "permlevel": 0,
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "report": 1,
+   "share": 1
+  },
+  {
+   "role": "Sales Executive",
+   "permlevel": 0,
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1
+  },
+  {
+   "role": "Sales Manager",
+   "permlevel": 0,
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1
+  },
+  {
+   "role": "Survey Engineer",
+   "permlevel": 0,
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1
+  },
+  {
+   "role": "Costing Manager",
+   "permlevel": 0,
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1
+  },
+  {
+   "role": "Purchase Manager",
+   "permlevel": 0,
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1
+  },
+  {
+   "role": "Store Manager",
+   "permlevel": 0,
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1
+  },
+  {
+   "role": "Production Planner",
+   "permlevel": 0,
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1
+  },
+  {
+   "role": "Machine Operator",
+   "permlevel": 0,
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1
+  },
+  {
+   "role": "Production Supervisor",
+   "permlevel": 0,
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1
+  },
+  {
+   "role": "Quality Inspector",
+   "permlevel": 0,
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1
+  },
+  {
+   "role": "Project Manager",
+   "permlevel": 0,
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1
+  },
+  {
+   "role": "Installation Supervisor",
+   "permlevel": 0,
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1
+  },
+  {
+   "role": "Service Engineer",
+   "permlevel": 0,
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1
+  },
+  {
+   "role": "Accounts User",
+   "permlevel": 0,
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1
+  },
+  {
+   "role": "Management User",
+   "permlevel": 0,
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1,
+ "autoname": "format:CFG-{#####}",
+ "naming_rule": "Expression",
+ "title_field": "title",
+ "search_fields": "title,project_opening,enquiry,product_system",
+ "show_title_field_in_link": 1,
+ "quick_entry": 0,
+ "show_name_in_global_search": 1
+}

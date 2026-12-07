@@ -1,0 +1,146 @@
+# Copyright (c) 2026, Kreatao and contributors
+# For license information, please see license.txt
+
+import frappe
+from frappe.tests import IntegrationTestCase
+
+
+class TestNXGProductConfiguration(IntegrationTestCase):
+	def tearDown(self):
+		frappe.db.rollback()
+
+	def setUp(self):
+		from thinknxg_aluworks.setup.sample_data import load_sample_masters
+
+		load_sample_masters()
+		self.company = frappe.defaults.get_defaults().company
+		enq = frappe.get_doc(
+			{
+				"doctype": "NXG Enquiry", "company": self.company, "customer_name": "_Test Cfg", "mobile_no": "+96890000009",
+				"project_name": "_Test Cfg Project", "project_type": "Residential", "material_type": "Aluminium",
+			}
+		).insert()
+		self.enquiry = enq.name
+		self.opening = self._opening("W1", 1800, 1200)
+
+	def _opening(self, ref, width, height):
+		return frappe.get_doc(
+			{"doctype": "NXG Project Opening", "enquiry": self.enquiry, "opening_ref": ref, "floor": "1", "product_category": "Window", "width_mm": width, "height_mm": height}
+		).insert().name
+
+	def _config(self, opening=None, **kw):
+		values = {
+			"doctype": "NXG Product Configuration", "project_opening": opening or self.opening,
+			"product_system": "SAMPLE Aluminium Sliding Window", "product_series": "SAMPLE Aluminium Sliding Window-S1",
+			"layout_template": "2 Panel Sliding", "glass_specification": "SAMPLE 6mm Clear",
+		}
+		values.update(kw)
+		return frappe.get_doc(values)
+
+	def test_defaults_from_opening_and_components(self):
+		cfg = self._config().insert()
+		self.assertEqual((cfg.width_mm, cfg.height_mm, cfg.version), (1800, 1200, 1))
+		self.assertTrue(cfg.components)
+		self.assertEqual(cfg.status, "Configured")
+		self.assertEqual(cfg.unresolved_count, 0)
+		glass = [c for c in cfg.components if c.component_kind == "Glass"]
+		self.assertEqual(len(glass), 2)
+		self.assertTrue(cfg.geometry_json)
+
+	def test_out_of_limit_size_is_an_error(self):
+		self.assertRaises(frappe.ValidationError, self._config(width_mm=5000).insert)
+
+	def test_technology_mismatch_layout_rejected(self):
+		layout = frappe.get_doc({"doctype": "NXG Layout Template", "template_name": "_Test uPVC Only", "applicable_technology": "uPVC", "columns": 1, "rows": 1,
+								 "panels": [{"row_no": 1, "col_no": 1, "panel_type": "Fixed"}]}).insert()
+		self.assertRaises(frappe.ValidationError, self._config(layout_template=layout.name).insert)
+
+	def test_approve_supersedes_and_updates_opening(self):
+		from thinknxg_aluworks.api.configurator import approve_configuration, new_version
+
+		first = self._config().insert()
+		approve_configuration(first.name)
+		self.assertEqual(frappe.db.get_value("NXG Project Opening", self.opening, "active_configuration"), first.name)
+		locked = frappe.get_doc("NXG Product Configuration", first.name)
+		locked.width_mm = 1700
+		self.assertRaises(frappe.ValidationError, locked.save)
+		second = new_version(first.name)
+		second.insert()
+		self.assertEqual(second.version, 2)
+		approve_configuration(second.name)
+		self.assertEqual(frappe.db.get_value("NXG Product Configuration", first.name, "status"), "Superseded")
+		self.assertEqual(frappe.db.get_value("NXG Project Opening", self.opening, "active_configuration"), second.name)
+
+	def test_unresolved_blocks_approval(self):
+		from thinknxg_aluworks.api.configurator import approve_configuration
+
+		cfg = self._config(glass_specification=None).insert()
+		self.assertEqual(cfg.status, "Draft")
+		self.assertRaises(frappe.ValidationError, approve_configuration, cfg.name)
+
+	def test_preview_does_not_save(self):
+		from thinknxg_aluworks.api.configurator import preview_configuration
+
+		before = frappe.db.count("NXG Product Configuration")
+		res = preview_configuration(self._config().as_dict())
+		self.assertEqual(res["errors"], [])
+		self.assertIn("<svg", res["svg"])
+		self.assertEqual(frappe.db.count("NXG Product Configuration"), before)
+
+	def test_bulk_create_skips_existing_and_out_of_limit(self):
+		from thinknxg_aluworks.api.configurator import create_configurations
+
+		self._config().insert()
+		small = self._opening("W2", 1500, 1000)
+		self._opening("W3", 9000, 1000)
+		out = create_configurations(self.enquiry, "SAMPLE Aluminium Sliding Window", "SAMPLE Aluminium Sliding Window-S1", "2 Panel Sliding", None, "SAMPLE 6mm Clear")
+		self.assertEqual(out["created"] and len(out["created"]), 1)
+		self.assertEqual(len(out["skipped"]), 2)
+		self.assertTrue(frappe.db.exists("NXG Product Configuration", {"project_opening": small}))
+
+	def test_panel_type_change_is_saved_and_copied_to_a_new_version(self):
+		import json
+
+		from thinknxg_aluworks.api.configurator import new_version
+
+		cfg = self._config(panel_overrides=[{"row_no": 1, "col_no": 1, "panel_type": "Fixed"}]).insert()
+		types = {p["index"]: p["type"] for p in json.loads(cfg.geometry_json)["panels"]}
+		self.assertEqual(types[1], "Fixed")
+		self.assertTrue(all(c.panel_type == "Fixed" for c in cfg.components if c.panel_no == 1))
+		self.assertEqual(len(new_version(cfg.name).panel_overrides), 1)
+
+	def test_panel_type_change_outside_the_grid_is_an_error(self):
+		cfg = self._config(panel_overrides=[{"row_no": 3, "col_no": 1, "panel_type": "Fixed"}])
+		self.assertRaises(frappe.ValidationError, cfg.insert)
+
+	def test_drawing_edit_returns_sizes_and_preview_without_saving(self):
+		from thinknxg_aluworks.api.configurator import editor_config_edit
+
+		before = frappe.db.count("NXG Product Configuration")
+		doc = self._config(width_mm=1800, height_mm=1200).as_dict()
+		out = editor_config_edit(doc, {"type": "move_divider", "axis": "Column", "k": 1, "delta_mm": 100})
+		self.assertEqual(out["errors"], [])
+		self.assertEqual([d["axis"] for d in out["divisions"]], ["Column"])
+		self.assertEqual(out["preview"]["errors"], [])
+		self.assertIn("<svg", out["preview"]["svg"])
+		self.assertEqual(frappe.db.count("NXG Product Configuration"), before)
+
+	def test_dragged_sizes_are_saved_with_the_configuration(self):
+		import json
+
+		from thinknxg_aluworks.api.configurator import editor_config_edit
+
+		edit = editor_config_edit(self._config(width_mm=1800, height_mm=1200).as_dict(), {"type": "move_divider", "axis": "Column", "k": 1, "delta_mm": 100})
+		cfg = self._config(divisions=edit["divisions"]).insert()
+		widths = json.loads(cfg.geometry_json)["col_widths"]
+		self.assertEqual(widths[0], edit["preview"]["geometry"]["col_widths"][0])
+		self.assertNotEqual(widths[0], widths[1])
+
+	def test_drawing_edit_is_refused_on_a_locked_configuration(self):
+		from thinknxg_aluworks.api.configurator import approve_configuration, editor_config_edit
+
+		cfg = self._config().insert()
+		approve_configuration(cfg.name)
+		out = editor_config_edit(frappe.get_doc("NXG Product Configuration", cfg.name).as_dict(), {"type": "reset_all"})
+		self.assertTrue(out["errors"])
+		self.assertNotIn("divisions", out)

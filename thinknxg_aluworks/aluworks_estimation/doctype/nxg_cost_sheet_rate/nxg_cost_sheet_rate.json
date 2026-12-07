@@ -1,0 +1,103 @@
+{
+ "actions": [],
+ "creation": "2026-12-07 10:00:00.000000",
+ "description": "A purchase rate for one profile, hardware item, glass specification or accessory, in the cost sheet's currency.",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "rate_for",
+  "profile",
+  "hardware",
+  "glass_specification",
+  "item",
+  "rate_description",
+  "rate_basis",
+  "rate"
+ ],
+ "fields": [
+  {
+   "fieldname": "rate_for",
+   "fieldtype": "Select",
+   "label": "Rate For",
+   "options": "Profile\nHardware\nGlass\nAccessory",
+   "reqd": 1,
+   "in_list_view": 1,
+   "default": "Profile"
+  },
+  {
+   "fieldname": "profile",
+   "fieldtype": "Link",
+   "label": "Profile",
+   "options": "NXG Profile Master",
+   "in_list_view": 1,
+   "depends_on": "eval:doc.rate_for=='Profile'",
+   "mandatory_depends_on": "eval:doc.rate_for=='Profile'"
+  },
+  {
+   "fieldname": "hardware",
+   "fieldtype": "Link",
+   "label": "Hardware",
+   "options": "NXG Hardware Master",
+   "in_list_view": 1,
+   "depends_on": "eval:doc.rate_for=='Hardware'",
+   "mandatory_depends_on": "eval:doc.rate_for=='Hardware'"
+  },
+  {
+   "fieldname": "glass_specification",
+   "fieldtype": "Link",
+   "label": "Glass",
+   "options": "NXG Glass Specification",
+   "in_list_view": 1,
+   "depends_on": "eval:doc.rate_for=='Glass'",
+   "mandatory_depends_on": "eval:doc.rate_for=='Glass'"
+  },
+  {
+   "fieldname": "item",
+   "fieldtype": "Link",
+   "label": "Accessory Item",
+   "options": "Item",
+   "in_list_view": 1,
+   "depends_on": "eval:doc.rate_for=='Accessory'",
+   "mandatory_depends_on": "eval:doc.rate_for=='Accessory'"
+  },
+  {
+   "fieldname": "rate_description",
+   "fieldtype": "Data",
+   "label": "Description",
+   "read_only": 1
+  },
+  {
+   "fieldname": "rate_basis",
+   "fieldtype": "Select",
+   "label": "Basis",
+   "options": "\nPer Metre\nPer Kg\nPer m2\nEach",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "rate",
+   "fieldtype": "Currency",
+   "label": "Rate",
+   "options": "currency",
+   "reqd": 1,
+   "in_list_view": 1,
+   "non_negative": 1
+  }
+ ],
+ "icon": "coins",
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-07 10:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Aluworks Estimation",
+ "name": "NXG Cost Sheet Rate",
+ "owner": "Administrator",
+ "permissions": [],
+ "row_format": "Dynamic",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 0,
+ "istable": 1,
+ "editable_grid": 1
+}

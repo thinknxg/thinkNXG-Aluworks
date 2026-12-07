@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="thinkNXG Aluworks">
+  <title>thinkNXG Aluworks</title>
+  <rect x="74" y="54" width="364" height="404" rx="30" fill="#FF0000" transform="rotate(-15 256 262)"/>
+  <rect x="74" y="54" width="364" height="404" rx="30" fill="#2A0C0F"/>
+  <g fill="none" stroke="#FFFFFF" stroke-width="34" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M142 382 L232 130 L322 382"/>
+    <path d="M171 300 L293 300"/>
+  </g>
+  <circle cx="372" cy="147" r="20" fill="#FFFFFF"/>
+  <g fill="none" stroke="#FF0000" stroke-width="16" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="352" y="318" width="64" height="64" rx="8"/>
+    <path d="M384 318 V382 M352 350 H416"/>
+  </g>
+</svg>

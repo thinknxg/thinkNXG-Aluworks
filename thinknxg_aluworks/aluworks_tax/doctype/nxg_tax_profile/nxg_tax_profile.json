@@ -1,0 +1,288 @@
+{
+ "actions": [],
+ "allow_import": 1,
+ "allow_rename": 1,
+ "creation": "2026-12-07 10:00:00.000000",
+ "description": "The VAT set-up of one Company: country, rate, templates, accounts and the e-invoice scheme it follows.",
+ "doctype": "DocType",
+ "document_type": "Document",
+ "engine": "InnoDB",
+ "field_order": [
+  "company",
+  "country",
+  "vat_rate",
+  "txp_cb1",
+  "einvoice_scheme",
+  "txp_tpl",
+  "sales_template",
+  "zero_rated_template",
+  "exempt_template",
+  "txp_cb2",
+  "purchase_template",
+  "txp_acc",
+  "output_account",
+  "txp_cb3",
+  "input_account"
+ ],
+ "fields": [
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "options": "Company",
+   "reqd": 1,
+   "unique": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "country",
+   "fieldtype": "Link",
+   "label": "Country",
+   "options": "Country",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "vat_rate",
+   "fieldtype": "Percent",
+   "label": "Standard VAT Rate",
+   "precision": "2",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "txp_cb1",
+   "fieldtype": "Column Break",
+   "label": ""
+  },
+  {
+   "fieldname": "einvoice_scheme",
+   "fieldtype": "Select",
+   "label": "E-Invoice Scheme",
+   "options": "None\nUAE PINT AE\nOman Fawtara\nKSA ZATCA\nBahrain\nOther",
+   "default": "None",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "txp_tpl",
+   "fieldtype": "Section Break",
+   "label": "Tax Templates"
+  },
+  {
+   "fieldname": "sales_template",
+   "fieldtype": "Link",
+   "label": "Sales Template (Standard)",
+   "options": "Sales Taxes and Charges Template"
+  },
+  {
+   "fieldname": "zero_rated_template",
+   "fieldtype": "Link",
+   "label": "Sales Template (Zero-rated)",
+   "options": "Sales Taxes and Charges Template"
+  },
+  {
+   "fieldname": "exempt_template",
+   "fieldtype": "Link",
+   "label": "Sales Template (Exempt)",
+   "options": "Sales Taxes and Charges Template"
+  },
+  {
+   "fieldname": "txp_cb2",
+   "fieldtype": "Column Break",
+   "label": ""
+  },
+  {
+   "fieldname": "purchase_template",
+   "fieldtype": "Link",
+   "label": "Purchase Template (Standard)",
+   "options": "Purchase Taxes and Charges Template"
+  },
+  {
+   "fieldname": "txp_acc",
+   "fieldtype": "Section Break",
+   "label": "Accounts"
+  },
+  {
+   "fieldname": "output_account",
+   "fieldtype": "Link",
+   "label": "VAT Output Account",
+   "options": "Account"
+  },
+  {
+   "fieldname": "txp_cb3",
+   "fieldtype": "Column Break",
+   "label": ""
+  },
+  {
+   "fieldname": "input_account",
+   "fieldtype": "Link",
+   "label": "VAT Input Account",
+   "options": "Account"
+  }
+ ],
+ "icon": "percent",
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-07 10:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Aluworks Tax",
+ "name": "NXG Tax Profile",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "report": 1,
+   "share": 1,
+   "role": "System Manager",
+   "permlevel": 0
+  },
+  {
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "report": 1,
+   "share": 1,
+   "role": "thinkNXG Administrator",
+   "permlevel": 0,
+   "import": 1
+  },
+  {
+   "role": "Accounts Manager",
+   "permlevel": 0,
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "report": 1,
+   "share": 1
+  },
+  {
+   "role": "Quality Inspector",
+   "permlevel": 0,
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1
+  },
+  {
+   "role": "Production Planner",
+   "permlevel": 0,
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1
+  },
+  {
+   "role": "Production Supervisor",
+   "permlevel": 0,
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1
+  },
+  {
+   "role": "Store Manager",
+   "permlevel": 0,
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1
+  },
+  {
+   "role": "Installation Supervisor",
+   "permlevel": 0,
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1
+  },
+  {
+   "role": "Project Manager",
+   "permlevel": 0,
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1
+  },
+  {
+   "role": "Sales Executive",
+   "permlevel": 0,
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1
+  },
+  {
+   "role": "Sales Manager",
+   "permlevel": 0,
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1
+  },
+  {
+   "role": "Management User",
+   "permlevel": 0,
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1
+  },
+  {
+   "role": "Costing Manager",
+   "permlevel": 0,
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1
+  },
+  {
+   "role": "Accounts User",
+   "permlevel": 0,
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1
+  },
+  {
+   "role": "Service Engineer",
+   "permlevel": 0,
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1
+  },
+  {
+   "role": "Machine Operator",
+   "permlevel": 0,
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1,
+ "autoname": "field:company",
+ "naming_rule": "By fieldname",
+ "title_field": "company",
+ "search_fields": "company,country",
+ "show_title_field_in_link": 0,
+ "quick_entry": 0,
+ "show_name_in_global_search": 1
+}

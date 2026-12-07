@@ -1,0 +1,55 @@
+{
+ "actions": [],
+ "creation": "2026-12-07 10:00:00.000000",
+ "description": "A fixed panel width (column) or height (row); unspecified ones share the remainder equally.",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "axis",
+  "index",
+  "size_mm"
+ ],
+ "fields": [
+  {
+   "fieldname": "axis",
+   "fieldtype": "Select",
+   "label": "Axis",
+   "options": "Column\nRow",
+   "reqd": 1,
+   "in_list_view": 1,
+   "default": "Column"
+  },
+  {
+   "fieldname": "index",
+   "fieldtype": "Int",
+   "label": "Number (from 1)",
+   "reqd": 1,
+   "in_list_view": 1,
+   "default": "1"
+  },
+  {
+   "fieldname": "size_mm",
+   "fieldtype": "Float",
+   "label": "Size (mm)",
+   "reqd": 1,
+   "non_negative": 1,
+   "in_list_view": 1
+  }
+ ],
+ "icon": "columns",
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-07 10:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Aluworks Configurator",
+ "name": "NXG Configuration Division",
+ "owner": "Administrator",
+ "permissions": [],
+ "row_format": "Dynamic",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 0,
+ "istable": 1,
+ "editable_grid": 1
+}

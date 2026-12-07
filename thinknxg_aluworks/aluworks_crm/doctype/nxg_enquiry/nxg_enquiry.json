@@ -1,0 +1,445 @@
+{
+ "actions": [],
+ "allow_import": 1,
+ "allow_rename": 1,
+ "creation": "2026-12-07 10:00:00.000000",
+ "description": "A customer enquiry for windows, doors or facades - the start of the traceability chain.",
+ "doctype": "DocType",
+ "document_type": "Document",
+ "engine": "InnoDB",
+ "field_order": [
+  "company",
+  "enquiry_date",
+  "status",
+  "enq_cb1",
+  "sales_representative",
+  "enquiry_source",
+  "currency",
+  "active_estimate",
+  "active_quotation",
+  "enq_customer",
+  "customer",
+  "lead",
+  "prospect",
+  "customer_name",
+  "enq_cb2",
+  "contact_person",
+  "mobile_no",
+  "email_id",
+  "enq_project",
+  "project_name",
+  "project_location",
+  "project_type",
+  "enq_cb3",
+  "architect_consultant",
+  "contractor",
+  "enq_req",
+  "product_category",
+  "material_type",
+  "enq_cb4",
+  "expected_order_date",
+  "estimated_project_value",
+  "enq_items",
+  "items",
+  "enq_follow",
+  "next_follow_up_date",
+  "last_contacted_on",
+  "follow_ups",
+  "enq_lost",
+  "lost_reason",
+  "lost_remarks",
+  "enq_rem",
+  "remarks"
+ ],
+ "fields": [
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "options": "Company",
+   "reqd": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "enquiry_date",
+   "fieldtype": "Date",
+   "label": "Enquiry Date",
+   "default": "Today",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "options": "Open\nSurvey Pending\nSurvey Done\nEstimation\nQuoted\nNegotiation\nWon\nLost\nOn Hold",
+   "default": "Open",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "enq_cb1",
+   "fieldtype": "Column Break",
+   "label": ""
+  },
+  {
+   "fieldname": "sales_representative",
+   "fieldtype": "Link",
+   "label": "Sales Representative",
+   "options": "User",
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "enquiry_source",
+   "fieldtype": "Link",
+   "label": "Enquiry Source",
+   "options": "UTM Source",
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "currency",
+   "fieldtype": "Link",
+   "label": "Currency",
+   "options": "Currency",
+   "read_only": 1,
+   "fetch_from": "company.default_currency"
+  },
+  {
+   "fieldname": "active_estimate",
+   "fieldtype": "Link",
+   "label": "Approved Estimate",
+   "options": "NXG Estimate",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "active_quotation",
+   "fieldtype": "Link",
+   "label": "Active Quotation",
+   "options": "NXG Quotation",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "enq_customer",
+   "fieldtype": "Section Break",
+   "label": "Customer"
+  },
+  {
+   "fieldname": "customer",
+   "fieldtype": "Link",
+   "label": "Customer",
+   "options": "Customer"
+  },
+  {
+   "fieldname": "lead",
+   "fieldtype": "Link",
+   "label": "Lead",
+   "options": "Lead",
+   "no_copy": 1,
+   "description": "Every enquiry is made on its own new Lead. Left blank, one is created when the enquiry is saved."
+  },
+  {
+   "fieldname": "prospect",
+   "fieldtype": "Link",
+   "label": "Prospect",
+   "options": "Prospect",
+   "read_only": 1,
+   "no_copy": 1,
+   "description": "The Prospect (company) that holds this enquiry's Lead. Created or found automatically."
+  },
+  {
+   "fieldname": "customer_name",
+   "fieldtype": "Data",
+   "label": "Customer Name",
+   "reqd": 1,
+   "in_list_view": 1,
+   "fetch_from": "customer.customer_name",
+   "fetch_if_empty": 1
+  },
+  {
+   "fieldname": "enq_cb2",
+   "fieldtype": "Column Break",
+   "label": ""
+  },
+  {
+   "fieldname": "contact_person",
+   "fieldtype": "Data",
+   "label": "Contact Person"
+  },
+  {
+   "fieldname": "mobile_no",
+   "fieldtype": "Data",
+   "label": "Mobile Number",
+   "options": "Phone"
+  },
+  {
+   "fieldname": "email_id",
+   "fieldtype": "Data",
+   "label": "Email",
+   "options": "Email"
+  },
+  {
+   "fieldname": "enq_project",
+   "fieldtype": "Section Break",
+   "label": "Project"
+  },
+  {
+   "fieldname": "project_name",
+   "fieldtype": "Data",
+   "label": "Project Name",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "project_location",
+   "fieldtype": "Data",
+   "label": "Project Location",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "project_type",
+   "fieldtype": "Select",
+   "label": "Project Type",
+   "options": "\nResidential\nCommercial\nIndustrial\nInstitutional\nHospitality\nGovernment\nBuilder Projects",
+   "reqd": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "enq_cb3",
+   "fieldtype": "Column Break",
+   "label": ""
+  },
+  {
+   "fieldname": "architect_consultant",
+   "fieldtype": "Data",
+   "label": "Architect / Consultant"
+  },
+  {
+   "fieldname": "contractor",
+   "fieldtype": "Data",
+   "label": "Contractor"
+  },
+  {
+   "fieldname": "enq_req",
+   "fieldtype": "Section Break",
+   "label": "Requirement"
+  },
+  {
+   "fieldname": "product_category",
+   "fieldtype": "Select",
+   "label": "Product Category",
+   "options": "\nWindow\nDoor\nPartition\nCurtain Wall\nStructural Glazing\nShopfront\nLouver\nRailing\nShower Enclosure\nCustom Fabrication"
+  },
+  {
+   "fieldname": "material_type",
+   "fieldtype": "Select",
+   "label": "Material Type",
+   "options": "\nAluminium\nuPVC\nWood\nMixed",
+   "reqd": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "enq_cb4",
+   "fieldtype": "Column Break",
+   "label": ""
+  },
+  {
+   "fieldname": "expected_order_date",
+   "fieldtype": "Date",
+   "label": "Expected Order Date"
+  },
+  {
+   "fieldname": "estimated_project_value",
+   "fieldtype": "Currency",
+   "label": "Estimated Project Value",
+   "options": "currency",
+   "non_negative": 1
+  },
+  {
+   "fieldname": "enq_items",
+   "fieldtype": "Section Break",
+   "label": "Requirement Lines"
+  },
+  {
+   "fieldname": "items",
+   "fieldtype": "Table",
+   "label": "Items",
+   "options": "NXG Enquiry Item"
+  },
+  {
+   "fieldname": "enq_follow",
+   "fieldtype": "Section Break",
+   "label": "Follow-up and Communication History"
+  },
+  {
+   "fieldname": "next_follow_up_date",
+   "fieldtype": "Date",
+   "label": "Next Follow-up Date",
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "last_contacted_on",
+   "fieldtype": "Date",
+   "label": "Last Contacted On",
+   "read_only": 1
+  },
+  {
+   "fieldname": "follow_ups",
+   "fieldtype": "Table",
+   "label": "Follow-ups",
+   "options": "NXG Enquiry Follow Up"
+  },
+  {
+   "fieldname": "enq_lost",
+   "fieldtype": "Section Break",
+   "label": "Lost Reason",
+   "depends_on": "eval:doc.status=='Lost'"
+  },
+  {
+   "fieldname": "lost_reason",
+   "fieldtype": "Link",
+   "label": "Lost Reason",
+   "options": "Quotation Lost Reason",
+   "mandatory_depends_on": "eval:doc.status=='Lost'"
+  },
+  {
+   "fieldname": "lost_remarks",
+   "fieldtype": "Small Text",
+   "label": "Lost Remarks"
+  },
+  {
+   "fieldname": "enq_rem",
+   "fieldtype": "Section Break",
+   "label": "Remarks"
+  },
+  {
+   "fieldname": "remarks",
+   "fieldtype": "Small Text",
+   "label": "Remarks"
+  }
+ ],
+ "icon": "inbox",
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-07 10:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Aluworks CRM",
+ "name": "NXG Enquiry",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "report": 1,
+   "share": 1,
+   "role": "System Manager",
+   "permlevel": 0
+  },
+  {
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "report": 1,
+   "share": 1,
+   "role": "thinkNXG Administrator",
+   "permlevel": 0,
+   "import": 1
+  },
+  {
+   "role": "Sales Manager",
+   "permlevel": 0,
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "report": 1,
+   "share": 1
+  },
+  {
+   "role": "Sales Executive",
+   "permlevel": 0,
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "report": 1,
+   "share": 1
+  },
+  {
+   "role": "Survey Engineer",
+   "permlevel": 0,
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1
+  },
+  {
+   "role": "Estimation Engineer",
+   "permlevel": 0,
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1
+  },
+  {
+   "role": "Design Engineer",
+   "permlevel": 0,
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1
+  },
+  {
+   "role": "Costing Manager",
+   "permlevel": 0,
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1
+  },
+  {
+   "role": "Project Manager",
+   "permlevel": 0,
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1
+  },
+  {
+   "role": "Management User",
+   "permlevel": 0,
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1,
+ "autoname": "format:ENQ-{YYYY}-{#####}",
+ "naming_rule": "Expression",
+ "title_field": "project_name",
+ "search_fields": "project_name,customer_name,mobile_no,project_location",
+ "show_title_field_in_link": 1,
+ "quick_entry": 0,
+ "show_name_in_global_search": 1
+}

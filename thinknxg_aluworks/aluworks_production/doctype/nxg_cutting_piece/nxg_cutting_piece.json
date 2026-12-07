@@ -1,0 +1,100 @@
+{
+ "actions": [],
+ "creation": "2026-12-07 10:00:00.000000",
+ "description": "One piece to cut: which bar, where on it, for which opening.",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "bar_no",
+  "sequence",
+  "profile",
+  "colour_finish",
+  "opening_ref",
+  "element",
+  "length_mm",
+  "cut_angle",
+  "position_mm"
+ ],
+ "fields": [
+  {
+   "fieldname": "bar_no",
+   "fieldtype": "Int",
+   "label": "Bar",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "sequence",
+   "fieldtype": "Int",
+   "label": "No.",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "profile",
+   "fieldtype": "Link",
+   "label": "Profile",
+   "options": "NXG Profile Master",
+   "read_only": 1
+  },
+  {
+   "fieldname": "colour_finish",
+   "fieldtype": "Link",
+   "label": "Colour / Finish",
+   "options": "NXG Colour Finish",
+   "read_only": 1
+  },
+  {
+   "fieldname": "opening_ref",
+   "fieldtype": "Data",
+   "label": "Opening",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "element",
+   "fieldtype": "Data",
+   "label": "Element",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "length_mm",
+   "fieldtype": "Float",
+   "label": "Length (mm)",
+   "read_only": 1,
+   "precision": "1",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "cut_angle",
+   "fieldtype": "Data",
+   "label": "Cut",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "position_mm",
+   "fieldtype": "Float",
+   "label": "Starts At (mm)",
+   "read_only": 1,
+   "precision": "1"
+  }
+ ],
+ "icon": "scissors",
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-07 10:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Aluworks Production",
+ "name": "NXG Cutting Piece",
+ "owner": "Administrator",
+ "permissions": [],
+ "row_format": "Dynamic",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 0,
+ "istable": 1,
+ "editable_grid": 1
+}

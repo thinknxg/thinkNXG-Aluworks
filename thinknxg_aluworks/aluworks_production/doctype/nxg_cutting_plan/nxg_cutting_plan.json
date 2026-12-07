@@ -1,0 +1,434 @@
+{
+ "actions": [],
+ "allow_import": 1,
+ "allow_rename": 1,
+ "creation": "2026-12-07 10:00:00.000000",
+ "description": "The cutting plan of a production order: which bars to saw into which pieces, which offcuts to use, and how the glass nests on its sheets.",
+ "doctype": "DocType",
+ "document_type": "Document",
+ "engine": "InnoDB",
+ "field_order": [
+  "title",
+  "production_order",
+  "sales_order",
+  "cut_cb1",
+  "status",
+  "company",
+  "generated_on",
+  "cut_sum",
+  "summary",
+  "total_pieces",
+  "new_bars",
+  "offcut_bars",
+  "cut_cb2",
+  "waste_percent",
+  "offcuts_created",
+  "glass_sheets_count",
+  "glass_waste_percent",
+  "cut_warn",
+  "unplaced_count",
+  "warnings",
+  "cut_bars",
+  "bars",
+  "cut_pieces",
+  "pieces",
+  "cut_glass",
+  "glass_layout_html",
+  "glass_sheets",
+  "glass_pieces",
+  "cut_rel",
+  "released_on",
+  "cut_cb3",
+  "released_by"
+ ],
+ "fields": [
+  {
+   "fieldname": "title",
+   "fieldtype": "Data",
+   "label": "Title",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "production_order",
+   "fieldtype": "Link",
+   "label": "Production Order",
+   "options": "NXG Production Order",
+   "reqd": 1,
+   "read_only": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "sales_order",
+   "fieldtype": "Link",
+   "label": "Sales Order",
+   "options": "Sales Order",
+   "read_only": 1
+  },
+  {
+   "fieldname": "cut_cb1",
+   "fieldtype": "Column Break",
+   "label": ""
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "options": "Draft\nReleased\nCancelled",
+   "default": "Draft",
+   "read_only": 1,
+   "no_copy": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "options": "Company",
+   "read_only": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "generated_on",
+   "fieldtype": "Datetime",
+   "label": "Generated On",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "cut_sum",
+   "fieldtype": "Section Break",
+   "label": "Summary"
+  },
+  {
+   "fieldname": "summary",
+   "fieldtype": "Table",
+   "label": "Bars by Profile",
+   "options": "NXG Cutting Summary",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "total_pieces",
+   "fieldtype": "Int",
+   "label": "Profile Pieces",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "new_bars",
+   "fieldtype": "Int",
+   "label": "New Bars",
+   "read_only": 1,
+   "no_copy": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "offcut_bars",
+   "fieldtype": "Int",
+   "label": "Offcuts Used",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "cut_cb2",
+   "fieldtype": "Column Break",
+   "label": ""
+  },
+  {
+   "fieldname": "waste_percent",
+   "fieldtype": "Percent",
+   "label": "Profile Waste %",
+   "read_only": 1,
+   "no_copy": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "offcuts_created",
+   "fieldtype": "Int",
+   "label": "New Offcuts",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "glass_sheets_count",
+   "fieldtype": "Int",
+   "label": "Glass Sheets",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "glass_waste_percent",
+   "fieldtype": "Percent",
+   "label": "Glass Waste %",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "cut_warn",
+   "fieldtype": "Section Break",
+   "label": "Problems",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "unplaced_count",
+   "fieldtype": "Int",
+   "label": "Pieces That Cannot Be Cut",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "warnings",
+   "fieldtype": "Small Text",
+   "label": "Could Not Be Planned",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "cut_bars",
+   "fieldtype": "Section Break",
+   "label": "Bars to Saw"
+  },
+  {
+   "fieldname": "bars",
+   "fieldtype": "Table",
+   "label": "Bars",
+   "options": "NXG Cutting Bar",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "cut_pieces",
+   "fieldtype": "Section Break",
+   "label": "Pieces",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "pieces",
+   "fieldtype": "Table",
+   "label": "Pieces",
+   "options": "NXG Cutting Piece",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "cut_glass",
+   "fieldtype": "Section Break",
+   "label": "Glass"
+  },
+  {
+   "fieldname": "glass_layout_html",
+   "fieldtype": "HTML",
+   "label": "Glass Layout"
+  },
+  {
+   "fieldname": "glass_sheets",
+   "fieldtype": "Table",
+   "label": "Glass Sheets",
+   "options": "NXG Glass Sheet",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "glass_pieces",
+   "fieldtype": "Table",
+   "label": "Glass Pieces",
+   "options": "NXG Glass Piece",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "cut_rel",
+   "fieldtype": "Section Break",
+   "label": "Release",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "released_on",
+   "fieldtype": "Datetime",
+   "label": "Released On",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "cut_cb3",
+   "fieldtype": "Column Break",
+   "label": ""
+  },
+  {
+   "fieldname": "released_by",
+   "fieldtype": "Link",
+   "label": "Released By",
+   "options": "User",
+   "read_only": 1,
+   "no_copy": 1
+  }
+ ],
+ "icon": "scissors",
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-07 10:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Aluworks Production",
+ "name": "NXG Cutting Plan",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "report": 1,
+   "share": 1,
+   "role": "System Manager",
+   "permlevel": 0
+  },
+  {
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "report": 1,
+   "share": 1,
+   "role": "thinkNXG Administrator",
+   "permlevel": 0,
+   "import": 1
+  },
+  {
+   "role": "Production Planner",
+   "permlevel": 0,
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "report": 1,
+   "share": 1
+  },
+  {
+   "role": "Production Supervisor",
+   "permlevel": 0,
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "report": 1,
+   "share": 1
+  },
+  {
+   "role": "Store Manager",
+   "permlevel": 0,
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "report": 1,
+   "share": 1
+  },
+  {
+   "role": "Machine Operator",
+   "permlevel": 0,
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1
+  },
+  {
+   "role": "Quality Inspector",
+   "permlevel": 0,
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1
+  },
+  {
+   "role": "Installation Supervisor",
+   "permlevel": 0,
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1
+  },
+  {
+   "role": "Project Manager",
+   "permlevel": 0,
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1
+  },
+  {
+   "role": "Sales Executive",
+   "permlevel": 0,
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1
+  },
+  {
+   "role": "Sales Manager",
+   "permlevel": 0,
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1
+  },
+  {
+   "role": "Purchase Manager",
+   "permlevel": 0,
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1
+  },
+  {
+   "role": "Management User",
+   "permlevel": 0,
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1
+  },
+  {
+   "role": "Costing Manager",
+   "permlevel": 0,
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1
+  },
+  {
+   "role": "Accounts User",
+   "permlevel": 0,
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1,
+ "autoname": "format:CUT-{#####}",
+ "naming_rule": "Expression",
+ "title_field": "title",
+ "search_fields": "title,production_order,sales_order",
+ "show_title_field_in_link": 1,
+ "quick_entry": 0,
+ "show_name_in_global_search": 1
+}

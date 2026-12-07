@@ -1,0 +1,82 @@
+{
+ "actions": [],
+ "creation": "2026-12-07 10:00:00.000000",
+ "description": "Approximate requirement lines on an enquiry (before survey).",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "product_category",
+  "material_type",
+  "product_system",
+  "description",
+  "approx_quantity",
+  "approx_area_sqm",
+  "remarks"
+ ],
+ "fields": [
+  {
+   "fieldname": "product_category",
+   "fieldtype": "Select",
+   "label": "Product Category",
+   "options": "\nWindow\nDoor\nPartition\nCurtain Wall\nStructural Glazing\nShopfront\nLouver\nRailing\nShower Enclosure\nCustom Fabrication",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "material_type",
+   "fieldtype": "Select",
+   "label": "Material",
+   "options": "\nAluminium\nuPVC\nWood",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "product_system",
+   "fieldtype": "Link",
+   "label": "Product System",
+   "options": "NXG Product System",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "description",
+   "fieldtype": "Data",
+   "label": "Description"
+  },
+  {
+   "fieldname": "approx_quantity",
+   "fieldtype": "Int",
+   "label": "Approx. Qty",
+   "default": "1",
+   "non_negative": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "approx_area_sqm",
+   "fieldtype": "Float",
+   "label": "Approx. Area (m2)",
+   "non_negative": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "remarks",
+   "fieldtype": "Small Text",
+   "label": "Remarks"
+  }
+ ],
+ "icon": "list",
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-07 10:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Aluworks CRM",
+ "name": "NXG Enquiry Item",
+ "owner": "Administrator",
+ "permissions": [],
+ "row_format": "Dynamic",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 0,
+ "istable": 1,
+ "editable_grid": 1
+}

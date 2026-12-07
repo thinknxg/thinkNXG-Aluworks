@@ -1,0 +1,30 @@
+# Copyright (c) 2026, Kreatao and contributors
+# For license information, please see license.txt
+
+import frappe
+from frappe import _
+from frappe.model.document import Document
+
+
+class NXGCostSheetRate(Document):
+	# begin: auto-generated types
+	# This code is auto-generated. Do not modify anything in this block.
+
+	from typing import TYPE_CHECKING
+
+	if TYPE_CHECKING:
+		from typing import Literal
+
+		from frappe.types import DF
+
+		rate_for: Literal["Profile", "Hardware", "Glass", "Accessory"]
+		profile: DF.Link | None
+		hardware: DF.Link | None
+		glass_specification: DF.Link | None
+		item: DF.Link | None
+		rate_description: DF.Data | None
+		rate_basis: Literal["Per Metre", "Per Kg", "Per m2", "Each"]
+		rate: DF.Currency
+	# end: auto-generated types
+
+	pass

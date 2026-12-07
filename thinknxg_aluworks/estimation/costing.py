@@ -1,0 +1,397 @@
+"""Estimate costing engine (framework-free).
+
+Everything here works on plain dicts. `costing/service.py` loads the data from the database and calls
+`build_estimate`; the controllers and tests never need a bench to exercise the arithmetic.
+
+Money is held in the estimate's company currency. Cost sheet rates are in the sheet's currency and are
+converted once, up front (`index_rates`), so every later figure is already in company currency.
+
+Quantity rules
+  Profile	cut length (sum of qty x length) x (1 + wastage %), priced per metre or per kg of weight.
+  Glass	  sum of qty x area x (1 + glass wastage %), priced per m2, rate by the configuration's glass specification.
+  Hardware   sum of qty, priced each.   Accessory: sum of qty per item, priced each.
+  Finish	 the gross profile quantity that is finished (see `finish_applies`), priced per kg or per metre.
+Cost build-up per unit
+  direct   = material + fabrication + installation
+  overhead = direct x overhead %
+  cost	 = direct + overhead
+  margin   = cost x margin %			(a markup on cost)
+  selling  = cost + margin
+A line without a rate is *unpriced*: it costs nothing, is reported, and keeps the estimate in Draft.
+"""
+
+from collections import defaultdict
+
+KIND_ORDER = ("Profile", "Finish", "Glass", "Hardware", "Accessory", "Other")
+RATE_FIELD = {"Profile": "profile", "Hardware": "hardware", "Glass": "glass_specification", "Accessory": "item"}
+RATE_LABEL = {"Profile": "Profile", "Hardware": "Hardware", "Glass": "Glass", "Accessory": "Accessory item"}
+BASES = {"Profile": ("Per Metre", "Per Kg"), "Glass": ("Per m2",), "Hardware": ("Each",), "Accessory": ("Each",)}
+FINISH_BASES = ("Per Kg", "Per Metre")
+UNIT = {"Per Metre": "m", "Per Kg": "kg", "Per m2": "m2", "Each": "nos"}
+PROCESS_TECHNOLOGIES = ("All", "Aluminium", "uPVC", "Wood")
+NO_FINISH_ROLES = ("Gasket", "Reinforcement")
+MONEY_DP = 3
+
+
+def _flt(v):
+	try:
+		return float(v or 0)
+	except (TypeError, ValueError):
+		return 0.0
+
+
+def money(v):
+	return round(_flt(v), MONEY_DP)
+
+
+# ---------------------------------------------------------------- cost sheet
+def cost_sheet_errors(sheet):
+	"""Problems that make a cost sheet unusable. `sheet` has rates, finish_rates, process_rates and the headers."""
+	errors = []
+	for key, label in (("sheet_name", "Sheet name"), ("company", "Company"), ("currency", "Rate currency"), ("valid_from", "Valid from")):
+		if not sheet.get(key):
+			errors.append(f"{label} is required")
+	for key, label, high in (("overhead_percent", "Overhead %", 1000), ("margin_percent", "Margin %", 1000), ("glass_wastage_percent", "Glass wastage %", 100)):
+		v = _flt(sheet.get(key))
+		if v < 0 or v > high:
+			errors.append(f"{label} must be between 0 and {high}")
+	seen = set()
+	for i, r in enumerate(sheet.get("rates") or [], 1):
+		kind = r.get("rate_for")
+		field = RATE_FIELD.get(kind)
+		if not field:
+			errors.append(f"Rate row {i}: choose what the rate is for")
+			continue
+		ref = r.get(field)
+		if not ref:
+			errors.append(f"Rate row {i}: {RATE_LABEL[kind]} is required")
+			continue
+		others = [RATE_LABEL[k] for k, f in RATE_FIELD.items() if f != field and r.get(f)]
+		if others:
+			errors.append(f"Rate row {i}: a {kind.lower()} rate must not also name a {', '.join(others).lower()}")
+		if r.get("rate_basis") not in BASES[kind]:
+			errors.append(f"Rate row {i}: a {kind.lower()} rate is {' or '.join(BASES[kind]).lower()}, not {r.get('rate_basis') or 'blank'}")
+		if _flt(r.get("rate")) <= 0:
+			errors.append(f"Rate row {i}: the rate must be greater than zero (delete the row if the item is free)")
+		if (kind, ref) in seen:
+			errors.append(f"Rate row {i}: {ref} already has a rate on this sheet")
+		seen.add((kind, ref))
+	seen = set()
+	for i, r in enumerate(sheet.get("finish_rates") or [], 1):
+		if not r.get("colour_finish"):
+			errors.append(f"Finish rate row {i}: finish is required")
+			continue
+		if r.get("rate_basis") not in FINISH_BASES:
+			errors.append(f"Finish rate row {i}: basis must be per kg or per metre")
+		if _flt(r.get("rate")) <= 0:
+			errors.append(f"Finish rate row {i}: the rate must be greater than zero")
+		if r["colour_finish"] in seen:
+			errors.append(f"Finish rate row {i}: {r['colour_finish']} already has a rate on this sheet")
+		seen.add(r["colour_finish"])
+	seen = set()
+	for i, r in enumerate(sheet.get("process_rates") or [], 1):
+		tech = r.get("technology")
+		if tech not in PROCESS_TECHNOLOGIES:
+			errors.append(f"Conversion rate row {i}: choose a technology")
+			continue
+		if tech in seen:
+			errors.append(f"Conversion rate row {i}: {tech} already has a row")
+		seen.add(tech)
+		for f in ("fabrication_per_sqm", "fabrication_per_opening", "installation_per_sqm", "installation_per_opening"):
+			if _flt(r.get(f)) < 0:
+				errors.append(f"Conversion rate row {i}: rates cannot be negative")
+				break
+	return errors
+
+
+def index_rates(sheet, conversion_rate):
+	"""Look-up tables with every rate converted to company currency (rate x conversion_rate)."""
+	c = _flt(conversion_rate)
+	rates = {}
+	for r in sheet.get("rates") or []:
+		field = RATE_FIELD.get(r.get("rate_for"))
+		if field and r.get(field):
+			rates[(r["rate_for"], r[field])] = {"rate": _flt(r.get("rate")) * c, "basis": r.get("rate_basis")}
+	finish = {r["colour_finish"]: {"rate": _flt(r.get("rate")) * c, "basis": r.get("rate_basis")} for r in sheet.get("finish_rates") or [] if r.get("colour_finish")}
+	process = {}
+	for r in sheet.get("process_rates") or []:
+		process[r.get("technology")] = {
+			k: _flt(r.get(k)) * c for k in ("fabrication_per_sqm", "fabrication_per_opening", "installation_per_sqm", "installation_per_opening")
+		}
+	return {"rates": rates, "finish": finish, "process": process, "glass_wastage": _flt(sheet.get("glass_wastage_percent"))}
+
+
+def pick_process(process, technology):
+	return process.get(technology) or process.get("All")
+
+
+# ---------------------------------------------------------------- materials of one configuration
+def _line(kind, key, **kw):
+	base = {
+		"material_kind": kind, "key": (kind, key), "profile": None, "hardware": None, "glass_specification": None, "item": None,
+		"colour_finish": None, "description": "", "unit_basis": "", "net_quantity": 0.0, "wastage_percent": 0.0, "quantity": 0.0,
+		"gross_length_m": 0.0, "rate": 0.0, "amount": 0.0, "priced": 1, "note": "",
+	}
+	base.update(kw)
+	return base
+
+
+def _describe(rec, code_key, fallback):
+	rec = rec or {}
+	text = " ".join(x for x in (rec.get(code_key), rec.get("description")) if x)
+	return text or fallback
+
+
+def finish_applies(profile_rec, role, finish, finish_rec):
+	"""A finish is charged on a profile when the configuration has one, the profile does not already carry its own
+	finish, and the profile role is one that is coated (not gaskets or steel reinforcement)."""
+	if not finish or (profile_rec or {}).get("colour_finish"):
+		return False
+	return (role or (profile_rec or {}).get("profile_role")) not in NO_FINISH_ROLES
+
+
+def opening_materials(components, cfg, catalog, rates, profile_wastage):
+	"""Priced material lines for ONE unit of a configuration. Returns (lines, warnings)."""
+	warnings = []
+	metres, roles = defaultdict(float), {}
+	glass_area, hardware, accessories, loose = 0.0, defaultdict(float), defaultdict(float), []
+	for c in components or []:
+		kind, qty = c.get("component_kind"), _flt(c.get("qty"))
+		ref = {"Profile": c.get("profile"), "Hardware": c.get("hardware"), "Accessory": c.get("item"), "Glass": "glass"}.get(kind)
+		if not ref:
+			loose.append(c.get("description") or c.get("element") or kind or "component")
+			continue
+		if kind == "Profile":
+			metres[ref] += qty * _flt(c.get("length_mm")) / 1000.0
+			roles.setdefault(ref, c.get("profile_role"))
+		elif kind == "Glass":
+			glass_area += qty * _flt(c.get("area_sqm"))
+		elif kind == "Hardware":
+			hardware[ref] += qty
+		else:
+			accessories[ref] += qty
+	lines = []
+	profiles = catalog.get("profiles") or {}
+	finish = cfg.get("colour_finish")
+	finish_rate = rates["finish"].get(finish) if finish else None
+	finish_type = ((catalog.get("finishes") or {}).get(finish) or {}).get("finish_type")
+	finish_m = finish_kg = 0.0
+	finish_missing_weight = []
+
+	for name, net_m in sorted(metres.items()):
+		rec = profiles.get(name) or {}
+		desc = _describe(rec, "profile_code", name)
+		gross_m = net_m * (1 + profile_wastage / 100.0)
+		weight = _flt(rec.get("weight_per_metre_kg"))
+		rate = rates["rates"].get(("Profile", name))
+		line = _line("Profile", name, profile=name, description=desc, wastage_percent=profile_wastage, gross_length_m=gross_m)
+		if rate is None:
+			line.update(priced=0, unit_basis="m", net_quantity=net_m, quantity=gross_m, note=f"No rate on the cost sheet for {desc}")
+		elif rate["basis"] == "Per Kg":
+			if weight <= 0:
+				line.update(priced=0, unit_basis="kg", note=f"{desc} has no weight per metre, so a per kg rate cannot be applied")
+			else:
+				line.update(unit_basis="kg", net_quantity=net_m * weight, quantity=gross_m * weight, rate=rate["rate"])
+		else:
+			line.update(unit_basis="m", net_quantity=net_m, quantity=gross_m, rate=rate["rate"])
+		line["amount"] = line["quantity"] * line["rate"] if line["priced"] else 0.0
+		lines.append(line)
+		if finish_rate and finish_applies(rec, roles.get(name), finish, finish_type):
+			finish_m += gross_m
+			if weight > 0:
+				finish_kg += gross_m * weight
+			else:
+				finish_missing_weight.append(desc)
+
+	if finish and finish_m > 0:
+		if finish_rate is None:
+			if finish_type != "Mill Finish" and any(finish_applies(profiles.get(n), roles.get(n), finish, finish_type) for n in metres):
+				lines.append(_line("Finish", finish, colour_finish=finish, description=f"Finish {finish}", priced=0, unit_basis="m",
+								   note=f"No finish rate on the cost sheet for {finish}"))
+		else:
+			per_kg = finish_rate["basis"] == "Per Kg"
+			qty = finish_kg if per_kg else finish_m
+			line = _line("Finish", finish, colour_finish=finish, description=f"Finish {finish}", unit_basis="kg" if per_kg else "m",
+						 net_quantity=qty, quantity=qty, rate=finish_rate["rate"], gross_length_m=finish_m)
+			if per_kg and finish_missing_weight:
+				line.update(priced=0, note="No weight per metre for " + ", ".join(sorted(set(finish_missing_weight))) + ", so the per kg finish rate is incomplete")
+			line["amount"] = line["quantity"] * line["rate"] if line["priced"] else 0.0
+			lines.append(line)
+	elif finish and finish_rate is None and finish_type != "Mill Finish" and metres and any(
+		finish_applies(profiles.get(n), roles.get(n), finish, finish_type) for n in metres
+	):
+		lines.append(_line("Finish", finish, colour_finish=finish, description=f"Finish {finish}", priced=0, unit_basis="m",
+						   note=f"No finish rate on the cost sheet for {finish}"))
+
+	if glass_area > 0:
+		spec = cfg.get("glass_specification")
+		wastage = rates["glass_wastage"]
+		gross = glass_area * (1 + wastage / 100.0)
+		if not spec:
+			lines.append(_line("Glass", "none", description="Glass (no glass specification chosen)", unit_basis="m2", net_quantity=glass_area,
+							   wastage_percent=wastage, quantity=gross, priced=0, note="The configuration has no glass specification"))
+		else:
+			rate = rates["rates"].get(("Glass", spec))
+			line = _line("Glass", spec, glass_specification=spec, description=_describe((catalog.get("glass") or {}).get(spec), "spec_name", spec),
+						 unit_basis="m2", net_quantity=glass_area, wastage_percent=wastage, quantity=gross)
+			if rate is None:
+				line.update(priced=0, note=f"No rate on the cost sheet for glass {spec}")
+			else:
+				line.update(rate=rate["rate"], amount=gross * rate["rate"])
+			lines.append(line)
+
+	for kind, table, field, cat in (("Hardware", hardware, "hardware", "hardware"), ("Accessory", accessories, "item", "items")):
+		for name, qty in sorted(table.items()):
+			rec = (catalog.get(cat) or {}).get(name)
+			desc = _describe(rec, "hardware_code" if kind == "Hardware" else "item_name", name)
+			line = _line(kind, name, description=desc, unit_basis="nos", net_quantity=qty, quantity=qty, **{field: name})
+			rate = rates["rates"].get((kind, name))
+			if rate is None:
+				line.update(priced=0, note=f"No rate on the cost sheet for {desc}")
+			else:
+				line.update(rate=rate["rate"], amount=qty * rate["rate"])
+			lines.append(line)
+
+	for text in loose:
+		lines.append(_line("Other", text, description=text, priced=0, note=f"Unresolved component: {text}"))
+	lines.sort(key=lambda l: (KIND_ORDER.index(l["material_kind"]), l["description"]))
+	return lines, warnings
+
+
+# ---------------------------------------------------------------- cost of one unit
+def price_opening(lines, area_sqm, process, overhead_percent, margin_percent):
+	"""Cost build-up for one unit. `process` is the picked conversion row (company currency) or None."""
+	material = sum(l["amount"] for l in lines)
+	fab = inst = 0.0
+	if process:
+		fab = process["fabrication_per_sqm"] * area_sqm + process["fabrication_per_opening"]
+		inst = process["installation_per_sqm"] * area_sqm + process["installation_per_opening"]
+	direct = material + fab + inst
+	overhead = direct * _flt(overhead_percent) / 100.0
+	cost = direct + overhead
+	margin = cost * _flt(margin_percent) / 100.0
+	unpriced = sum(1 for l in lines if not l["priced"]) + (0 if process else 1)
+	return {
+		"unit_material": money(material), "unit_fabrication": money(fab), "unit_installation": money(inst),
+		"unit_overhead": money(overhead), "unit_cost": money(cost), "unit_margin": money(margin), "unit_selling": money(cost + margin),
+		"unpriced_count": unpriced,
+	}
+
+
+# ---------------------------------------------------------------- bill of materials over all openings
+def aggregate_bom(per_opening):
+	"""`per_opening` is [(quantity, lines)]. Same material -> one line with quantities multiplied by the opening quantity."""
+	merged = {}
+	for qty, lines in per_opening:
+		for l in lines:
+			m = merged.get(l["key"])
+			if m is None:
+				m = merged[l["key"]] = {**l, "net_quantity": 0.0, "quantity": 0.0, "gross_length_m": 0.0, "priced": 1}
+			m["net_quantity"] += l["net_quantity"] * qty
+			m["quantity"] += l["quantity"] * qty
+			m["gross_length_m"] += l["gross_length_m"] * qty
+			if not l["priced"]:
+				m["priced"] = 0
+				m["note"] = m["note"] or l["note"]
+	out = []
+	for m in merged.values():
+		m["amount"] = m["quantity"] * m["rate"] if m["priced"] else 0.0
+		out.append({
+			**{k: v for k, v in m.items() if k != "key"},
+			"net_quantity": round(m["net_quantity"], 3), "quantity": round(m["quantity"], 3), "gross_length_m": round(m["gross_length_m"], 3),
+			"rate": round(m["rate"], 4), "amount": money(m["amount"]), "wastage_percent": round(m["wastage_percent"], 2),
+		})
+	out.sort(key=lambda l: (KIND_ORDER.index(l["material_kind"]), l["description"]))
+	return out
+
+
+# ---------------------------------------------------------------- the estimate
+def _location(o):
+	return " / ".join(x for x in (o.get("building"), o.get("floor"), o.get("room")) if x)
+
+
+def build_estimate(inp):
+	"""Cost every active opening of an enquiry.
+
+	inp: openings [{name, opening_ref, building, floor, room, quantity, configuration}], configs {name: {technology,
+	colour_finish, glass_specification, width_mm, height_mm, profile_wastage, components}}, catalog, sheet,
+	conversion_rate, overhead_percent, margin_percent.
+	"""
+	out = {"errors": [], "warnings": [], "items": [], "materials": [], "totals": {}, "unpriced_count": 0}
+	conversion = _flt(inp.get("conversion_rate"))
+	if conversion <= 0:
+		out["errors"].append("The conversion rate must be greater than zero")
+	openings = inp.get("openings") or []
+	if not openings:
+		out["errors"].append("The enquiry has no active openings to estimate")
+	if out["errors"]:
+		return out
+	rates = index_rates(inp["sheet"], conversion)
+	overhead, margin = _flt(inp.get("overhead_percent")), _flt(inp.get("margin_percent"))
+	per_opening, no_config, missing_process = [], 0, set()
+	for o in openings:
+		qty = int(_flt(o.get("quantity")))
+		row = {
+			"project_opening": o.get("name"), "opening_ref": o.get("opening_ref"), "location": _location(o), "quantity": qty,
+			"configuration": None, "technology": None, "width_mm": 0.0, "height_mm": 0.0, "area_sqm": 0.0,
+		}
+		cfg = (inp.get("configs") or {}).get(o.get("configuration")) if o.get("configuration") else None
+		if cfg is None:
+			no_config += 1
+			row.update(unpriced_count=1, remarks="No approved configuration", unit_material=0, unit_fabrication=0, unit_installation=0,
+					   unit_overhead=0, unit_cost=0, unit_margin=0, unit_selling=0, total_cost=0, total_selling=0)
+			out["warnings"].append(f"Opening {o.get('opening_ref') or o.get('name')}: no approved configuration")
+			out["items"].append(row)
+			continue
+		if qty <= 0:
+			out["warnings"].append(f"Opening {o.get('opening_ref') or o.get('name')}: quantity is 0, so it adds nothing")
+		lines, _ = opening_materials(cfg.get("components"), cfg, inp.get("catalog") or {}, rates, _flt(cfg.get("profile_wastage")))
+		area = _flt(cfg.get("width_mm")) * _flt(cfg.get("height_mm")) / 1e6
+		tech = cfg.get("technology")
+		process = pick_process(rates["process"], tech)
+		if not process:
+			missing_process.add(tech or "unknown")
+		priced = price_opening(lines, area, process, overhead, margin)
+		remarks = "; ".join(dict.fromkeys(l["note"] for l in lines if not l["priced"] and l["note"]))
+		if not process:
+			remarks = "; ".join(x for x in (remarks, f"No fabrication or installation rate for {tech}") if x)
+		row.update(
+			configuration=o.get("configuration"), technology=tech, width_mm=_flt(cfg.get("width_mm")), height_mm=_flt(cfg.get("height_mm")),
+			area_sqm=round(area, 3), remarks=remarks, total_cost=money(priced["unit_cost"] * qty), total_selling=money(priced["unit_selling"] * qty),
+			**priced,
+		)
+		out["items"].append(row)
+		per_opening.append((qty, lines))
+	out["materials"] = aggregate_bom(per_opening)
+	for tech in sorted(missing_process):
+		out["warnings"].append(f"The cost sheet has no fabrication or installation rate for {tech} (and no row for All)")
+	for m in out["materials"]:
+		if not m["priced"]:
+			out["warnings"].append(m["note"])
+	out["warnings"] = list(dict.fromkeys(out["warnings"]))
+	out["unpriced_count"] = sum(1 for m in out["materials"] if not m["priced"]) + no_config + len(missing_process)
+	out["totals"] = estimate_totals(out["items"], out["unpriced_count"])
+	return out
+
+
+def estimate_totals(items, unpriced_count=0):
+	def total(unit_key):
+		return money(sum(i[unit_key] * i["quantity"] for i in items))
+
+	material, fab, inst, overhead, margin = (total(k) for k in ("unit_material", "unit_fabrication", "unit_installation", "unit_overhead", "unit_margin"))
+	cost = money(sum(i["total_cost"] for i in items))
+	selling = money(sum(i["total_selling"] for i in items))
+	return {
+		"total_openings": len(items), "total_units": sum(i["quantity"] for i in items), "unpriced_count": unpriced_count,
+		"total_material": material, "total_fabrication": fab, "total_installation": inst, "total_overhead": overhead,
+		"total_cost": cost, "total_margin": money(selling - cost), "total_selling": selling,
+		"margin_of_selling_percent": round((selling - cost) / selling * 100, 2) if selling > 0 else 0.0,
+	}
+
+
+def profile_wastage_for(system_percent, technology, settings):
+	"""System override when set (0 means not set), else the technology default from the Aluworks Settings."""
+	if _flt(system_percent) > 0:
+		return _flt(system_percent)
+	key = {"Aluminium": "default_wastage_aluminium", "uPVC": "default_wastage_upvc", "Wood": "default_wastage_wood"}.get(technology)
+	return _flt((settings or {}).get(key)) if key else 0.0

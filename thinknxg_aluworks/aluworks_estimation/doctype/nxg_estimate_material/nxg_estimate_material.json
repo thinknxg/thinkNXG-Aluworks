@@ -1,0 +1,157 @@
+{
+ "actions": [],
+ "creation": "2026-12-07 10:00:00.000000",
+ "description": "The bill of materials of an estimate: quantities summed over all openings, with wastage, rate and amount.",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "material_kind",
+  "description",
+  "profile",
+  "hardware",
+  "glass_specification",
+  "item",
+  "colour_finish",
+  "unit_basis",
+  "net_quantity",
+  "wastage_percent",
+  "quantity",
+  "gross_length_m",
+  "rate",
+  "amount",
+  "priced",
+  "note"
+ ],
+ "fields": [
+  {
+   "fieldname": "material_kind",
+   "fieldtype": "Select",
+   "label": "Kind",
+   "options": "Profile\nFinish\nGlass\nHardware\nAccessory\nOther",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "description",
+   "fieldtype": "Data",
+   "label": "Description",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "profile",
+   "fieldtype": "Link",
+   "label": "Profile",
+   "options": "NXG Profile Master",
+   "read_only": 1
+  },
+  {
+   "fieldname": "hardware",
+   "fieldtype": "Link",
+   "label": "Hardware",
+   "options": "NXG Hardware Master",
+   "read_only": 1
+  },
+  {
+   "fieldname": "glass_specification",
+   "fieldtype": "Link",
+   "label": "Glass",
+   "options": "NXG Glass Specification",
+   "read_only": 1
+  },
+  {
+   "fieldname": "item",
+   "fieldtype": "Link",
+   "label": "Item",
+   "options": "Item",
+   "read_only": 1
+  },
+  {
+   "fieldname": "colour_finish",
+   "fieldtype": "Link",
+   "label": "Finish",
+   "options": "NXG Colour Finish",
+   "read_only": 1
+  },
+  {
+   "fieldname": "unit_basis",
+   "fieldtype": "Data",
+   "label": "Unit",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "net_quantity",
+   "fieldtype": "Float",
+   "label": "Net Qty",
+   "read_only": 1,
+   "precision": "3"
+  },
+  {
+   "fieldname": "wastage_percent",
+   "fieldtype": "Percent",
+   "label": "Wastage %",
+   "read_only": 1
+  },
+  {
+   "fieldname": "quantity",
+   "fieldtype": "Float",
+   "label": "Qty",
+   "read_only": 1,
+   "precision": "3",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "gross_length_m",
+   "fieldtype": "Float",
+   "label": "Length incl. Wastage (m)",
+   "read_only": 1,
+   "precision": "3"
+  },
+  {
+   "fieldname": "rate",
+   "fieldtype": "Currency",
+   "label": "Rate",
+   "options": "currency",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "amount",
+   "fieldtype": "Currency",
+   "label": "Amount",
+   "options": "currency",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "priced",
+   "fieldtype": "Check",
+   "label": "Priced",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "note",
+   "fieldtype": "Small Text",
+   "label": "Note",
+   "read_only": 1
+  }
+ ],
+ "icon": "package",
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-07 10:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Aluworks Estimation",
+ "name": "NXG Estimate Material",
+ "owner": "Administrator",
+ "permissions": [],
+ "row_format": "Dynamic",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 0,
+ "istable": 1,
+ "editable_grid": 1
+}

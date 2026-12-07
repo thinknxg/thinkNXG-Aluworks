@@ -1,0 +1,108 @@
+"""Database-backed estimating: loads one enquiry's openings, approved configurations and masters, then calls the pure engine."""
+
+import frappe
+from frappe import _
+from frappe.utils import flt, getdate
+
+from thinknxg_aluworks.estimation.costing import build_estimate, profile_wastage_for
+
+COMPONENT_FIELDS = [
+	"element", "panel_no", "component_kind", "profile_role", "description", "qty", "length_mm", "width_mm", "height_mm",
+	"area_sqm", "profile", "hardware", "item",
+]
+
+
+def exchange_rate(from_currency, to_currency, on_date):
+	"""ERPNext exchange rate on a date: 1 for the same currency, 0 when none is recorded."""
+	if not from_currency or not to_currency:
+		return 0.0
+	if from_currency == to_currency:
+		return 1.0
+	from erpnext.setup.utils import get_exchange_rate
+
+	return flt(get_exchange_rate(from_currency, to_currency, on_date))
+
+
+def default_cost_sheet(company, on_date=None):
+	"""Newest submitted cost sheet of the company that is valid on the date."""
+	rows = frappe.get_all(
+		"NXG Cost Sheet",
+		filters={"company": company, "docstatus": 1, "valid_from": ["<=", getdate(on_date)]},
+		fields=["name"], order_by="valid_from desc, creation desc", limit_page_length=1,
+	)
+	return rows[0].name if rows else None
+
+
+def _child_rows(parent_doctype, child_doctype, parents, fields):
+	if not parents:
+		return []
+	t = frappe.qb.DocType(child_doctype)
+	q = frappe.qb.from_(t).select(t.parent, *[t[f] for f in fields]).where(t.parent.isin(list(parents))).where(t.parenttype == parent_doctype)
+	return q.orderby(t.parent).orderby(t.idx).run(as_dict=True)
+
+
+def _by_name(doctype, names, fields):
+	names = [n for n in set(names) if n]
+	if not names:
+		return {}
+	return {r["name"]: r for r in frappe.get_all(doctype, filters={"name": ["in", names]}, fields=["name", *fields], limit_page_length=0)}
+
+
+def load_inputs(enquiry):
+	"""Active openings of the enquiry, with the approved configuration (and its components) of each."""
+	openings = frappe.get_all(
+		"NXG Project Opening", filters={"enquiry": enquiry, "status": "Active"},
+		fields=["name", "opening_ref", "building", "floor", "room", "quantity", "active_configuration"], order_by="opening_ref asc, creation asc", limit_page_length=0,
+	)
+	cfg_rows = _by_name(
+		"NXG Product Configuration", [o.active_configuration for o in openings],
+		["status", "product_system", "colour_finish", "glass_specification", "width_mm", "height_mm", "version"],
+	)
+	for o in openings:
+		cfg = cfg_rows.get(o.active_configuration)
+		if not cfg or cfg.status != "Approved":
+			o["configuration"] = None
+		else:
+			o["configuration"] = cfg.name
+	approved = [o["configuration"] for o in openings if o["configuration"]]
+	comps = {}
+	for r in _child_rows("NXG Product Configuration", "NXG Configuration Component", approved, COMPONENT_FIELDS):
+		comps.setdefault(r.pop("parent"), []).append(r)
+	systems = _by_name("NXG Product System", [cfg_rows[n]["product_system"] for n in approved], ["material_technology", "default_wastage_percent"])
+	settings = frappe.get_cached_doc("NXG Aluworks Settings").as_dict()
+	configs = {}
+	for name in approved:
+		cfg = cfg_rows[name]
+		system = systems.get(cfg["product_system"]) or {}
+		tech = system.get("material_technology")
+		configs[name] = {
+			"technology": tech, "colour_finish": cfg["colour_finish"], "glass_specification": cfg["glass_specification"],
+			"width_mm": cfg["width_mm"], "height_mm": cfg["height_mm"],
+			"profile_wastage": profile_wastage_for(system.get("default_wastage_percent"), tech, settings), "components": comps.get(name, []),
+		}
+	refs = {"profile": set(), "hardware": set(), "item": set(), "glass": {c["glass_specification"] for c in configs.values()}, "finish": {c["colour_finish"] for c in configs.values()}}
+	for c in configs.values():
+		for comp in c["components"]:
+			for k in ("profile", "hardware", "item"):
+				if comp.get(k):
+					refs[k].add(comp[k])
+	catalog = {
+		"profiles": _by_name("NXG Profile Master", refs["profile"], ["profile_code", "description", "profile_role", "weight_per_metre_kg", "colour_finish"]),
+		"hardware": _by_name("NXG Hardware Master", refs["hardware"], ["hardware_code", "description"]),
+		"glass": _by_name("NXG Glass Specification", refs["glass"], ["spec_name"]),
+		"items": _by_name("Item", refs["item"], ["item_name"]),
+		"finishes": _by_name("NXG Colour Finish", refs["finish"], ["finish_type"]),
+	}
+	return {"openings": [dict(o) for o in openings], "configs": configs, "catalog": catalog}
+
+
+def calculate(enquiry, cost_sheet, conversion_rate, overhead_percent, margin_percent):
+	data = load_inputs(enquiry)
+	sheet = frappe.get_doc("NXG Cost Sheet", cost_sheet).as_dict()
+	return build_estimate({**data, "sheet": sheet, "conversion_rate": conversion_rate, "overhead_percent": overhead_percent, "margin_percent": margin_percent})
+
+
+def configuration_snapshot(enquiry):
+	"""{opening: approved configuration} as of now - what an Approved estimate must still match."""
+	data = load_inputs(enquiry)
+	return {o["name"]: o["configuration"] for o in data["openings"]}

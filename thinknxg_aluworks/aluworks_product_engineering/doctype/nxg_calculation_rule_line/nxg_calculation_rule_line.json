@@ -1,0 +1,130 @@
+{
+ "actions": [],
+ "creation": "2026-12-07 10:00:00.000000",
+ "description": "One component a rule produces, with its quantity and size formulas.",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "component_kind",
+  "profile_role",
+  "profile_code",
+  "hardware_type",
+  "hardware_code",
+  "item",
+  "description",
+  "qty_formula",
+  "length_formula",
+  "width_formula",
+  "height_formula",
+  "cut_angle",
+  "condition"
+ ],
+ "fields": [
+  {
+   "fieldname": "component_kind",
+   "fieldtype": "Select",
+   "label": "Kind",
+   "options": "Profile\nGlass\nHardware\nAccessory",
+   "reqd": 1,
+   "in_list_view": 1,
+   "default": "Profile"
+  },
+  {
+   "fieldname": "profile_role",
+   "fieldtype": "Select",
+   "label": "Profile Role",
+   "options": "\nFrame\nSash\nMullion\nTransom\nInterlock\nTrack\nBead\nGasket\nCover Profile\nAdapter\nReinforcement\nStile\nRail\nMoulding\nOther",
+   "depends_on": "eval:doc.component_kind=='Profile'",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "profile_code",
+   "fieldtype": "Data",
+   "label": "Profile Code (optional)",
+   "depends_on": "eval:doc.component_kind=='Profile'"
+  },
+  {
+   "fieldname": "hardware_type",
+   "fieldtype": "Select",
+   "label": "Hardware Type",
+   "options": "\nHandle\nLock\nMultipoint Lock\nRoller\nHinge\nStay\nOperator\nCleat\nStopper\nBrush Seal\nScrew\nCorner Cleat\nDrain Cap\nTrack Cap\nAccessory\nOther",
+   "depends_on": "eval:doc.component_kind=='Hardware'"
+  },
+  {
+   "fieldname": "hardware_code",
+   "fieldtype": "Data",
+   "label": "Hardware Code (optional)",
+   "depends_on": "eval:doc.component_kind=='Hardware'"
+  },
+  {
+   "fieldname": "item",
+   "fieldtype": "Link",
+   "label": "Item",
+   "options": "Item",
+   "depends_on": "eval:doc.component_kind=='Accessory'"
+  },
+  {
+   "fieldname": "description",
+   "fieldtype": "Data",
+   "label": "Description",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "qty_formula",
+   "fieldtype": "Data",
+   "label": "Quantity",
+   "default": "1",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "length_formula",
+   "fieldtype": "Data",
+   "label": "Length (mm)",
+   "depends_on": "eval:doc.component_kind=='Profile'",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "width_formula",
+   "fieldtype": "Data",
+   "label": "Glass Width (mm)",
+   "depends_on": "eval:doc.component_kind=='Glass'",
+   "description": "Default PW"
+  },
+  {
+   "fieldname": "height_formula",
+   "fieldtype": "Data",
+   "label": "Glass Height (mm)",
+   "depends_on": "eval:doc.component_kind=='Glass'",
+   "description": "Default PH"
+  },
+  {
+   "fieldname": "cut_angle",
+   "fieldtype": "Select",
+   "label": "Cut Angle",
+   "options": "\n90\n45",
+   "depends_on": "eval:doc.component_kind=='Profile'"
+  },
+  {
+   "fieldname": "condition",
+   "fieldtype": "Data",
+   "label": "Only If",
+   "description": "Optional, for example PW > 900"
+  }
+ ],
+ "icon": "list",
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-07 10:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Aluworks Product Engineering",
+ "name": "NXG Calculation Rule Line",
+ "owner": "Administrator",
+ "permissions": [],
+ "row_format": "Dynamic",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 0,
+ "istable": 1,
+ "editable_grid": 1
+}
