@@ -25,6 +25,10 @@ Transactions created by the application's own services: 10 enquiries, follow-ups
 
 ## Load it
 
+**From the desk:** open Aluworks Settings and choose **Demo > Load Demo Data** (System Manager or thinkNXG Administrator). It checks that the demo company exists and the data is not already there, then runs as a background job on the `long` queue, so a worker must be running. Progress appears as alerts and the form headline; the button disappears once the data is loaded.
+
+**From the command line:**
+
 On a **new site** with thinkNXG ERP installed and the setup wizard completed for a UAE company in AED named `Gulf Glass and Aluminium LLC` (abbreviation GGA, country United Arab Emirates, currency AED):
 
 ```bash

@@ -1,0 +1,26 @@
+import frappe
+from frappe.tests import IntegrationTestCase
+
+
+class TestDemoButton(IntegrationTestCase):
+	def test_status_is_reported(self):
+		from thinknxg_aluworks.api.demo import demo_status
+
+		out = demo_status()
+		self.assertIn(out["state"], ("idle", "running", "done", "failed"))
+
+	def test_only_administrators_may_start_it(self):
+		from thinknxg_aluworks.api.demo import load_demo_data
+
+		frappe.set_user("Guest")
+		try:
+			self.assertRaises(frappe.PermissionError, load_demo_data)
+		finally:
+			frappe.set_user("Administrator")
+
+	def test_refuses_without_the_demo_company(self):
+		from thinknxg_aluworks.api.demo import load_demo_data
+
+		if frappe.db.exists("Company", "Gulf Glass and Aluminium LLC"):
+			self.skipTest("the demo company exists on this site")
+		self.assertRaises(frappe.ValidationError, load_demo_data)

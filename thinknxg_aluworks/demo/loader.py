@@ -547,7 +547,7 @@ class Runner:
 		return ev
 
 
-def load_demo(only=None):
+def load_demo(only=None, progress=None):
 	frappe.flags.mute_emails = True
 	frappe.flags.in_demo_load = True
 	if frappe.db.exists("NXG Enquiry", {"project_name": D.PROJECTS["P1"]["name"]}):
@@ -565,9 +565,11 @@ def load_demo(only=None):
 				continue
 			events.extend(r.events(pkey, p))
 		events.sort(key=lambda e: e[0])
-		for when, pkey, user, fn, kw in events:
-			if when > dt.datetime(2026, 12, 7, 18, 0):
-				break
+		events = [e for e in events if e[0] <= dt.datetime(2026, 12, 7, 18, 0)]
+		total = len(events)
+		for done, (when, pkey, user, fn, kw) in enumerate(events):
+			if progress and done % 10 == 0:
+				progress(done, total, when.date().isoformat())
 			set_time(when)
 			frappe.set_user(r.users[user])
 			try:
@@ -596,3 +598,50 @@ def _prepare(first):
 	M.setup_cost_sheet(lk, "2026-01-01")
 	M.setup_opening_stock("2026-01-02", items)
 	frappe.db.commit()
+
+
+CACHE_KEY = "nxg_demo_load"
+COMPANY_HELP = "Create the company in the setup wizard first: name Gulf Glass and Aluminium LLC, abbreviation GGA, country United Arab Emirates, currency AED."
+
+
+def status():
+	"""State of the desk-started load: idle, running, done or failed, with a message and whether the data is present."""
+	info = frappe.cache.get_value(CACHE_KEY) or {}
+	loaded = bool(frappe.db.exists("NXG Enquiry", {"project_name": D.PROJECTS["P1"]["name"]}))
+	state = info.get("state") or ("done" if loaded else "idle")
+	return {"state": state, "message": info.get("message", ""), "percent": info.get("percent", 0), "loaded": loaded}
+
+
+def check_ready():
+	"""Why the demo cannot be loaded here, or an empty string."""
+	if not frappe.db.exists("Company", D.COMPANY["name"]):
+		return COMPANY_HELP
+	if frappe.db.get_value("Company", D.COMPANY["name"], "default_currency") != "AED":
+		return "The demo company must use AED. " + COMPANY_HELP
+	if status()["loaded"]:
+		return "The demo data is already loaded on this site."
+	if status()["state"] == "running":
+		return "The demo data is already being loaded."
+	return ""
+
+
+def run_job(user):
+	"""Background job started from the Aluworks Settings button."""
+	def set_state(state, message, percent=0):
+		frappe.cache.set_value(CACHE_KEY, {"state": state, "message": message, "percent": percent}, expires_in_sec=7 * 24 * 3600)
+		frappe.publish_realtime("nxg_demo_load", {"state": state, "message": message, "percent": percent}, user=user)
+
+	def progress(done, total, day):
+		set_state("running", f"Loading demo data, {day} ({done} of {total} steps)", int(100 * done / max(total, 1)))
+
+	set_state("running", "Starting", 0)
+	try:
+		load_demo(progress=progress)
+		frappe.db.commit()
+		set_state("done", "The demo data is loaded. Sign-in details are in docs/DEMO_DATA.md.", 100)
+	except Exception as exc:
+		frappe.db.rollback()
+		frappe.log_error(title="thinkNXG Aluworks demo load failed")
+		set_state("failed", f"The demo load stopped: {frappe.utils.strip_html(str(exc))[:300]}", 0)
+	finally:
+		frappe.flags.mute_emails = False

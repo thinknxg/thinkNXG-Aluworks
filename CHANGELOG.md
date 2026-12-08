@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.0.3 - Load Demo Data button
+Aluworks Settings has a Demo > Load Demo Data button (System Manager and thinkNXG Administrator) that runs the demo load as a background job with live progress. API: `thinknxg_aluworks.api.demo.load_demo_data` and `demo_status`.
+
 ## 1.0.2 - UAE demonstration dataset
 A complete, interconnected demo for a Dubai fabricator: ten projects from enquiry to warranty and service, loaded through the application's own services on a simulated clock. Command `bench --site <site> execute thinknxg_aluworks.demo.loader.load_demo`; checks with `thinknxg_aluworks.demo.validate.run`. See docs/DEMO_DATA.md.
 
