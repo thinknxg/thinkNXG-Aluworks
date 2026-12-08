@@ -21,6 +21,7 @@ class NXGSnag(Document):
 
 		title: DF.Data | None
 		installation_job: DF.Link
+		company: DF.Link | None
 		sales_order: DF.Link | None
 		project_opening: DF.Link | None
 		opening_ref: DF.Data | None

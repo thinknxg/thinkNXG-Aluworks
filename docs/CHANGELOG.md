@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.0.5 - Company deletion reaches every transaction
+NXG Snag and NXG Stock Reservation now carry the company of their installation job or material requirement, so thinkNXG ERP's Transaction Deletion Record removes them together with the rest of the company's data. Existing rows are filled in on migrate. Masters (product systems, profiles, finishes, rules and templates) are shared across companies and are left in place.
+
 ## 1.0.4 - Remove Demo Data
 Aluworks Settings > Demo > Remove Demo Data cancels and deletes every document of the demo company and the demo masters and users, as a background job. API: `thinknxg_aluworks.api.demo.remove_demo_data`. The demo can then be loaded again.
 

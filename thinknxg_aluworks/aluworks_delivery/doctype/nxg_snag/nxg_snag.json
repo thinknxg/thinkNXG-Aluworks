@@ -10,6 +10,7 @@
  "field_order": [
   "title",
   "installation_job",
+  "company",
   "sales_order",
   "project_opening",
   "opening_ref",
@@ -42,6 +43,15 @@
    "options": "NXG Installation Job",
    "reqd": 1,
    "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "options": "Company",
+   "fetch_from": "installation_job.company",
+   "read_only": 1,
    "in_standard_filter": 1
   },
   {

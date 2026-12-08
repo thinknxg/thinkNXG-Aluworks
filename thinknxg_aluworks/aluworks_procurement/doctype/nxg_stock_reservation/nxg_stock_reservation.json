@@ -10,6 +10,7 @@
  "field_order": [
   "title",
   "requirement",
+  "company",
   "requirement_line",
   "sales_order",
   "project_opening",
@@ -37,6 +38,15 @@
    "reqd": 1,
    "read_only": 1,
    "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "options": "Company",
+   "fetch_from": "requirement.company",
+   "read_only": 1,
    "in_standard_filter": 1
   },
   {
@@ -242,6 +252,6 @@
  "title_field": "title",
  "search_fields": "requirement,sales_order,item,opening_ref",
  "show_title_field_in_link": 0,
- "quick_entry": 1,
+ "quick_entry": 0,
  "show_name_in_global_search": 1
 }

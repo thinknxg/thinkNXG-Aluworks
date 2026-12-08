@@ -41,3 +41,9 @@ class TestDemoButton(IntegrationTestCase):
 			self.assertRaises(frappe.PermissionError, remove_demo_data)
 		finally:
 			frappe.set_user("Administrator")
+
+	def test_transaction_deletion_can_reach_snags_and_reservations(self):
+		# ERPNext's Transaction Deletion Record only removes doctypes that have a Link field named "company".
+		for doctype in ("NXG Snag", "NXG Stock Reservation"):
+			field = frappe.get_meta(doctype).get_field("company")
+			self.assertTrue(field and field.options == "Company", doctype)

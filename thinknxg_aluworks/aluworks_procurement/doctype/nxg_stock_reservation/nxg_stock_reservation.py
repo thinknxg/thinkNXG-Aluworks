@@ -19,6 +19,7 @@ class NXGStockReservation(Document):
 
 		title: DF.Data | None
 		requirement: DF.Link
+		company: DF.Link | None
 		requirement_line: DF.Data | None
 		sales_order: DF.Link | None
 		project_opening: DF.Link | None
