@@ -169,8 +169,9 @@ def setup_engineering(items):
 	from thinknxg_aluworks.setup.layouts import create_layout_templates
 	from thinknxg_aluworks.utils.validators import hardware_unique_key, profile_unique_key
 
-	for name, ftype, applies, ral, hexc, _rate in D.FINISHES:
-		_ensure("NXG Colour Finish", name, {"finish_name": name, "finish_type": ftype, "applicable_to": applies, "ral_code": ral, "hex_colour": hexc})
+	for name, ftype, applies, ral, hexc, rate in D.FINISHES:
+		_ensure("NXG Colour Finish", name, {"finish_name": name, "finish_type": ftype, "applicable_to": applies, "ral_code": ral, "hex_colour": hexc,
+											"default_rate": rate, "default_rate_basis": "Per Kg"})
 	create_layout_templates()
 	for name, cat, cols, rows, frame, mull, types in D.LAYOUT_EXTRA:
 		panels = [{"row_no": r, "col_no": c, "panel_type": types[(r - 1) * cols + c - 1]} for r in range(1, rows + 1) for c in range(1, cols + 1)]

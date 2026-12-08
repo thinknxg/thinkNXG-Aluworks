@@ -90,9 +90,10 @@ def cost_sheet_errors(sheet):
 			errors.append(f"Finish rate row {i}: basis must be per kg or per metre")
 		if _flt(r.get("rate")) <= 0:
 			errors.append(f"Finish rate row {i}: the rate must be greater than zero")
-		if r["colour_finish"] in seen:
-			errors.append(f"Finish rate row {i}: {r['colour_finish']} already has a rate on this sheet")
-		seen.add(r["colour_finish"])
+		key = (r["colour_finish"], r.get("profile_role") or "")
+		if key in seen:
+			errors.append(f"Finish rate row {i}: {r['colour_finish']} already has a rate for {key[1] or 'all profile types'} on this sheet")
+		seen.add(key)
 	seen = set()
 	for i, r in enumerate(sheet.get("process_rates") or [], 1):
 		tech = r.get("technology")
@@ -117,7 +118,9 @@ def index_rates(sheet, conversion_rate):
 		field = RATE_FIELD.get(r.get("rate_for"))
 		if field and r.get(field):
 			rates[(r["rate_for"], r[field])] = {"rate": _flt(r.get("rate")) * c, "basis": r.get("rate_basis")}
-	finish = {r["colour_finish"]: {"rate": _flt(r.get("rate")) * c, "basis": r.get("rate_basis")} for r in sheet.get("finish_rates") or [] if r.get("colour_finish")}
+	# keyed (finish, profile type); a blank profile type is the rate for every profile type of that finish
+	finish = {(r["colour_finish"], r.get("profile_role") or ""): {"rate": _flt(r.get("rate")) * c, "basis": r.get("rate_basis")}
+			  for r in sheet.get("finish_rates") or [] if r.get("colour_finish")}
 	process = {}
 	for r in sheet.get("process_rates") or []:
 		process[r.get("technology")] = {
@@ -145,6 +148,89 @@ def _describe(rec, code_key, fallback):
 	rec = rec or {}
 	text = " ".join(x for x in (rec.get(code_key), rec.get("description")) if x)
 	return text or fallback
+
+
+def finish_rate_for(finish_rates, finish, role):
+	"""The rate of a finish on a profile of this type: the row for the type if there is one, else the row for all types."""
+	return finish_rates.get((finish, role or "")) or finish_rates.get((finish, ""))
+
+
+BULK_MODES = ("Set Rate", "Increase by %", "Decrease by %", "Reset to Default Rate", "Add Missing")
+
+
+def default_finish_rows(finishes):
+	"""One all-profile-types row for every finish that has a default rate. `finishes` is {name: {finish_type, default_rate, default_rate_basis}}.
+	Mill finish needs no coating, so it never gets a row."""
+	rows = []
+	for name in sorted(finishes):
+		f = finishes[name]
+		if f.get("finish_type") == "Mill Finish" or _flt(f.get("default_rate")) <= 0:
+			continue
+		rows.append({"colour_finish": name, "finish_type": f.get("finish_type"), "profile_role": "",
+					 "rate_basis": f.get("default_rate_basis") or "Per Kg", "rate": round(_flt(f["default_rate"]), 4)})
+	return rows
+
+
+def bulk_change_finish_rates(rows, finishes, mode, value=0, finish_type=None, profile_role=None, rate_basis=None, add_missing=False):
+	"""Change finish rate rows in bulk. Returns (rows, {"changed": n, "added": n}).
+
+	A blank finish type or profile type does not filter: the change applies to every finish type / every row. With a profile type and
+	`add_missing`, a row for that profile type is first created for each finish of the chosen type that has none, starting from its
+	all-types rate (or the finish's default rate). `finishes` is {name: {finish_type, default_rate, default_rate_basis}}.
+	"""
+	if mode not in BULK_MODES:
+		raise ValueError(f"Unknown action {mode}")
+	value = _flt(value)
+	if mode == "Set Rate" and value <= 0:
+		raise ValueError("The rate must be greater than zero")
+	if mode in ("Increase by %", "Decrease by %") and value <= 0:
+		raise ValueError("The percentage must be greater than zero")
+	if mode == "Decrease by %" and value >= 100:
+		raise ValueError("A rate cannot be decreased by 100% or more")
+	if rate_basis and rate_basis not in FINISH_BASES:
+		raise ValueError("The basis must be per kg or per metre")
+	out = [{"colour_finish": r["colour_finish"], "profile_role": r.get("profile_role") or "", "rate_basis": r.get("rate_basis") or "Per Kg",
+			"rate": _flt(r.get("rate")), "finish_type": (finishes.get(r["colour_finish"]) or {}).get("finish_type") or r.get("finish_type")}
+		   for r in rows or [] if r.get("colour_finish")]
+	index = {(r["colour_finish"], r["profile_role"]): r for r in out}
+	added = 0
+	if add_missing or mode == "Add Missing":
+		for name, row in ((r["colour_finish"], r) for r in default_finish_rows(finishes)):
+			if finish_type and row["finish_type"] != finish_type:
+				continue
+			if (name, "") not in index:
+				new = dict(row)
+				out.append(new)
+				index[(name, "")] = new
+				added += 1
+			if profile_role and (name, profile_role) not in index:
+				base = index[(name, "")]
+				new = {"colour_finish": name, "finish_type": row["finish_type"], "profile_role": profile_role, "rate_basis": base["rate_basis"], "rate": base["rate"]}
+				out.append(new)
+				index[(name, profile_role)] = new
+				added += 1
+	changed = 0
+	if mode != "Add Missing":
+		for r in out:
+			if (finish_type and r["finish_type"] != finish_type) or (profile_role and r["profile_role"] != profile_role):
+				continue
+			before = (r["rate"], r["rate_basis"])
+			if mode == "Set Rate":
+				r["rate"] = value
+			elif mode == "Increase by %":
+				r["rate"] = round(r["rate"] * (1 + value / 100.0), 4)
+			elif mode == "Decrease by %":
+				r["rate"] = round(r["rate"] * (1 - value / 100.0), 4)
+			else:
+				default = finishes.get(r["colour_finish"]) or {}
+				if _flt(default.get("default_rate")) <= 0:
+					continue
+				r["rate"], r["rate_basis"] = round(_flt(default["default_rate"]), 4), default.get("default_rate_basis") or "Per Kg"
+			if rate_basis and mode != "Reset to Default Rate":
+				r["rate_basis"] = rate_basis
+			changed += (r["rate"], r["rate_basis"]) != before
+	out.sort(key=lambda r: (r["finish_type"] or "", r["colour_finish"], r["profile_role"]))
+	return out, {"changed": changed, "added": added}
 
 
 def finish_applies(profile_rec, role, finish, finish_rec):
@@ -178,10 +264,10 @@ def opening_materials(components, cfg, catalog, rates, profile_wastage):
 	lines = []
 	profiles = catalog.get("profiles") or {}
 	finish = cfg.get("colour_finish")
-	finish_rate = rates["finish"].get(finish) if finish else None
 	finish_type = ((catalog.get("finishes") or {}).get(finish) or {}).get("finish_type")
-	finish_m = finish_kg = 0.0
-	finish_missing_weight = []
+	has_finish_rates = bool(finish) and any(k[0] == finish for k in rates["finish"])
+	groups = {}  # profile type (or "" for all types) -> what is coated at that rate
+	unrated = []
 
 	for name, net_m in sorted(metres.items()):
 		rec = profiles.get(name) or {}
@@ -201,32 +287,35 @@ def opening_materials(components, cfg, catalog, rates, profile_wastage):
 			line.update(unit_basis="m", net_quantity=net_m, quantity=gross_m, rate=rate["rate"])
 		line["amount"] = line["quantity"] * line["rate"] if line["priced"] else 0.0
 		lines.append(line)
-		if finish_rate and finish_applies(rec, roles.get(name), finish, finish_type):
-			finish_m += gross_m
+		if finish and finish_applies(rec, roles.get(name), finish, finish_type):
+			role = roles.get(name) or rec.get("profile_role") or ""
+			fr = finish_rate_for(rates["finish"], finish, role)
+			if fr is None:
+				unrated.append(role or desc)
+				continue
+			g = groups.setdefault(role if (finish, role) in rates["finish"] else "", {"rate": fr, "m": 0.0, "kg": 0.0, "missing": []})
+			g["m"] += gross_m
 			if weight > 0:
-				finish_kg += gross_m * weight
+				g["kg"] += gross_m * weight
 			else:
-				finish_missing_weight.append(desc)
+				g["missing"].append(desc)
 
-	if finish and finish_m > 0:
-		if finish_rate is None:
-			if finish_type != "Mill Finish" and any(finish_applies(profiles.get(n), roles.get(n), finish, finish_type) for n in metres):
-				lines.append(_line("Finish", finish, colour_finish=finish, description=f"Finish {finish}", priced=0, unit_basis="m",
-								   note=f"No finish rate on the cost sheet for {finish}"))
-		else:
-			per_kg = finish_rate["basis"] == "Per Kg"
-			qty = finish_kg if per_kg else finish_m
-			line = _line("Finish", finish, colour_finish=finish, description=f"Finish {finish}", unit_basis="kg" if per_kg else "m",
-						 net_quantity=qty, quantity=qty, rate=finish_rate["rate"], gross_length_m=finish_m)
-			if per_kg and finish_missing_weight:
-				line.update(priced=0, note="No weight per metre for " + ", ".join(sorted(set(finish_missing_weight))) + ", so the per kg finish rate is incomplete")
-			line["amount"] = line["quantity"] * line["rate"] if line["priced"] else 0.0
-			lines.append(line)
-	elif finish and finish_rate is None and finish_type != "Mill Finish" and metres and any(
-		finish_applies(profiles.get(n), roles.get(n), finish, finish_type) for n in metres
-	):
-		lines.append(_line("Finish", finish, colour_finish=finish, description=f"Finish {finish}", priced=0, unit_basis="m",
-						   note=f"No finish rate on the cost sheet for {finish}"))
+	for key in sorted(groups):
+		g = groups[key]
+		if g["m"] <= 0:
+			continue
+		per_kg = g["rate"]["basis"] == "Per Kg"
+		qty = g["kg"] if per_kg else g["m"]
+		label = f"Finish {finish}" + (f" ({key})" if key else "")
+		line = _line("Finish", f"{finish}|{key}" if key else finish, colour_finish=finish, description=label, unit_basis="kg" if per_kg else "m",
+					 net_quantity=qty, quantity=qty, rate=g["rate"]["rate"], gross_length_m=g["m"])
+		if per_kg and g["missing"]:
+			line.update(priced=0, note="No weight per metre for " + ", ".join(sorted(set(g["missing"]))) + ", so the per kg finish rate is incomplete")
+		line["amount"] = line["quantity"] * line["rate"] if line["priced"] else 0.0
+		lines.append(line)
+	if unrated and finish_type != "Mill Finish":
+		note = f"No finish rate on the cost sheet for {finish}" if not has_finish_rates else f"No finish rate on the cost sheet for {finish} on " + ", ".join(sorted(set(unrated)))
+		lines.append(_line("Finish", finish, colour_finish=finish, description=f"Finish {finish}", priced=0, unit_basis="m", note=note))
 
 	if glass_area > 0:
 		spec = cfg.get("glass_specification")

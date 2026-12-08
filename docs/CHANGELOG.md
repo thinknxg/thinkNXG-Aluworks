@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.3.0 - Default finish rates and finish rates by profile type
+- NXG Colour Finish has a **Default Rate** and **Default Basis** (per kg or per metre).
+- A new NXG Cost Sheet starts with a Finish Rates row for every finish that has a default rate. Mill finish needs no coating and is left out. **Load Default Finish Rates** adds the rows that are missing on a draft sheet and keeps what is already there.
+- Each Finish Rates row now shows the finish type and has an optional **Profile Type** (frame, sash, mullion and so on). A row for a profile type is used for that type; a row with no profile type applies to every other type. The estimate shows one finish line per profile type.
+- **Bulk Change Finish Rates** on the draft cost sheet: choose a finish type and/or profile type, then set a rate, increase or decrease by a percentage, or reset to the default rates. For a profile type it can add the missing rows, starting from the all-types rate. Any row can still be edited by hand.
+- Existing cost sheets and estimates are unchanged.
+Run `bench --site <site> migrate` to update.
+
 ## 1.2.0 - Finished goods stock
 Every opening of a production order can now be received into stock as its own finished item, with the cost of the materials it used.
 - Production Order > Actions > Receive Finished Goods (once every opening is Ready) drafts one Manufacture stock entry per opening. Each consumes that opening's share of the materials (shared by quantity and area) and receives the item `FG-<sales order>-<opening>` into the Finished Goods Warehouse. Submit the entries to put the openings in stock.

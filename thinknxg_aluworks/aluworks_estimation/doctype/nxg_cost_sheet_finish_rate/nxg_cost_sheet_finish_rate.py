@@ -18,6 +18,8 @@ class NXGCostSheetFinishRate(Document):
 		from frappe.types import DF
 
 		colour_finish: DF.Link
+		finish_type: DF.Data | None
+		profile_role: Literal["Frame", "Sash", "Mullion", "Transom", "Interlock", "Track", "Bead", "Cover Profile", "Adapter", "Stile", "Rail", "Moulding", "Other"] | None
 		rate_basis: Literal["Per Kg", "Per Metre"]
 		rate: DF.Currency
 	# end: auto-generated types

@@ -12,6 +12,8 @@
   "finish_type",
   "applicable_to",
   "finish_cb",
+  "default_rate",
+  "default_rate_basis",
   "ral_code",
   "hex_colour",
   "disabled"
@@ -48,6 +50,22 @@
    "fieldname": "finish_cb",
    "fieldtype": "Column Break",
    "label": ""
+  },
+  {
+   "fieldname": "default_rate",
+   "fieldtype": "Float",
+   "label": "Default Rate",
+   "precision": "4",
+   "non_negative": 1,
+   "description": "Cost of this finish. New cost sheets start with it in their Finish Rates, in the cost sheet's currency."
+  },
+  {
+   "fieldname": "default_rate_basis",
+   "fieldtype": "Select",
+   "label": "Default Basis",
+   "options": "Per Kg\nPer Metre",
+   "default": "Per Kg",
+   "depends_on": "eval:doc.default_rate"
   },
   {
    "fieldname": "ral_code",

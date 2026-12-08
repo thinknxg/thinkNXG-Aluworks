@@ -6,6 +6,8 @@
  "engine": "InnoDB",
  "field_order": [
   "colour_finish",
+  "finish_type",
+  "profile_role",
   "rate_basis",
   "rate"
  ],
@@ -17,6 +19,22 @@
    "options": "NXG Colour Finish",
    "reqd": 1,
    "in_list_view": 1
+  },
+  {
+   "fieldname": "finish_type",
+   "fieldtype": "Data",
+   "label": "Finish Type",
+   "fetch_from": "colour_finish.finish_type",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "profile_role",
+   "fieldtype": "Select",
+   "label": "Profile Type",
+   "options": "\nFrame\nSash\nMullion\nTransom\nInterlock\nTrack\nBead\nCover Profile\nAdapter\nStile\nRail\nMoulding\nOther",
+   "in_list_view": 1,
+   "description": "Leave blank for every profile type. A row for a profile type is used instead of the blank row for that type."
   },
   {
    "fieldname": "rate_basis",

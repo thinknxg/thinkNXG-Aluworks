@@ -1,11 +1,37 @@
 import frappe
 from frappe import _
-from frappe.utils import flt
+from frappe.utils import cint, flt
 
 from thinknxg_aluworks.estimation import service
 
 APPROVER_ROLES = ("Costing Manager", "thinkNXG Administrator", "System Manager")
 RATE_EDITOR_ROLES = ("Purchase Manager", "thinkNXG Administrator", "System Manager")
+
+
+def _finish_masters():
+	return {f.name: f for f in frappe.get_all("NXG Colour Finish", filters={"disabled": 0}, fields=["name", "finish_type", "default_rate", "default_rate_basis"], limit_page_length=0)}
+
+
+@frappe.whitelist()
+def default_finish_rates():
+	"""A Finish Rates row for every finish that has a default rate: what a new cost sheet starts with."""
+	from thinknxg_aluworks.estimation.costing import default_finish_rows
+
+	frappe.has_permission("NXG Cost Sheet", "write", throw=True)
+	return default_finish_rows(_finish_masters())
+
+
+@frappe.whitelist()
+def bulk_change_finish_rates(rows, mode, value=0, finish_type=None, profile_role=None, rate_basis=None, add_missing=0):
+	"""Apply a bulk change to the finish rate rows passed in and return the new rows. Nothing is saved: the sheet form saves them."""
+	from thinknxg_aluworks.estimation.costing import bulk_change_finish_rates as change
+
+	frappe.has_permission("NXG Cost Sheet", "write", throw=True)
+	try:
+		new, summary = change(frappe.parse_json(rows) or [], _finish_masters(), mode, value, finish_type or None, profile_role or None, rate_basis or None, cint(add_missing))
+	except ValueError as e:
+		frappe.throw(str(e))
+	return {"rows": new, **summary}
 
 
 @frappe.whitelist()

@@ -184,6 +184,37 @@ class TestNXGEstimate(IntegrationTestCase):
 		self.assertTrue(found and found["name"])
 		self.assertEqual(fetch_conversion_rate(self.sheet)["rate"], 1)
 
+	def test_default_finish_rates_and_bulk_change_api(self):
+		from thinknxg_aluworks.api import estimation as api
+
+		for name, rate in (("_Test Finish", 3.0),):
+			if not frappe.db.exists("NXG Colour Finish", name):
+				frappe.get_doc({"doctype": "NXG Colour Finish", "finish_name": name, "finish_type": "Powder Coating"}).insert()
+			frappe.db.set_value("NXG Colour Finish", name, {"default_rate": rate, "default_rate_basis": "Per Kg", "disabled": 0})
+		defaults = {r["colour_finish"]: r for r in api.default_finish_rates()}
+		self.assertEqual(defaults["_Test Finish"]["rate"], 3.0)
+		self.assertEqual(defaults["_Test Finish"]["profile_role"], "")
+		out = api.bulk_change_finish_rates("[]", "Add Missing")
+		self.assertIn("_Test Finish", [r["colour_finish"] for r in out["rows"]])
+		out = api.bulk_change_finish_rates(frappe.as_json(out["rows"]), "Increase by %", 10, "Powder Coating", "Frame", None, 1)
+		frame = [r for r in out["rows"] if r["profile_role"] == "Frame" and r["colour_finish"] == "_Test Finish"][0]
+		self.assertAlmostEqual(frame["rate"], 3.3)
+		self.assertRaises(frappe.ValidationError, api.bulk_change_finish_rates, "[]", "Set Rate", 0)
+
+	def test_a_sheet_with_a_profile_type_row_saves_and_costs(self):
+		base = frappe.get_doc("NXG Cost Sheet", self.sheet)
+		finish = base.finish_rates[0].colour_finish
+		doc = frappe.get_doc({
+			"doctype": "NXG Cost Sheet", "sheet_name": "_Test Role Sheet", "company": base.company, "currency": base.currency, "valid_from": "2020-01-03",
+			"rates": [{k: r.get(k) for k in ("rate_for", "profile", "hardware", "glass_specification", "item", "rate_basis", "rate")} for r in base.rates],
+			"finish_rates": [{"colour_finish": finish, "rate_basis": "Per Kg", "rate": 1}, {"colour_finish": finish, "profile_role": "Frame", "rate_basis": "Per Kg", "rate": 2}],
+		})
+		doc.insert()
+		self.assertEqual(doc.finish_rates[1].profile_role, "Frame")
+		self.assertTrue(doc.finish_rates[0].finish_type)
+		doc.append("finish_rates", {"colour_finish": finish, "profile_role": "Frame", "rate_basis": "Per Kg", "rate": 3})
+		self.assertRaises(frappe.ValidationError, doc.save)
+
 	def _full_sheet(self, **kw):
 		"""A submitted copy of the sample sheet with labour, transport and contingency, to exercise every cost component."""
 		base = frappe.get_doc("NXG Cost Sheet", self.sheet)

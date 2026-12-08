@@ -11,6 +11,13 @@ FINISHES = [
 	("SAMPLE Teak Polish", "Wood Polish", "Wood", "", "#8B5A2B"),
 ]
 
+FINISH_DEFAULTS = {  # illustrative default rates, replace with your coater's prices
+	"SAMPLE White RAL 9016": {"default_rate": 0.45, "default_rate_basis": "Per Kg"},
+	"SAMPLE Black RAL 9005": {"default_rate": 0.50, "default_rate_basis": "Per Kg"},
+	"SAMPLE Anodized Natural": {"default_rate": 0.60, "default_rate_basis": "Per Kg"},
+	"SAMPLE Teak Polish": {"default_rate": 0.80, "default_rate_basis": "Per Metre"},
+}
+
 SYSTEMS = [
 	# name, technology, category, operation
 	("SAMPLE Aluminium Sliding Window", "Aluminium", "Window", "Sliding"),
@@ -69,7 +76,7 @@ def load_sample_masters():
 		return doc
 
 	for name, ftype, applies, ral, colour in FINISHES:
-		make("NXG Colour Finish", name, {"finish_name": name, "finish_type": ftype, "applicable_to": applies, "ral_code": ral, "hex_colour": colour})
+		make("NXG Colour Finish", name, {"finish_name": name, "finish_type": ftype, "applicable_to": applies, "ral_code": ral, "hex_colour": colour, **FINISH_DEFAULTS.get(name, {})})
 
 	for name, tech, cat, op in SYSTEMS:
 		make("NXG Product System", name, {"system_name": name, "material_technology": tech, "product_category": cat, "operation_type": op, "brand": "Generic (sample)"})

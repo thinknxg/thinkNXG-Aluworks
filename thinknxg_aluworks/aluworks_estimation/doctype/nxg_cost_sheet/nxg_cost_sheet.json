@@ -119,7 +119,7 @@
    "fieldtype": "Table",
    "label": "Finish Rates",
    "options": "NXG Cost Sheet Finish Rate",
-   "description": "Applied to profiles of a configuration with a colour or finish, except gaskets and reinforcement, and not to profiles that already carry their own finish."
+   "description": "Applied to profiles of a configuration with a colour or finish, except gaskets and reinforcement, and not to profiles that already carry their own finish. New sheets start with the default rate of every finish; use Bulk Change to adjust by finish type and profile type."
   },
   {
    "fieldname": "cs_proc",

@@ -20,6 +20,8 @@ class NXGColourFinish(Document):
 		finish_name: DF.Data
 		finish_type: Literal["Powder Coating", "Anodizing", "Mill Finish", "Lamination", "Paint", "Wood Polish", "Wood Stain"]
 		applicable_to: Literal["All", "Aluminium", "uPVC", "Wood"] | None
+		default_rate: DF.Float
+		default_rate_basis: Literal["Per Kg", "Per Metre"] | None
 		ral_code: DF.Data | None
 		hex_colour: DF.Color | None
 		disabled: DF.Check

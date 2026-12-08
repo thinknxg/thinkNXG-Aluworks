@@ -385,6 +385,91 @@ class TestSections(unittest.TestCase):
 		self.assertEqual([s["section"] for s in out["sections"]], ["General"])
 
 
+FINISHES = {
+	"White": {"finish_type": "Powder Coating", "default_rate": 2.0, "default_rate_basis": "Per Kg"},
+	"Black": {"finish_type": "Powder Coating", "default_rate": 2.5, "default_rate_basis": "Per Kg"},
+	"Bronze": {"finish_type": "Anodizing", "default_rate": 0.9, "default_rate_basis": "Per Metre"},
+	"Mill": {"finish_type": "Mill Finish", "default_rate": 1.0},
+	"Plain": {"finish_type": "Paint", "default_rate": 0},
+}
+
+
+class TestFinishByProfileType(unittest.TestCase):
+	ROWS = [{"colour_finish": "White", "rate_basis": "Per Kg", "rate": 2},
+			{"colour_finish": "White", "profile_role": "Frame", "rate_basis": "Per Metre", "rate": 0.5}]
+
+	def test_row_for_the_profile_type_wins_over_the_all_types_row(self):
+		fin = [l for l in lines_for(FRAME, [PROFILE_RATE], cfg={"colour_finish": "White"}, finish_rows=self.ROWS) if l["material_kind"] == "Finish"]
+		self.assertEqual(len(fin), 1)
+		self.assertAlmostEqual(fin[0]["amount"], 2.75)
+		self.assertIn("Frame", fin[0]["description"])
+
+	def test_other_profile_types_fall_back_to_the_all_types_row(self):
+		rows = [self.ROWS[0], {"colour_finish": "White", "profile_role": "Sash", "rate_basis": "Per Metre", "rate": 9}]
+		fin = [l for l in lines_for(FRAME, [PROFILE_RATE], cfg={"colour_finish": "White"}, finish_rows=rows) if l["material_kind"] == "Finish"]
+		self.assertAlmostEqual(fin[0]["amount"], 13.75)
+
+	def test_only_a_type_row_leaves_other_types_unpriced(self):
+		lines = lines_for(FRAME, [PROFILE_RATE], cfg={"colour_finish": "White"}, finish_rows=[self.ROWS[1]])
+		self.assertAlmostEqual(sum(l["amount"] for l in lines if l["material_kind"] == "Finish"), 2.75)
+
+	def test_one_row_per_finish_and_profile_type(self):
+		ok = C.cost_sheet_errors(sheet(finish_rates=self.ROWS))
+		self.assertFalse([e for e in ok if "Finish rate" in e])
+		dup = C.cost_sheet_errors(sheet(finish_rates=self.ROWS + [dict(self.ROWS[1])]))
+		self.assertTrue(any("already has a rate for Frame" in e for e in dup))
+
+
+class TestDefaultAndBulkFinishRates(unittest.TestCase):
+	def test_defaults_skip_mill_finish_and_unpriced_finishes(self):
+		rows = C.default_finish_rows(FINISHES)
+		self.assertEqual([r["colour_finish"] for r in rows], ["Black", "Bronze", "White"])
+		self.assertEqual([(r["rate_basis"], r["rate"]) for r in rows], [("Per Kg", 2.5), ("Per Metre", 0.9), ("Per Kg", 2.0)])
+		self.assertTrue(all(r["profile_role"] == "" for r in rows))
+
+	def test_add_missing_keeps_what_is_there(self):
+		rows, n = C.bulk_change_finish_rates([{"colour_finish": "White", "rate_basis": "Per Kg", "rate": 3.3}], FINISHES, "Add Missing")
+		self.assertEqual(n, {"changed": 0, "added": 2})
+		self.assertEqual({r["colour_finish"]: r["rate"] for r in rows}, {"White": 3.3, "Black": 2.5, "Bronze": 0.9})
+
+	def test_increase_by_finish_type_only(self):
+		base, _ = C.bulk_change_finish_rates([], FINISHES, "Add Missing")
+		rows, n = C.bulk_change_finish_rates(base, FINISHES, "Increase by %", 10, finish_type="Powder Coating")
+		self.assertEqual(n["changed"], 2)
+		self.assertEqual({r["colour_finish"]: r["rate"] for r in rows}, {"White": 2.2, "Black": 2.75, "Bronze": 0.9})
+
+	def test_profile_type_adds_rows_and_changes_only_those(self):
+		base, _ = C.bulk_change_finish_rates([], FINISHES, "Add Missing")
+		rows, n = C.bulk_change_finish_rates(base, FINISHES, "Set Rate", 4, finish_type="Powder Coating", profile_role="Frame", add_missing=True, rate_basis="Per Metre")
+		self.assertEqual(n, {"changed": 2, "added": 2})
+		frame = {(r["colour_finish"], r["profile_role"]): (r["rate"], r["rate_basis"]) for r in rows}
+		self.assertEqual(frame[("White", "Frame")], (4, "Per Metre"))
+		self.assertEqual(frame[("Black", "Frame")], (4, "Per Metre"))
+		self.assertEqual(frame[("White", "")], (2.0, "Per Kg"))
+		self.assertNotIn(("Bronze", "Frame"), frame)
+
+	def test_new_type_rows_start_from_the_all_types_rate(self):
+		base = [{"colour_finish": "White", "rate_basis": "Per Metre", "rate": 7}]
+		rows, n = C.bulk_change_finish_rates(base, FINISHES, "Add Missing", finish_type="Powder Coating", profile_role="Sash")
+		sash = [r for r in rows if r["profile_role"] == "Sash" and r["colour_finish"] == "White"][0]
+		self.assertEqual((sash["rate"], sash["rate_basis"]), (7, "Per Metre"))
+
+	def test_decrease_and_reset(self):
+		base, _ = C.bulk_change_finish_rates([], FINISHES, "Add Missing")
+		down, _ = C.bulk_change_finish_rates(base, FINISHES, "Decrease by %", 50)
+		self.assertEqual({r["colour_finish"]: r["rate"] for r in down}, {"White": 1.0, "Black": 1.25, "Bronze": 0.45})
+		reset, n = C.bulk_change_finish_rates(down, FINISHES, "Reset to Default Rate")
+		self.assertEqual({r["colour_finish"]: r["rate"] for r in reset}, {"White": 2.0, "Black": 2.5, "Bronze": 0.9})
+		self.assertEqual(n["changed"], 3)
+
+	def test_bad_values_are_refused(self):
+		for mode, value in (("Set Rate", 0), ("Increase by %", 0), ("Decrease by %", 100), ("Nonsense", 1)):
+			with self.assertRaises(ValueError):
+				C.bulk_change_finish_rates([], FINISHES, mode, value)
+		with self.assertRaises(ValueError):
+			C.bulk_change_finish_rates([], FINISHES, "Set Rate", 1, rate_basis="Per Bar")
+
+
 class TestLargeQuantities(unittest.TestCase):
 	def test_big_quantities_do_not_trip_the_consistency_check(self):
 		data = full_input(contingency_percent=2.5, tax_percent=5)
