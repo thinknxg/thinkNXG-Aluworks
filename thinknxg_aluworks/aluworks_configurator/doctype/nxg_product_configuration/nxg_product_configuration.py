@@ -71,6 +71,13 @@ class NXGProductConfiguration(Document):
 			self.version = (last or 0) + 1
 		self.title = f"{self.opening_ref or self.project_opening} v{self.version}"
 
+	def onload(self):
+		"""An open draft shows today's finish rates; an approved or superseded configuration keeps the rates it was approved with."""
+		if self.status not in self.LOCKED and self.components:
+			from thinknxg_aluworks.estimation.service import attach_finish_rates
+
+			attach_finish_rates(self.components, self.as_dict())
+
 	def engine_input(self):
 		data = self.as_dict()
 		data["divisions"] = [d.as_dict() for d in self.divisions]

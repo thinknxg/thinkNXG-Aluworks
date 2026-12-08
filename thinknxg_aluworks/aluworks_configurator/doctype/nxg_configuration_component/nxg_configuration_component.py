@@ -34,6 +34,11 @@ class NXGConfigurationComponent(Document):
 		item: DF.Link | None
 		resolved: DF.Check
 		note: DF.SmallText | None
+		colour_finish: DF.Link | None
+		finish_type: DF.Data | None
+		finish_rate: DF.Float
+		finish_basis: DF.Data | None
+		finish_rate_source: DF.Data | None
 	# end: auto-generated types
 
 	pass

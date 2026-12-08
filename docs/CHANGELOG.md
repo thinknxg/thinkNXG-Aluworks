@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.4.0 - Finish rates in the configuration Components table
+- Every profile row of an NXG Product Configuration now shows its finish, finish type, finish rate, basis and where the rate came from. The rate is the newest submitted cost sheet's: the row for the profile's type if the sheet has one, otherwise the row for all types. Defaults, individual edits and bulk changes made on the sheet all flow through.
+- Profiles with no finish, and gaskets and reinforcement, show no finish rate. A profile that already carries its own finish shows that finish, marked as not charged. Mill finish shows a zero rate.
+- A draft or configured configuration shows today's rates when opened; an approved configuration keeps the rates it was approved with.
+- The same lookup prices the estimate, so the rate shown against a profile is the rate the estimate charges.
+Run `bench --site <site> migrate` to update.
+
 ## 1.3.0 - Default finish rates and finish rates by profile type
 - NXG Colour Finish has a **Default Rate** and **Default Basis** (per kg or per metre).
 - A new NXG Cost Sheet starts with a Finish Rates row for every finish that has a default rate. Mill finish needs no coating and is left out. **Load Default Finish Rates** adds the rows that are missing on a draft sheet and keeps what is already there.

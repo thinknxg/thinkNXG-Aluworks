@@ -420,6 +420,42 @@ class TestFinishByProfileType(unittest.TestCase):
 		self.assertTrue(any("already has a rate for Frame" in e for e in dup))
 
 
+class TestComponentFinish(unittest.TestCase):
+	RATES = {("White", ""): {"rate": 2.0, "basis": "Per Kg"}, ("White", "Frame"): {"rate": 0.5, "basis": "Per Metre"}}
+
+	def show(self, role, own=None, finish="White", ftype="Powder Coating", rates=None, sheet="CS-1"):
+		return C.component_finish(finish, ftype, own, role, self.RATES if rates is None else rates, sheet, {"Own": "Anodizing"})
+
+	def test_profile_type_row_beats_the_all_types_row(self):
+		r = self.show("Frame")
+		self.assertEqual((r["finish_rate"], r["finish_basis"], r["finish_rate_source"]), (0.5, "Per Metre", "CS-1: Frame"))
+		r = self.show("Sash")
+		self.assertEqual((r["finish_rate"], r["finish_basis"], r["finish_rate_source"]), (2.0, "Per Kg", "CS-1: all profile types"))
+		self.assertEqual((r["colour_finish"], r["finish_type"]), ("White", "Powder Coating"))
+
+	def test_no_finish_no_rate(self):
+		self.assertTrue(all(v is None for v in self.show("Frame", finish=None, ftype=None).values()))
+
+	def test_gaskets_and_reinforcement_show_nothing(self):
+		for role in ("Gasket", "Reinforcement"):
+			self.assertTrue(all(v is None for v in self.show(role).values()))
+
+	def test_profile_with_its_own_finish_is_not_charged(self):
+		r = self.show("Frame", own="Own")
+		self.assertEqual((r["colour_finish"], r["finish_type"], r["finish_rate"]), ("Own", "Anodizing", None))
+
+	def test_missing_rate_sheet_and_mill_finish_are_explained(self):
+		self.assertIn("No finish rate", self.show("Frame", rates={})["finish_rate_source"])
+		self.assertIn("No cost sheet", self.show("Frame", sheet=None)["finish_rate_source"])
+		self.assertEqual(self.show("Frame", finish="Mill", ftype="Mill Finish")["finish_rate"], 0.0)
+
+	def test_rows_price_the_same_as_the_estimate(self):
+		"""The Components table and the estimate use one lookup: the rate shown for the frame is the rate the estimate charges."""
+		rows = [{"colour_finish": "White", "rate_basis": "Per Kg", "rate": 2}, {"colour_finish": "White", "profile_role": "Frame", "rate_basis": "Per Metre", "rate": 0.5}]
+		fin = [l for l in lines_for(FRAME, [PROFILE_RATE], cfg={"colour_finish": "White"}, finish_rows=rows) if l["material_kind"] == "Finish"][0]
+		self.assertEqual(fin["rate"], self.show("Frame")["finish_rate"])
+
+
 class TestDefaultAndBulkFinishRates(unittest.TestCase):
 	def test_defaults_skip_mill_finish_and_unpriced_finishes(self):
 		rows = C.default_finish_rows(FINISHES)

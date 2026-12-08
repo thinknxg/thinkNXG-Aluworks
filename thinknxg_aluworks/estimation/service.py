@@ -12,6 +12,30 @@ COMPONENT_FIELDS = [
 ]
 
 
+def attach_finish_rates(components, cfg):
+	"""Put the finish, finish type, rate, basis and where the rate came from on every profile row of a configuration's components
+	(dicts or child rows). The rate is the newest submitted cost sheet's, so a change on the sheet shows up the next time the form is opened or saved."""
+	from thinknxg_aluworks.estimation.costing import FINISH_COMPONENT_KEYS, component_finish
+
+	profiles = [c for c in components if c.get("component_kind") == "Profile"]
+	if not profiles:
+		return
+	company = cfg.get("company") or (frappe.db.get_value("NXG Project Opening", cfg["project_opening"], "company") if cfg.get("project_opening") else None)
+	sheet = default_cost_sheet(company) if company else None
+	finish = cfg.get("colour_finish")
+	records = _by_name("NXG Profile Master", [c.get("profile") for c in profiles], ["profile_role", "colour_finish"])
+	names = {finish} | {r.get("colour_finish") for r in records.values()}
+	types = {r["name"]: r["finish_type"] for r in frappe.get_all("NXG Colour Finish", filters={"name": ["in", [n for n in names if n]]}, fields=["name", "finish_type"])}
+	rows = {}
+	if sheet and finish:
+		for r in frappe.get_all("NXG Cost Sheet Finish Rate", filters={"parent": sheet, "parenttype": "NXG Cost Sheet", "colour_finish": finish}, fields=["profile_role", "rate_basis", "rate"]):
+			rows[(finish, r.profile_role or "")] = {"rate": r.rate, "basis": r.rate_basis}
+	for c in profiles:
+		rec = records.get(c.get("profile")) or {}
+		info = component_finish(finish, types.get(finish), rec.get("colour_finish"), c.get("profile_role") or rec.get("profile_role"), rows, sheet, types)
+		c.update({k: info[k] for k in FINISH_COMPONENT_KEYS})
+
+
 def exchange_rate(from_currency, to_currency, on_date):
 	"""thinkNXG ERP exchange rate on a date: 1 for the same currency, 0 when none is recorded."""
 	if not from_currency or not to_currency:

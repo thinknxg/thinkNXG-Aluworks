@@ -20,6 +20,7 @@ FRAME, VMULL, HTRANS, ANY_PANEL = "Frame", "Vertical Mullion", "Horizontal Trans
 COMPONENT_KEYS = (
 	"element", "panel_no", "panel_type", "component_kind", "profile_role", "description", "profile", "hardware", "item",
 	"qty", "length_mm", "width_mm", "height_mm", "area_sqm", "cut_angle", "resolved", "note",
+	"colour_finish", "finish_type", "finish_rate", "finish_basis", "finish_rate_source",
 )
 
 

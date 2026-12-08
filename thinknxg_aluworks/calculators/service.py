@@ -48,4 +48,9 @@ def run_configuration(cfg):
 		"system": dict(system), "limits": dict(series), "profiles": [dict(p) for p in profiles], "hardware": [dict(h) for h in hardware],
 		"profiles_by_name": {k: dict(v) for k, v in by_name.items()}, "glass": dict(glass) if glass else None,
 	}
-	return run(cfg, layout, rules, catalog)
+	result = run(cfg, layout, rules, catalog)
+	if result["components"]:
+		from thinknxg_aluworks.estimation.service import attach_finish_rates
+
+		attach_finish_rates(result["components"], cfg)
+	return result

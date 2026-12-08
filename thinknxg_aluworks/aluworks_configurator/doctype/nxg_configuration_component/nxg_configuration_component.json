@@ -21,7 +21,12 @@
   "hardware",
   "item",
   "resolved",
-  "note"
+  "note",
+  "colour_finish",
+  "finish_type",
+  "finish_rate",
+  "finish_basis",
+  "finish_rate_source"
  ],
  "fields": [
   {
@@ -138,6 +143,41 @@
    "fieldname": "note",
    "fieldtype": "Small Text",
    "label": "Note",
+   "read_only": 1
+  },
+  {
+   "fieldname": "colour_finish",
+   "fieldtype": "Link",
+   "label": "Finish",
+   "options": "NXG Colour Finish",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "finish_type",
+   "fieldtype": "Data",
+   "label": "Finish Type",
+   "read_only": 1
+  },
+  {
+   "fieldname": "finish_rate",
+   "fieldtype": "Float",
+   "label": "Finish Rate",
+   "read_only": 1,
+   "precision": "4",
+   "in_list_view": 1,
+   "description": "From the cost sheet: the row for this profile type, else the row for all types."
+  },
+  {
+   "fieldname": "finish_basis",
+   "fieldtype": "Data",
+   "label": "Finish Basis",
+   "read_only": 1
+  },
+  {
+   "fieldname": "finish_rate_source",
+   "fieldtype": "Data",
+   "label": "Finish Rate Source",
    "read_only": 1
   }
  ],

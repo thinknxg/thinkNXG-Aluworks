@@ -47,6 +47,54 @@ class TestNXGProductConfiguration(IntegrationTestCase):
 		self.assertEqual(len(glass), 2)
 		self.assertTrue(cfg.geometry_json)
 
+	def _finish_sheet(self, rows):
+		sheet = frappe.get_doc({
+			"doctype": "NXG Cost Sheet", "sheet_name": "_Test Cfg Finish Sheet", "company": self.company, "valid_from": frappe.utils.today(),
+			"currency": frappe.db.get_value("Company", self.company, "default_currency"),
+			"rates": [{"rate_for": "Glass", "glass_specification": "SAMPLE 6mm Clear", "rate_basis": "Per m2", "rate": 5}], "finish_rates": rows,
+		}).insert()
+		sheet.submit()
+		return sheet
+
+	def test_components_show_finish_rates_by_profile_type(self):
+		finish = "SAMPLE Black RAL 9005"
+		sheet = self._finish_sheet([{"colour_finish": finish, "rate_basis": "Per Kg", "rate": 1.5}, {"colour_finish": finish, "profile_role": "Frame", "rate_basis": "Per Metre", "rate": 0.7}])
+		cfg = self._config(colour_finish=finish).insert()
+		profiles = [c for c in cfg.components if c.component_kind == "Profile"]
+		frames = [c for c in profiles if c.profile_role == "Frame"]
+		self.assertTrue(frames)
+		for c in frames:
+			self.assertEqual((c.colour_finish, c.finish_type, c.finish_rate, c.finish_basis), (finish, "Powder Coating", 0.7, "Per Metre"))
+			self.assertIn(sheet.name, c.finish_rate_source)
+		for c in profiles:
+			if c.profile_role in ("Gasket", "Reinforcement"):
+				self.assertFalse(c.finish_rate)
+				self.assertFalse(c.colour_finish)
+			elif c.profile_role != "Frame" and not frappe.db.get_value("NXG Profile Master", c.profile, "colour_finish"):
+				self.assertEqual((c.finish_rate, c.finish_basis), (1.5, "Per Kg"))
+		self.assertTrue(all(not c.finish_rate and not c.colour_finish for c in cfg.components if c.component_kind != "Profile"))
+
+	def test_no_finish_means_no_finish_rate(self):
+		self._finish_sheet([{"colour_finish": "SAMPLE Black RAL 9005", "rate_basis": "Per Kg", "rate": 1.5}])
+		cfg = self._config().insert()
+		self.assertTrue(all(not c.finish_rate and not c.colour_finish for c in cfg.components))
+
+	def test_a_changed_sheet_rate_shows_on_an_open_draft_but_not_on_an_approved_configuration(self):
+		from thinknxg_aluworks.api.configurator import approve_configuration
+
+		finish = "SAMPLE Black RAL 9005"
+		sheet = self._finish_sheet([{"colour_finish": finish, "profile_role": "Frame", "rate_basis": "Per Metre", "rate": 0.7}])
+		cfg = self._config(colour_finish=finish).insert()
+		row = frappe.db.get_value("NXG Cost Sheet Finish Rate", {"parent": sheet.name, "profile_role": "Frame"})
+		frappe.db.set_value("NXG Cost Sheet Finish Rate", row, "rate", 0.9)  # a test shortcut: submitted sheets are changed through a new sheet
+		draft = frappe.get_doc("NXG Product Configuration", cfg.name)
+		draft.run_method("onload")
+		self.assertTrue(all(c.finish_rate == 0.9 for c in draft.components if c.profile_role == "Frame" and c.component_kind == "Profile"))
+		approve_configuration(cfg.name)
+		locked = frappe.get_doc("NXG Product Configuration", cfg.name)
+		locked.run_method("onload")
+		self.assertTrue(all(c.finish_rate == 0.7 for c in locked.components if c.profile_role == "Frame" and c.component_kind == "Profile"))
+
 	def test_out_of_limit_size_is_an_error(self):
 		self.assertRaises(frappe.ValidationError, self._config(width_mm=5000).insert)
 

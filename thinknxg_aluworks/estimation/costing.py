@@ -233,6 +233,32 @@ def bulk_change_finish_rates(rows, finishes, mode, value=0, finish_type=None, pr
 	return out, {"changed": changed, "added": added}
 
 
+FINISH_COMPONENT_KEYS = ("colour_finish", "finish_type", "finish_rate", "finish_basis", "finish_rate_source")
+
+
+def component_finish(finish, finish_type, own_finish, role, finish_rates, sheet=None, types=None):
+	"""What the Components table of a configuration shows against one profile row.
+
+	`finish` is the configuration's colour or finish, `own_finish` the finish the profile itself carries, `finish_rates` the cost sheet's
+	{(finish, profile type): {"rate", "basis"}} as entered (in the sheet's currency). A profile with no finish at all, and a gasket or steel
+	reinforcement, show nothing. The row is found exactly as the estimate finds it, so the two always agree."""
+	blank = {k: None for k in FINISH_COMPONENT_KEYS}
+	if own_finish:
+		return {**blank, "colour_finish": own_finish, "finish_type": (types or {}).get(own_finish), "finish_rate_source": "Profile has its own finish, not charged"}
+	if not finish or role in NO_FINISH_ROLES:
+		return blank
+	out = {**blank, "colour_finish": finish, "finish_type": finish_type}
+	if finish_type == "Mill Finish":
+		return {**out, "finish_rate": 0.0, "finish_rate_source": "Mill finish, no coating charge"}
+	if not sheet:
+		return {**out, "finish_rate_source": "No cost sheet found for the company"}
+	found = finish_rate_for(finish_rates, finish, role)
+	if not found:
+		return {**out, "finish_rate_source": f"No finish rate on {sheet}"}
+	typed = (finish, role or "") in finish_rates
+	return {**out, "finish_rate": _flt(found["rate"]), "finish_basis": found["basis"], "finish_rate_source": f"{sheet}: " + (role if typed else "all profile types")}
+
+
 def finish_applies(profile_rec, role, finish, finish_rec):
 	"""A finish is charged on a profile when the configuration has one, the profile does not already carry its own
 	finish, and the profile role is one that is coated (not gaskets or steel reinforcement)."""
