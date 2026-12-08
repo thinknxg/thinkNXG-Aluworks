@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.0.6 - Delete an enquiry with its linked documents
+Enquiry > Actions > Delete with Linked Documents (System Manager, thinkNXG Administrator) cancels the submitted site surveys and cost sheets that depend on the enquiry, then deletes the openings, surveys, configurations, estimates and quotations with it. All or nothing. thinkNXG's own "Delete All" stops at the first submitted document. API: `thinknxg_aluworks.api.cleanup.delete_enquiry_with_linked`.
+
 ## 1.0.5 - Company deletion reaches every transaction
 NXG Snag and NXG Stock Reservation now carry the company of their installation job or material requirement, so thinkNXG ERP's Transaction Deletion Record removes them together with the rest of the company's data. Existing rows are filled in on migrate. Masters (product systems, profiles, finishes, rules and templates) are shared across companies and are left in place.
 

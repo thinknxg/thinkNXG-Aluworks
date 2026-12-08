@@ -47,3 +47,12 @@ class TestDemoButton(IntegrationTestCase):
 		for doctype in ("NXG Snag", "NXG Stock Reservation"):
 			field = frappe.get_meta(doctype).get_field("company")
 			self.assertTrue(field and field.options == "Company", doctype)
+
+	def test_enquiry_delete_with_linked_is_for_administrators(self):
+		from thinknxg_aluworks.api.cleanup import delete_enquiry_with_linked
+
+		frappe.set_user("Guest")
+		try:
+			self.assertRaises(frappe.PermissionError, delete_enquiry_with_linked, "x")
+		finally:
+			frappe.set_user("Administrator")

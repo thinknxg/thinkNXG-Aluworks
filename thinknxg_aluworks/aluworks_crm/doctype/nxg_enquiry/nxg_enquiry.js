@@ -47,6 +47,18 @@ frappe.ui.form.on("NXG Enquiry", {
   },
 });
 
+frappe.ui.form.on("NXG Enquiry", {
+  refresh(frm) {
+    if (frm.is_new() || !(frappe.user.has_role("System Manager") || frappe.user.has_role("thinkNXG Administrator"))) return;
+    frm.add_custom_button(__("Delete with Linked Documents"), () =>
+      frappe.confirm(
+        __("Delete {0} with its openings, surveys, configurations, estimates and quotations? Submitted ones are cancelled first. If any of them cannot be deleted, nothing is changed.", [frm.doc.name]),
+        () => frappe.call({ method: "thinknxg_aluworks.api.cleanup.delete_enquiry_with_linked", args: { enquiry: frm.doc.name }, freeze: true, freeze_message: __("Deleting...") })
+          .then(() => { frappe.show_alert({ message: __("Deleted"), indicator: "green" }); frappe.set_route("List", "NXG Enquiry"); })
+      ), __("Actions"));
+  },
+});
+
 frappe.ui.form.on("NXG Enquiry Follow Up", {
   follow_ups_add(frm, cdt, cdn) {
     frappe.model.set_value(cdt, cdn, "done_by", frappe.session.user);
