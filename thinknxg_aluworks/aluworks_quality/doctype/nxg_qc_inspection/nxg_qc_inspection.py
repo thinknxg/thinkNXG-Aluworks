@@ -44,5 +44,5 @@ class NXGQCInspection(Document):
 		self.title = f"{self.opening_ref} {self.stage} #{self.attempt or 1}"
 
 	def on_trash(self):
-		if self.status != "Open":
+		if not frappe.flags.nxg_cascade_delete and self.status != "Open":
 			frappe.throw(_("A completed inspection cannot be deleted"))

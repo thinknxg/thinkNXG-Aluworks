@@ -42,5 +42,5 @@ class NXGInstallationJob(Document):
 		service.check_job(self)
 
 	def on_trash(self):
-		if self.status not in ("Scheduled", "Cancelled"):
+		if not frappe.flags.nxg_cascade_delete and self.status not in ("Scheduled", "Cancelled"):
 			frappe.throw(_("A job that has started cannot be deleted"))

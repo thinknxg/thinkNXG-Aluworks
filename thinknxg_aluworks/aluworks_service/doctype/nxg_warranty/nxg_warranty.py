@@ -44,5 +44,5 @@ class NXGWarranty(Document):
 		service.compute_warranty(self)
 
 	def on_trash(self):
-		if frappe.db.exists("NXG Service Request", {"warranty": self.name}):
+		if not frappe.flags.nxg_cascade_delete and frappe.db.exists("NXG Service Request", {"warranty": self.name}):
 			frappe.throw(_("Service requests exist for this warranty. Void it instead of deleting."))

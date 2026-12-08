@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.0.7 - Delete with Linked Documents also removes finished work
+Enquiry > Actions > Delete with Linked Documents now removes an enquiry at any stage, up to a completed project: finished inspections, dispatched notes, started installation jobs, handed-over e-invoice records, fixed snags, released production orders and cutting plans, used offcuts and worked service requests. The thinkNXG ERP documents that came from it (Sales Order, Delivery Note, invoices, payments, purchase documents) are cancelled and deleted with their ledger entries. These guards stay in force for every ordinary delete; they are lifted only inside this action, which is for System Manager and thinkNXG Administrator, asks for confirmation and is all or nothing.
+
 ## 1.0.6 - Delete an enquiry with its linked documents
 Enquiry > Actions > Delete with Linked Documents (System Manager, thinkNXG Administrator) cancels the submitted site surveys and cost sheets that depend on the enquiry, then deletes the openings, surveys, configurations, estimates and quotations with it. All or nothing. thinkNXG's own "Delete All" stops at the first submitted document. API: `thinknxg_aluworks.api.cleanup.delete_enquiry_with_linked`.
 

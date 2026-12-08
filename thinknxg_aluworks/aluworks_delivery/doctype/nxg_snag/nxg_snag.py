@@ -53,5 +53,5 @@ class NXGSnag(Document):
 		service.refresh_job(self.installation_job)
 
 	def on_trash(self):
-		if self.status != "Open":
+		if not frappe.flags.nxg_cascade_delete and self.status != "Open":
 			frappe.throw(_("A snag that has been fixed or closed cannot be deleted"))

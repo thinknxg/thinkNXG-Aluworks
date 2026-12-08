@@ -38,5 +38,5 @@ class NXGOffcut(Document):
 		self.title = f"{self.profile} {flt(self.length_mm):g} mm"
 
 	def on_trash(self):
-		if self.status == "Used":
+		if not frappe.flags.nxg_cascade_delete and self.status == "Used":
 			frappe.throw(_("A used offcut cannot be deleted"))

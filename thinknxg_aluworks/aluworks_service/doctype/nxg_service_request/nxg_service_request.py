@@ -46,5 +46,5 @@ class NXGServiceRequest(Document):
 		service.check_request(self)
 
 	def on_trash(self):
-		if self.status not in ("Open", "Cancelled"):
+		if not frappe.flags.nxg_cascade_delete and self.status not in ("Open", "Cancelled"):
 			frappe.throw(_("A request that has been worked on cannot be deleted"))

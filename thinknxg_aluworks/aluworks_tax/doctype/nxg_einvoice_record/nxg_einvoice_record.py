@@ -36,5 +36,5 @@ class NXGEInvoiceRecord(Document):
 		self.title = f"{self.sales_invoice} e-invoice"
 
 	def on_trash(self):
-		if self.status == "Handed Over":
+		if not frappe.flags.nxg_cascade_delete and self.status == "Handed Over":
 			frappe.throw(_("A handed-over e-invoice record cannot be deleted"))

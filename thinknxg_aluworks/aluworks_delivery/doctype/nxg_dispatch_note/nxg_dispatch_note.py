@@ -44,5 +44,5 @@ class NXGDispatchNote(Document):
 		service.check_note(self)
 
 	def on_trash(self):
-		if self.status in ("Dispatched", "Delivered"):
+		if not frappe.flags.nxg_cascade_delete and self.status in ("Dispatched", "Delivered"):
 			frappe.throw(_("A {0} dispatch note cannot be deleted. Cancel it first.").format(self.status.lower()))

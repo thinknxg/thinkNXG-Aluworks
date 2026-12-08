@@ -56,3 +56,9 @@ class TestDemoButton(IntegrationTestCase):
 			self.assertRaises(frappe.PermissionError, delete_enquiry_with_linked, "x")
 		finally:
 			frappe.set_user("Administrator")
+
+	def test_cascade_flag_is_off_after_a_refused_call(self):
+		from thinknxg_aluworks.api.cleanup import delete_enquiry_with_linked
+
+		self.assertRaises(frappe.ValidationError, delete_enquiry_with_linked, "ENQ-does-not-exist")
+		self.assertFalse(frappe.flags.get("nxg_cascade_delete"))

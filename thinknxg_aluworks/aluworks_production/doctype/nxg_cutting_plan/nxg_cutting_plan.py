@@ -42,5 +42,5 @@ class NXGCuttingPlan(Document):
 	# end: auto-generated types
 
 	def on_trash(self):
-		if self.status == "Released":
+		if not frappe.flags.nxg_cascade_delete and self.status == "Released":
 			frappe.throw(_("A released cutting plan cannot be deleted. Reopen it first."))

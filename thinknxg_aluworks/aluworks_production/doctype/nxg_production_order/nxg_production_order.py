@@ -41,7 +41,7 @@ class NXGProductionOrder(Document):
 		service.check(self)
 
 	def on_trash(self):
-		if self.status in ("Released", "In Progress", "Completed"):
+		if not frappe.flags.nxg_cascade_delete and self.status in ("Released", "In Progress", "Completed"):
 			frappe.throw(_("A {0} production order cannot be deleted").format(self.status.lower()))
 		if self.cutting_plan and frappe.db.exists("NXG Cutting Plan", self.cutting_plan):
 			frappe.db.set_value("NXG Production Order", self.name, "cutting_plan", None)
