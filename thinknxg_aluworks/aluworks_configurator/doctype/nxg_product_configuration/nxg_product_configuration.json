@@ -9,6 +9,7 @@
  "engine": "InnoDB",
  "field_order": [
   "title",
+  "from_template",
   "project_opening",
   "version",
   "status",
@@ -54,6 +55,13 @@
    "label": "Title",
    "read_only": 1,
    "no_copy": 1
+  },
+  {
+   "fieldname": "from_template",
+   "fieldtype": "Data",
+   "label": "Loaded From Template",
+   "read_only": 1,
+   "description": "The saved template this configuration started from. The template is not changed by this configuration."
   },
   {
    "fieldname": "project_opening",

@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.5.0 - Reusable product configuration templates
+- New **NXG Configuration Template** (Configurator): a saved configuration with its product system, series, layout, colour / finish, glass, overall size, panel sizes and panel type changes, and the component structure (profile types, sizes, quantities, finishes and finish rates).
+- On a Product Configuration, **Template** menu: **Load Configuration Template** (pick from the saved list), **Save as New Template** and **Update Template**. Loading fills the form, shows the components calculated now and marks the configuration as loaded from the template. Change anything, then save: the usual validation, recalculation and finish rates apply, and the template is never altered.
+- On a template: **New Configuration** (create one for an opening, optionally with another size, finish or glass), **Duplicate** and **Rename**; delete and disable work as on any record. Deleting a template keeps the configurations made from it.
+- A template is checked with the configuration engine every time it is saved, so it always describes a configuration that works. If masters or calculation rules have changed since it was saved, loading tells you the components differ.
+Run `bench --site <site> migrate` to update.
+
 ## 1.4.0 - Finish rates in the configuration Components table
 - Every profile row of an NXG Product Configuration now shows its finish, finish type, finish rate, basis and where the rate came from. The rate is the newest submitted cost sheet's: the row for the profile's type if the sheet has one, otherwise the row for all types. Defaults, individual edits and bulk changes made on the sheet all flow through.
 - Profiles with no finish, and gaskets and reinforcement, show no finish rate. A profile that already carries its own finish shows that finish, marked as not charged. Mill finish shows a zero rate.

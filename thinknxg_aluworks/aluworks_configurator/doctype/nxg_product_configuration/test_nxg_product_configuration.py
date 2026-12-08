@@ -192,3 +192,85 @@ class TestNXGProductConfiguration(IntegrationTestCase):
 		out = editor_config_edit(frappe.get_doc("NXG Product Configuration", cfg.name).as_dict(), {"type": "reset_all"})
 		self.assertTrue(out["errors"])
 		self.assertNotIn("divisions", out)
+
+	def _template_payload(self, **kw):
+		cfg = self._config(**kw).insert()
+		return cfg, frappe.as_json(cfg.as_dict())
+
+	def test_save_a_template_and_load_it_into_a_new_configuration(self):
+		from thinknxg_aluworks.api import configurator as api
+
+		cfg, payload = self._template_payload(colour_finish="SAMPLE Black RAL 9005")
+		name = api.save_template(payload, "_Test Tpl Sliding", "Two panel sliding window")
+		tpl = frappe.get_doc("NXG Configuration Template", name)
+		self.assertEqual((tpl.product_system, tpl.layout_template, tpl.colour_finish, tpl.width_mm, tpl.height_mm),
+						 (cfg.product_system, cfg.layout_template, "SAMPLE Black RAL 9005", 1800, 1200))
+		self.assertEqual(len(tpl.components), len(cfg.components))
+		other = self._opening("W9", 2400, 1500)
+		loaded = frappe.get_doc("NXG Product Configuration", api.new_configuration_from_template(name, other, width_mm=2400, height_mm=1500))
+		self.assertEqual(loaded.from_template, name)
+		self.assertEqual((loaded.width_mm, loaded.height_mm, loaded.colour_finish), (2400, 1500, "SAMPLE Black RAL 9005"))
+		self.assertEqual(loaded.status, "Configured")
+		frame = lambda c: sorted(x.length_mm for x in c.components if x.profile_role == "Frame")
+		self.assertNotEqual(frame(loaded), frame(cfg))  # dimensions follow the new size
+		again = frappe.get_doc("NXG Configuration Template", name)
+		self.assertEqual((again.width_mm, again.height_mm, len(again.components)), (1800, 1200, len(cfg.components)))  # the template is untouched
+
+	def test_loading_applies_the_size_finish_and_glass_changes_and_finish_rates(self):
+		from thinknxg_aluworks.api import configurator as api
+
+		finish = "SAMPLE Black RAL 9005"
+		self._finish_sheet([{"colour_finish": finish, "rate_basis": "Per Kg", "rate": 1.5}, {"colour_finish": finish, "profile_role": "Frame", "rate_basis": "Per Metre", "rate": 0.7}])
+		cfg, payload = self._template_payload(colour_finish=finish)
+		name = api.save_template(payload, "_Test Tpl Finish")
+		res = api.get_template(name, self.opening)
+		frames = [c for c in res["components"] if c["component_kind"] == "Profile" and c["profile_role"] == "Frame"]
+		self.assertTrue(frames)
+		self.assertTrue(all(c["finish_rate"] == 0.7 and c["finish_basis"] == "Per Metre" for c in frames))
+		self.assertFalse(res["changed_since_saved"])
+		created = frappe.get_doc("NXG Product Configuration", api.new_configuration_from_template(name, self.opening, colour_finish="SAMPLE White RAL 9016"))
+		self.assertEqual(created.colour_finish, "SAMPLE White RAL 9016")
+		self.assertTrue(all(not c.finish_rate for c in created.components if c.component_kind == "Profile"))  # no rate on the sheet for this finish
+
+	def test_a_template_that_no_longer_matches_the_masters_is_flagged(self):
+		from thinknxg_aluworks.api import configurator as api
+
+		cfg, payload = self._template_payload()
+		name = api.save_template(payload, "_Test Tpl Drift")
+		row = frappe.get_doc("NXG Configuration Template", name).components[0]
+		frappe.db.set_value("NXG Configuration Component", row.name, "qty", (row.qty or 1) + 5)
+		self.assertTrue(api.get_template(name)["changed_since_saved"])
+
+	def test_template_names_updates_and_validation(self):
+		from thinknxg_aluworks.api import configurator as api
+
+		cfg, payload = self._template_payload()
+		name = api.save_template(payload, "_Test Tpl A", "first")
+		self.assertRaises(frappe.ValidationError, api.save_template, payload, name)  # a new template cannot reuse a name
+		self.assertRaises(frappe.ValidationError, api.save_template, payload, "_Test Tpl Missing", None, 1)  # nothing to update
+		changed = frappe.parse_json(payload)
+		changed["width_mm"] = 2000
+		api.save_template(frappe.as_json(changed), name, None, 1)
+		tpl = frappe.get_doc("NXG Configuration Template", name)
+		self.assertEqual((tpl.width_mm, tpl.description), (2000, "first"))
+		changed["width_mm"] = 9000  # outside the series limits
+		self.assertRaises(frappe.ValidationError, api.save_template, frappe.as_json(changed), name, None, 1)
+		self.assertEqual(frappe.db.get_value("NXG Configuration Template", name, "width_mm"), 2000)
+
+	def test_duplicate_rename_delete_and_disable(self):
+		from thinknxg_aluworks.api import configurator as api
+
+		cfg, payload = self._template_payload()
+		name = api.save_template(payload, "_Test Tpl B")
+		copy = api.duplicate_template(name, "_Test Tpl B Copy")
+		self.assertEqual(len(frappe.get_doc("NXG Configuration Template", copy).components), len(cfg.components))
+		self.assertRaises(frappe.ValidationError, api.duplicate_template, name, copy)
+		renamed = api.rename_template(copy, "_Test Tpl B Renamed")
+		self.assertEqual(renamed, "_Test Tpl B Renamed")
+		self.assertFalse(frappe.db.exists("NXG Configuration Template", copy))
+		made = api.new_configuration_from_template(renamed, self.opening)
+		frappe.delete_doc("NXG Configuration Template", renamed)
+		self.assertFalse(frappe.db.exists("NXG Configuration Template", renamed))
+		self.assertEqual(frappe.db.get_value("NXG Product Configuration", made, "from_template"), renamed)  # the configuration it made is kept
+		frappe.db.set_value("NXG Configuration Template", name, "disabled", 1)
+		self.assertRaises(frappe.ValidationError, api.get_template, name)

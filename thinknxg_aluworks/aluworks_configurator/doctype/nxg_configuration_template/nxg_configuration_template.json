@@ -1,0 +1,405 @@
+{
+ "actions": [],
+ "allow_import": 1,
+ "allow_rename": 1,
+ "creation": "2026-12-07 10:00:00.000000",
+ "description": "A saved product configuration that can be loaded into new configurations: system, series, layout, finish, glass, size, panel sizes and the component structure.",
+ "doctype": "DocType",
+ "document_type": "Document",
+ "engine": "InnoDB",
+ "field_order": [
+  "template_name",
+  "disabled",
+  "ct_cb1",
+  "company",
+  "material_technology",
+  "description",
+  "ct_prod",
+  "product_system",
+  "product_series",
+  "layout_template",
+  "ct_cb2",
+  "colour_finish",
+  "glass_specification",
+  "ct_size",
+  "width_mm",
+  "height_mm",
+  "ct_cb3",
+  "divisions",
+  "ct_over",
+  "panel_overrides",
+  "ct_comp",
+  "components",
+  "ct_src",
+  "source_configuration",
+  "saved_by",
+  "saved_on"
+ ],
+ "fields": [
+  {
+   "fieldname": "template_name",
+   "fieldtype": "Data",
+   "label": "Template Name",
+   "reqd": 1,
+   "unique": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "disabled",
+   "fieldtype": "Check",
+   "label": "Disabled",
+   "default": "0"
+  },
+  {
+   "fieldname": "ct_cb1",
+   "fieldtype": "Column Break",
+   "label": ""
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "options": "Company",
+   "description": "Finish rates in the component list come from this company's cost sheet, unless a template is loaded into an opening, which uses the opening's company."
+  },
+  {
+   "fieldname": "material_technology",
+   "fieldtype": "Data",
+   "label": "Technology",
+   "fetch_from": "product_system.material_technology",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "description",
+   "fieldtype": "Small Text",
+   "label": "Description"
+  },
+  {
+   "fieldname": "ct_prod",
+   "fieldtype": "Section Break",
+   "label": "Product"
+  },
+  {
+   "fieldname": "product_system",
+   "fieldtype": "Link",
+   "label": "Product System",
+   "options": "NXG Product System",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "product_series",
+   "fieldtype": "Link",
+   "label": "Product Series",
+   "options": "NXG Product Series",
+   "reqd": 1
+  },
+  {
+   "fieldname": "layout_template",
+   "fieldtype": "Link",
+   "label": "Layout Template",
+   "options": "NXG Layout Template",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "ct_cb2",
+   "fieldtype": "Column Break",
+   "label": ""
+  },
+  {
+   "fieldname": "colour_finish",
+   "fieldtype": "Link",
+   "label": "Colour / Finish",
+   "options": "NXG Colour Finish"
+  },
+  {
+   "fieldname": "glass_specification",
+   "fieldtype": "Link",
+   "label": "Glass Specification",
+   "options": "NXG Glass Specification"
+  },
+  {
+   "fieldname": "ct_size",
+   "fieldtype": "Section Break",
+   "label": "Size (mm)"
+  },
+  {
+   "fieldname": "width_mm",
+   "fieldtype": "Float",
+   "label": "Overall Width",
+   "reqd": 1,
+   "non_negative": 1,
+   "precision": "1",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "height_mm",
+   "fieldtype": "Float",
+   "label": "Overall Height",
+   "reqd": 1,
+   "non_negative": 1,
+   "precision": "1",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "ct_cb3",
+   "fieldtype": "Column Break",
+   "label": ""
+  },
+  {
+   "fieldname": "divisions",
+   "fieldtype": "Table",
+   "label": "Panel Sizes",
+   "options": "NXG Configuration Division"
+  },
+  {
+   "fieldname": "ct_over",
+   "fieldtype": "Section Break",
+   "label": "Panel Type Changes",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "panel_overrides",
+   "fieldtype": "Table",
+   "label": "Panel Type Changes",
+   "options": "NXG Configuration Panel"
+  },
+  {
+   "fieldname": "ct_comp",
+   "fieldtype": "Section Break",
+   "label": "Components"
+  },
+  {
+   "fieldname": "components",
+   "fieldtype": "Table",
+   "label": "Components",
+   "options": "NXG Configuration Component",
+   "read_only": 1,
+   "description": "The component structure saved with the template. It is recalculated whenever the template is saved or loaded, so a loaded configuration always follows the current masters, rules and finish rates."
+  },
+  {
+   "fieldname": "ct_src",
+   "fieldtype": "Section Break",
+   "label": "Saved",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "source_configuration",
+   "fieldtype": "Data",
+   "label": "Saved From Configuration",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "saved_by",
+   "fieldtype": "Link",
+   "label": "Saved By",
+   "options": "User",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "saved_on",
+   "fieldtype": "Datetime",
+   "label": "Saved On",
+   "read_only": 1,
+   "no_copy": 1
+  }
+ ],
+ "icon": "copy",
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-07 10:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Aluworks Configurator",
+ "name": "NXG Configuration Template",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "report": 1,
+   "share": 1,
+   "role": "System Manager",
+   "permlevel": 0
+  },
+  {
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "report": 1,
+   "share": 1,
+   "role": "thinkNXG Administrator",
+   "permlevel": 0,
+   "import": 1
+  },
+  {
+   "role": "Design Engineer",
+   "permlevel": 0,
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "report": 1,
+   "share": 1,
+   "delete": 1
+  },
+  {
+   "role": "Estimation Engineer",
+   "permlevel": 0,
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "report": 1,
+   "share": 1
+  },
+  {
+   "role": "Sales Executive",
+   "permlevel": 0,
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1
+  },
+  {
+   "role": "Sales Manager",
+   "permlevel": 0,
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1
+  },
+  {
+   "role": "Survey Engineer",
+   "permlevel": 0,
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1
+  },
+  {
+   "role": "Costing Manager",
+   "permlevel": 0,
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1
+  },
+  {
+   "role": "Purchase Manager",
+   "permlevel": 0,
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1
+  },
+  {
+   "role": "Store Manager",
+   "permlevel": 0,
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1
+  },
+  {
+   "role": "Production Planner",
+   "permlevel": 0,
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1
+  },
+  {
+   "role": "Machine Operator",
+   "permlevel": 0,
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1
+  },
+  {
+   "role": "Production Supervisor",
+   "permlevel": 0,
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1
+  },
+  {
+   "role": "Quality Inspector",
+   "permlevel": 0,
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1
+  },
+  {
+   "role": "Project Manager",
+   "permlevel": 0,
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1
+  },
+  {
+   "role": "Installation Supervisor",
+   "permlevel": 0,
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1
+  },
+  {
+   "role": "Service Engineer",
+   "permlevel": 0,
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1
+  },
+  {
+   "role": "Accounts User",
+   "permlevel": 0,
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1
+  },
+  {
+   "role": "Management User",
+   "permlevel": 0,
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1,
+ "autoname": "field:template_name",
+ "naming_rule": "By fieldname",
+ "title_field": "template_name",
+ "search_fields": "template_name,product_system,layout_template,description",
+ "show_title_field_in_link": 0,
+ "quick_entry": 0,
+ "show_name_in_global_search": 1
+}

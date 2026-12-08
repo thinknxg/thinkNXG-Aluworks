@@ -176,3 +176,13 @@ bench --site <site> run-tests --app thinknxg_aluworks   # 61 integration tests
 ## 13. What comes next
 
 Phase 4 (Estimation, BOQ and costing) consumes approved configurations: quantity from the opening, wastage from settings, rates per company and currency on Cost Sheets.
+
+
+## Configuration templates (1.5.0)
+
+1. Configure an opening, then **Template > Save as New Template**. Give it a name and a description. **Update Template** replaces an existing one; to save under another name, use Save as New Template again.
+2. On a new configuration choose **Template > Load Configuration Template**, pick a template from the list and press Load. The system, series, layout, finish, glass, size, panel sizes and components are filled in.
+3. Adjust the size, finish, glass or anything else. The components, quantities and finish rates are recalculated from the new inputs; saving applies the normal validation.
+4. On the template itself: **New Configuration** (for an opening), **Duplicate**, **Rename**, or disable/delete it.
+
+The components saved in a template are a record of the structure at the time. They are always recalculated on load, so a loaded configuration follows today's masters, rules and cost sheet rates.

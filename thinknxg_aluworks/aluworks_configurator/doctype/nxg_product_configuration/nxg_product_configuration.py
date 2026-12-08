@@ -24,6 +24,7 @@ class NXGProductConfiguration(Document):
 		from frappe.types import DF
 
 		title: DF.Data | None
+		from_template: DF.Data | None
 		project_opening: DF.Link
 		version: DF.Int
 		status: Literal["Draft", "Configured", "Approved", "Superseded"] | None

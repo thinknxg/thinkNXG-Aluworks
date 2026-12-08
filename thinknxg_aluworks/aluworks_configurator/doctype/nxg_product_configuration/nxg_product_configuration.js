@@ -165,3 +165,87 @@ frappe.ui.form.on("NXG Configuration Panel", {
   col_no(frm) { frm.nxg_preview(); },
   panel_type(frm) { frm.nxg_preview(); },
 });
+
+function nxg_tpl_html(rows) {
+  if (!rows.length) return `<p class="text-muted">${__("No templates saved yet.")}</p>`;
+  return `<div style="max-height:220px;overflow:auto">` + rows.map((t) =>
+    `<div class="nxg-tpl-row" data-name="${frappe.utils.escape_html(t.name)}" style="padding:6px 8px;border-bottom:1px solid var(--border-color);cursor:pointer">
+       <b>${frappe.utils.escape_html(t.name)}</b> <span class="text-muted">${frappe.utils.escape_html(t.product_system || "")} · ${frappe.utils.escape_html(t.layout_template || "")} · ${t.width_mm || ""} x ${t.height_mm || ""}</span>
+       <div class="text-muted small">${frappe.utils.escape_html(t.description || "")}</div></div>`).join("") + `</div>`;
+}
+
+function nxg_tpl_load(frm, template) {
+  return frappe.call({ method: "thinknxg_aluworks.api.configurator.get_template", args: { template: template, project_opening: frm.doc.project_opening }, freeze: true }).then((r) => {
+    const res = r.message || {};
+    if ((res.errors || []).length) { frappe.msgprint({ title: __("Template cannot be loaded"), message: res.errors.join("<br>"), indicator: "red" }); return; }
+    Object.keys(res.values).forEach((k) => { frm.doc[k] = res.values[k]; frm.refresh_field(k); });
+    frm.doc.from_template = template;
+    frm.refresh_field("from_template");
+    nxg_cfg_apply(frm, { divisions: res.divisions, panel_overrides: res.panel_overrides });
+    frm.clear_table("components");
+    (res.components || []).forEach((c) => frm.add_child("components", c));
+    frm.refresh_field("components");
+    frm.events.load_technology(frm);
+    frm.dirty();
+    frm.nxg_preview();
+    frappe.show_alert({ message: __("Template {0} loaded. Change anything you need, then save.", [template]), indicator: "green" });
+    if (res.changed_since_saved) frappe.msgprint({ title: __("Template has changed"), message: __("The masters or calculation rules have changed since this template was saved, so the components below differ from the saved ones. They are the ones that will be saved with this configuration."), indicator: "orange" });
+  });
+}
+
+function nxg_tpl_payload(frm) {
+  const d = nxg_cfg_payload(frm);
+  return d;
+}
+
+function nxg_tpl_load_dialog(frm) {
+  frappe.db.get_list("NXG Configuration Template", { filters: { disabled: 0 }, fields: ["name", "description", "product_system", "layout_template", "width_mm", "height_mm"], order_by: "modified desc", limit: 200 }).then((rows) => {
+    const d = new frappe.ui.Dialog({
+      title: __("Load Configuration Template"),
+      fields: [
+        { fieldname: "template", fieldtype: "Link", label: __("Template"), options: "NXG Configuration Template", reqd: 1, get_query: () => ({ filters: { disabled: 0 } }) },
+        { fieldname: "list", fieldtype: "HTML" },
+      ],
+      primary_action_label: __("Load"),
+      primary_action(v) {
+        d.hide();
+        const go = () => nxg_tpl_load(frm, v.template);
+        if (frm.is_new() && !frm.doc.product_system) go();
+        else frappe.confirm(__("This replaces the system, series, layout, finish, glass, size, panel sizes and components on this form. The template itself is not changed. Continue?"), go);
+      },
+    });
+    d.fields_dict.list.$wrapper.html(nxg_tpl_html(rows));
+    d.fields_dict.list.$wrapper.on("click", ".nxg-tpl-row", function () { d.set_value("template", this.dataset.name); });
+    d.show();
+  });
+}
+
+function nxg_tpl_save_dialog(frm, update) {
+  const d = new frappe.ui.Dialog({
+    title: update ? __("Update Template") : __("Save as New Template"),
+    fields: update
+      ? [{ fieldname: "template", fieldtype: "Link", label: __("Template to replace"), options: "NXG Configuration Template", reqd: 1, default: frm.doc.from_template },
+         { fieldname: "description", fieldtype: "Small Text", label: __("Description"), description: __("Leave blank to keep the current description") }]
+      : [{ fieldname: "template", fieldtype: "Data", label: __("Template Name"), reqd: 1 }, { fieldname: "description", fieldtype: "Small Text", label: __("Description") }],
+    primary_action_label: update ? __("Update") : __("Save"),
+    primary_action(v) {
+      const run = () => frappe.call({
+        method: "thinknxg_aluworks.api.configurator.save_template",
+        args: { doc: nxg_tpl_payload(frm), template_name: v.template, description: v.description || null, update: update ? 1 : 0 }, freeze: true,
+      }).then((r) => { d.hide(); frappe.show_alert({ message: __("Template {0} saved", [r.message]), indicator: "green" }); });
+      if (update) frappe.confirm(__("Replace the saved template {0} with this configuration?", [v.template]), run); else run();
+    },
+  });
+  d.show();
+}
+
+frappe.ui.form.on("NXG Product Configuration", {
+  refresh(frm) {
+    const editable = frm.is_new() || ["Draft", "Configured"].includes(frm.doc.status || "Draft");
+    if (editable) frm.add_custom_button(__("Load Configuration Template"), () => nxg_tpl_load_dialog(frm), __("Template"));
+    if (frm.doc.product_system && frm.doc.product_series && frm.doc.layout_template && frm.doc.width_mm && frm.doc.height_mm) {
+      frm.add_custom_button(__("Save as New Template"), () => nxg_tpl_save_dialog(frm, false), __("Template"));
+      frm.add_custom_button(__("Update Template"), () => nxg_tpl_save_dialog(frm, true), __("Template"));
+    }
+  },
+});

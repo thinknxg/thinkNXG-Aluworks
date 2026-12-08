@@ -161,3 +161,118 @@ def _bulk_job(user, openings, **args):
 	frappe.publish_realtime(
 		"msgprint", _("Configurations: {0} created, {1} skipped").format(len(out["created"]), len(out["skipped"])), user=user
 	)
+
+
+# ---------------------------------------------------------------- reusable configuration templates
+from frappe.utils import cint, flt  # noqa: E402
+
+TEMPLATE = "NXG Configuration Template"
+TEMPLATE_INPUTS = ("product_system", "product_series", "layout_template", "colour_finish", "glass_specification", "width_mm", "height_mm")
+
+
+def _rows(rows, keys):
+	return [{k: r.get(k) for k in keys} for r in rows or [] if all(r.get(k) not in (None, "", 0) for k in keys)]
+
+
+def _fill_template(tpl, data, description=None):
+	for key in TEMPLATE_INPUTS:
+		tpl.set(key, data.get(key))
+	tpl.company = data.get("company")
+	tpl.set("divisions", _rows(data.get("divisions"), ("axis", "index", "size_mm")))
+	tpl.set("panel_overrides", _rows(data.get("panel_overrides"), ("row_no", "col_no", "panel_type")))
+	if description is not None:
+		tpl.description = description
+	source = data.get("name")
+	tpl.source_configuration = source if source and frappe.db.exists("NXG Product Configuration", source) else None
+
+
+def _signature(components):
+	return sorted(
+		(c.get("element") or "", c.get("panel_no") or 0, c.get("profile") or c.get("hardware") or c.get("item") or "", round(flt(c.get("qty")), 3),
+		 round(flt(c.get("length_mm")), 1), round(flt(c.get("width_mm")), 1), round(flt(c.get("height_mm")), 1))
+		for c in components
+	)
+
+
+@frappe.whitelist()
+def save_template(doc, template_name, description=None, update=0):
+	"""Save a configuration form as a reusable template (`update=1` replaces an existing one). The configuration is checked first."""
+	data = frappe.parse_json(doc) if isinstance(doc, str) else doc
+	name = (template_name or "").strip()
+	if not name:
+		frappe.throw(_("Give the template a name"))
+	exists = frappe.db.exists(TEMPLATE, name)
+	if cint(update):
+		if not exists:
+			frappe.throw(_("Template {0} does not exist").format(name))
+		tpl = frappe.get_doc(TEMPLATE, name)
+		tpl.check_permission("write")
+	else:
+		if exists:
+			frappe.throw(_("Template {0} already exists. Choose Update Template to replace it, or use another name.").format(name))
+		frappe.has_permission(TEMPLATE, "create", throw=True)
+		tpl = frappe.new_doc(TEMPLATE)
+		tpl.template_name = name
+	_fill_template(tpl, data, description)
+	tpl.save() if exists else tpl.insert()
+	return tpl.name
+
+
+@frappe.whitelist()
+def get_template(template, project_opening=None):
+	"""Everything a form needs to load a template: the inputs, the panel sizes and type changes, and the components calculated now
+	(so finish rates and any master changes are current). Nothing is saved and the template is not changed."""
+	tpl = frappe.get_doc(TEMPLATE, template)
+	tpl.check_permission("read")
+	if tpl.disabled:
+		frappe.throw(_("Template {0} is disabled").format(template))
+	values = {k: tpl.get(k) for k in TEMPLATE_INPUTS}
+	divisions = [{"axis": d.axis, "index": d.index, "size_mm": d.size_mm} for d in tpl.divisions]
+	overrides = [{"row_no": p.row_no, "col_no": p.col_no, "panel_type": p.panel_type} for p in tpl.panel_overrides]
+	company = frappe.db.get_value("NXG Project Opening", project_opening, "company") if project_opening else tpl.company
+	result = run_configuration({**values, "company": company, "project_opening": project_opening, "divisions": divisions, "panel_overrides": overrides})
+	return {
+		"values": values, "divisions": divisions, "panel_overrides": overrides, "components": result["components"], "errors": result["errors"],
+		"warnings": result["warnings"], "description": tpl.description,
+		"changed_since_saved": _signature(result["components"]) != _signature([c.as_dict() for c in tpl.components]) if not result["errors"] else False,
+	}
+
+
+@frappe.whitelist()
+def new_configuration_from_template(template, project_opening, width_mm=None, height_mm=None, colour_finish=None, glass_specification=None):
+	"""Create a new configuration of an opening from a template. The template is not changed; size, finish and glass can be overridden."""
+	frappe.has_permission("NXG Product Configuration", "create", throw=True)
+	res = get_template(template, project_opening)
+	if res["errors"]:
+		frappe.throw("<br>".join(res["errors"]))
+	values = dict(res["values"])
+	for key, value in (("width_mm", width_mm), ("height_mm", height_mm), ("colour_finish", colour_finish), ("glass_specification", glass_specification)):
+		if value not in (None, ""):
+			values[key] = value
+	doc = frappe.get_doc({"doctype": "NXG Product Configuration", "project_opening": project_opening, "from_template": template, **values,
+						  "divisions": res["divisions"], "panel_overrides": res["panel_overrides"]})
+	doc.insert()
+	return doc.name
+
+
+@frappe.whitelist()
+def duplicate_template(template, new_name):
+	src = frappe.get_doc(TEMPLATE, template)
+	src.check_permission("read")
+	frappe.has_permission(TEMPLATE, "create", throw=True)
+	new_name = (new_name or "").strip()
+	if not new_name or frappe.db.exists(TEMPLATE, new_name):
+		frappe.throw(_("Choose a new name that is not already used"))
+	doc = frappe.copy_doc(src)
+	doc.template_name = new_name
+	doc.insert()
+	return doc.name
+
+
+@frappe.whitelist()
+def rename_template(template, new_name):
+	frappe.has_permission(TEMPLATE, "write", template, throw=True)
+	new_name = (new_name or "").strip()
+	if not new_name or frappe.db.exists(TEMPLATE, new_name):
+		frappe.throw(_("Choose a new name that is not already used"))
+	return frappe.rename_doc(TEMPLATE, template, new_name)

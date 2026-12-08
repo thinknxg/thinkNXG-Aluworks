@@ -22,6 +22,7 @@ Generated from the shipped DocType JSON. R read, W write, C create, D delete, S 
 
 | DocType | Module | Rights |
 |---|---|---|
+| NXG Configuration Template | Aluworks Configurator | R |
 | NXG Product Configuration | Aluworks Configurator | R |
 | NXG Dispatch Note | Aluworks Delivery | R |
 | NXG Installation Job | Aluworks Delivery | R |
@@ -55,6 +56,7 @@ Generated from the shipped DocType JSON. R read, W write, C create, D delete, S 
 
 | DocType | Module | Rights |
 |---|---|---|
+| NXG Configuration Template | Aluworks Configurator | R |
 | NXG Product Configuration | Aluworks Configurator | R |
 | NXG Enquiry | Aluworks CRM | R |
 | NXG Dispatch Note | Aluworks Delivery | R |
@@ -91,6 +93,7 @@ Generated from the shipped DocType JSON. R read, W write, C create, D delete, S 
 
 | DocType | Module | Rights |
 |---|---|---|
+| NXG Configuration Template | Aluworks Configurator | RWCD |
 | NXG Product Configuration | Aluworks Configurator | RWCD |
 | NXG Enquiry | Aluworks CRM | R |
 | NXG Aluworks Settings | Aluworks Foundation | R |
@@ -109,6 +112,7 @@ Generated from the shipped DocType JSON. R read, W write, C create, D delete, S 
 
 | DocType | Module | Rights |
 |---|---|---|
+| NXG Configuration Template | Aluworks Configurator | RWC |
 | NXG Product Configuration | Aluworks Configurator | RWC |
 | NXG Enquiry | Aluworks CRM | R |
 | NXG Cost Sheet | Aluworks Estimation | R |
@@ -130,6 +134,7 @@ Generated from the shipped DocType JSON. R read, W write, C create, D delete, S 
 
 | DocType | Module | Rights |
 |---|---|---|
+| NXG Configuration Template | Aluworks Configurator | R |
 | NXG Product Configuration | Aluworks Configurator | R |
 | NXG Dispatch Note | Aluworks Delivery | R |
 | NXG Installation Job | Aluworks Delivery | RWC |
@@ -160,6 +165,7 @@ Generated from the shipped DocType JSON. R read, W write, C create, D delete, S 
 
 | DocType | Module | Rights |
 |---|---|---|
+| NXG Configuration Template | Aluworks Configurator | R |
 | NXG Product Configuration | Aluworks Configurator | R |
 | NXG Dispatch Note | Aluworks Delivery | R |
 | NXG Installation Job | Aluworks Delivery | R |
@@ -188,6 +194,7 @@ Generated from the shipped DocType JSON. R read, W write, C create, D delete, S 
 
 | DocType | Module | Rights |
 |---|---|---|
+| NXG Configuration Template | Aluworks Configurator | R |
 | NXG Product Configuration | Aluworks Configurator | R |
 | NXG Enquiry | Aluworks CRM | R |
 | NXG Dispatch Note | Aluworks Delivery | R |
@@ -224,6 +231,7 @@ Generated from the shipped DocType JSON. R read, W write, C create, D delete, S 
 
 | DocType | Module | Rights |
 |---|---|---|
+| NXG Configuration Template | Aluworks Configurator | R |
 | NXG Product Configuration | Aluworks Configurator | R |
 | NXG Dispatch Note | Aluworks Delivery | RWC |
 | NXG Installation Job | Aluworks Delivery | R |
@@ -256,6 +264,7 @@ Generated from the shipped DocType JSON. R read, W write, C create, D delete, S 
 
 | DocType | Module | Rights |
 |---|---|---|
+| NXG Configuration Template | Aluworks Configurator | R |
 | NXG Product Configuration | Aluworks Configurator | R |
 | NXG Dispatch Note | Aluworks Delivery | R |
 | NXG Installation Job | Aluworks Delivery | R |
@@ -288,6 +297,7 @@ Generated from the shipped DocType JSON. R read, W write, C create, D delete, S 
 
 | DocType | Module | Rights |
 |---|---|---|
+| NXG Configuration Template | Aluworks Configurator | R |
 | NXG Product Configuration | Aluworks Configurator | R |
 | NXG Enquiry | Aluworks CRM | R |
 | NXG Dispatch Note | Aluworks Delivery | RWC |
@@ -322,6 +332,7 @@ Generated from the shipped DocType JSON. R read, W write, C create, D delete, S 
 
 | DocType | Module | Rights |
 |---|---|---|
+| NXG Configuration Template | Aluworks Configurator | R |
 | NXG Product Configuration | Aluworks Configurator | R |
 | NXG Cost Sheet | Aluworks Estimation | RWCDSX |
 | NXG Estimate | Aluworks Estimation | R |
@@ -346,6 +357,7 @@ Generated from the shipped DocType JSON. R read, W write, C create, D delete, S 
 
 | DocType | Module | Rights |
 |---|---|---|
+| NXG Configuration Template | Aluworks Configurator | R |
 | NXG Product Configuration | Aluworks Configurator | R |
 | NXG Dispatch Note | Aluworks Delivery | R |
 | NXG Installation Job | Aluworks Delivery | R |
@@ -374,6 +386,7 @@ Generated from the shipped DocType JSON. R read, W write, C create, D delete, S 
 
 | DocType | Module | Rights |
 |---|---|---|
+| NXG Configuration Template | Aluworks Configurator | R |
 | NXG Product Configuration | Aluworks Configurator | R |
 | NXG Enquiry | Aluworks CRM | RWC |
 | NXG Dispatch Note | Aluworks Delivery | R |
@@ -408,6 +421,7 @@ Generated from the shipped DocType JSON. R read, W write, C create, D delete, S 
 
 | DocType | Module | Rights |
 |---|---|---|
+| NXG Configuration Template | Aluworks Configurator | R |
 | NXG Product Configuration | Aluworks Configurator | R |
 | NXG Enquiry | Aluworks CRM | RWCD |
 | NXG Dispatch Note | Aluworks Delivery | R |
@@ -443,6 +457,7 @@ Generated from the shipped DocType JSON. R read, W write, C create, D delete, S 
 
 | DocType | Module | Rights |
 |---|---|---|
+| NXG Configuration Template | Aluworks Configurator | R |
 | NXG Product Configuration | Aluworks Configurator | R |
 | NXG Dispatch Note | Aluworks Delivery | R |
 | NXG Installation Job | Aluworks Delivery | R |
@@ -468,6 +483,7 @@ Generated from the shipped DocType JSON. R read, W write, C create, D delete, S 
 
 | DocType | Module | Rights |
 |---|---|---|
+| NXG Configuration Template | Aluworks Configurator | R |
 | NXG Product Configuration | Aluworks Configurator | R |
 | NXG Dispatch Note | Aluworks Delivery | RWC |
 | NXG Installation Job | Aluworks Delivery | R |
@@ -498,6 +514,7 @@ Generated from the shipped DocType JSON. R read, W write, C create, D delete, S 
 
 | DocType | Module | Rights |
 |---|---|---|
+| NXG Configuration Template | Aluworks Configurator | R |
 | NXG Product Configuration | Aluworks Configurator | R |
 | NXG Enquiry | Aluworks CRM | R |
 | NXG Aluworks Settings | Aluworks Foundation | R |
@@ -516,6 +533,7 @@ Generated from the shipped DocType JSON. R read, W write, C create, D delete, S 
 
 | DocType | Module | Rights |
 |---|---|---|
+| NXG Configuration Template | Aluworks Configurator | RWCD |
 | NXG Product Configuration | Aluworks Configurator | RWCD |
 | NXG Enquiry | Aluworks CRM | RWCD |
 | NXG Dispatch Note | Aluworks Delivery | RWCD |
@@ -552,6 +570,7 @@ Generated from the shipped DocType JSON. R read, W write, C create, D delete, S 
 
 | DocType | Module | Rights |
 |---|---|---|
+| NXG Configuration Template | Aluworks Configurator | RWCD |
 | NXG Product Configuration | Aluworks Configurator | RWCD |
 | NXG Enquiry | Aluworks CRM | RWCD |
 | NXG Dispatch Note | Aluworks Delivery | RWCD |
