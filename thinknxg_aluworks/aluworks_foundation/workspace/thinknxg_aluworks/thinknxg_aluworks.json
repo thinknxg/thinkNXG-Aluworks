@@ -470,7 +470,7 @@
    "hidden": 0,
    "is_query_report": 0,
    "label": "Reports",
-   "link_count": 9,
+   "link_count": 10,
    "onboard": 0,
    "type": "Card Break"
   },
@@ -560,6 +560,16 @@
    "label": "Estimate Revision Comparison",
    "link_count": 0,
    "link_to": "NXG Estimate Revision Comparison",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Finished Goods Stock",
+   "link_count": 0,
+   "link_to": "NXG Finished Goods Stock",
    "link_type": "Report",
    "onboard": 0,
    "type": "Link"

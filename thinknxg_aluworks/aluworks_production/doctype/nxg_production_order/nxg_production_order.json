@@ -29,6 +29,9 @@
   "issue_warehouse",
   "prd_cb3",
   "stock_entry",
+  "wip_warehouse",
+  "prd_fg",
+  "fg_warehouse",
   "prd_notes",
   "notes"
  ],
@@ -177,6 +180,25 @@
    "options": "Stock Entry",
    "read_only": 1,
    "no_copy": 1
+  },
+  {
+   "fieldname": "wip_warehouse",
+   "fieldtype": "Link",
+   "label": "Work in Progress Warehouse",
+   "options": "Warehouse",
+   "description": "Optional. When set, Issue Stock transfers the materials here instead of expensing them, so the cost moves into the finished goods."
+  },
+  {
+   "fieldname": "prd_fg",
+   "fieldtype": "Section Break",
+   "label": "Finished Goods"
+  },
+  {
+   "fieldname": "fg_warehouse",
+   "fieldtype": "Link",
+   "label": "Finished Goods Warehouse",
+   "options": "Warehouse",
+   "description": "Where the finished openings are received into stock once every opening is Ready."
   },
   {
    "fieldname": "prd_notes",

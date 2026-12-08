@@ -67,3 +67,10 @@ def cancel_order(order):
 	doc = _doc(order)
 	service.cancel_order(doc)
 	return doc.status
+
+
+@frappe.whitelist()
+def receive_finished_goods(order):
+	"""Draft the Manufacture stock entries that put the finished openings into stock. Returns their names."""
+	doc = _doc(order)
+	return {"stock_entries": service.receive_finished_goods(doc)}

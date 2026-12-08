@@ -45,3 +45,38 @@ def stage_change_problem(old, new, supervisor):
 
 def started(openings):
 	return any((o.get("stage") or "Pending") != "Pending" for o in openings)
+
+
+# ---------------------------------------------------------------- finished goods (v1.2.0)
+def finished_item_code(sales_order, opening_ref):
+	"""The stock item of one opening of one Sales Order, for example FG-SAL-ORD-2026-00012-W01."""
+	import re
+
+	clean = re.sub(r"[^A-Za-z0-9]+", "-", f"{sales_order}-{opening_ref}").strip("-")
+	return f"FG-{clean}"[:140]
+
+
+def allocate(total, weights, places=6):
+	"""Split `total` in proportion to `weights`. The parts add up to the total exactly: the last part takes the rounding remainder."""
+	weights = [max(float(w or 0), 0.0) for w in weights]
+	if not weights:
+		return []
+	basis = sum(weights)
+	if basis <= 0:
+		weights, basis = [1.0] * len(weights), float(len(weights))
+	parts, given = [], 0.0
+	for i, w in enumerate(weights):
+		part = round(total - given, places) if i == len(weights) - 1 else round(total * w / basis, places)
+		parts.append(part)
+		given += part
+	return parts
+
+
+def allocate_materials(materials, weights, places=6):
+	"""`materials` is a list of (item, uom, qty). Returns, for each weight, the list of (item, uom, qty) that opening takes. Zero quantities are left out."""
+	shares = [[] for _ in weights]
+	for item, uom, qty in materials:
+		for i, part in enumerate(allocate(qty, weights, places)):
+			if part > 0:
+				shares[i].append((item, uom, part))
+	return shares

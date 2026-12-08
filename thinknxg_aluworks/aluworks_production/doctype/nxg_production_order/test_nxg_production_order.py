@@ -374,3 +374,124 @@ class TestNXGProductionOrder(IntegrationTestCase):
 
 	def test_sales_order_button_script_is_published(self):
 		self.assertIn("create_production_order", open(frappe.get_app_path("thinknxg_aluworks", "public", "js", "sales_order.js")).read())
+
+	def _stage_all_ready(self, doc):
+		for row in doc.openings:
+			row.stage = "Ready"
+		doc.flags.ignore_permissions = True
+		doc.save()
+		doc.reload()
+		return doc
+
+	def _reserve(self, order, quantity=6):
+		from thinknxg_aluworks.api.procurement import create_requirement
+
+		requirement = create_requirement(order)
+		item = frappe.db.get_value("NXG Requirement Item", {"parent": requirement}, "item")
+		frappe.db.set_value("Item", item, "valuation_rate", 10)
+		frappe.get_doc({
+			"doctype": "NXG Stock Reservation", "title": "t", "requirement": requirement, "requirement_line": "x", "sales_order": order, "item": item,
+			"uom": frappe.db.get_value("Item", item, "stock_uom"), "quantity": quantity, "status": "Active",
+		}).insert()
+		return requirement, item
+
+	def _ready_order(self, quantity, **fields):
+		order = self._order()
+		frappe.db.set_value("Sales Order", order, "docstatus", 1)
+		requirement, item = self._reserve(order, quantity)
+		doc = self._production_for(order)
+		doc.db_set("status", "Released")
+		doc.reload()
+		for key, value in fields.items():
+			doc.set(key, value)
+		doc.flags.ignore_permissions = True
+		doc.save()
+		return doc, requirement, item
+
+	def test_finished_goods_make_one_manufacture_entry_per_opening(self):
+		from thinknxg_aluworks.production import service
+
+		warehouse = self._warehouse()
+		doc, requirement, item = self._ready_order(6, issue_warehouse=warehouse, fg_warehouse=warehouse)
+		self.assertEqual(doc.requirement, requirement)
+		self.assertRaises(frappe.ValidationError, service.receive_finished_goods, doc)  # the openings are not Ready
+		self._stage_all_ready(doc)
+		self.assertEqual(doc.status, "Completed")
+		made = service.receive_finished_goods(doc)
+		self.assertEqual(len(made), len([r for r in doc.openings if r.quantity]))
+		total = 0
+		for name, row in zip(made, doc.openings):
+			entry = frappe.get_doc("Stock Entry", name)
+			self.assertEqual(entry.purpose, "Manufacture")
+			finished = [i for i in entry.items if i.is_finished_item]
+			self.assertEqual(len(finished), 1)
+			self.assertEqual(finished[0].item_code, row.finished_item)
+			self.assertEqual(finished[0].qty, row.quantity)
+			self.assertEqual(finished[0].t_warehouse, warehouse)
+			self.assertEqual(frappe.db.get_value("Item", row.finished_item, "is_stock_item"), 1)
+			total += sum(i.qty for i in entry.items if i.item_code == item)
+		self.assertAlmostEqual(total, 6, places=5)
+		doc.reload()
+		self.assertTrue(all(r.finished_entry for r in doc.openings))
+		self.assertRaises(frappe.ValidationError, service.receive_finished_goods, doc)  # not twice
+
+	def test_a_plain_material_issue_blocks_the_receipt(self):
+		from thinknxg_aluworks.production import service
+
+		warehouse = self._warehouse()
+		doc, requirement, item = self._ready_order(3, issue_warehouse=warehouse, fg_warehouse=warehouse)
+		issue = service.issue_materials(doc)
+		self.assertEqual(frappe.db.get_value("Stock Entry", issue, "purpose"), "Material Issue")
+		self._stage_all_ready(doc)
+		self.assertRaises(frappe.ValidationError, service.receive_finished_goods, doc)
+
+	def test_issue_goes_to_work_in_progress_when_one_is_set(self):
+		from thinknxg_aluworks.production import service
+
+		warehouse = self._warehouse()
+		wip = frappe.db.get_value("Warehouse", {"company": frappe.db.get_value("Warehouse", warehouse, "company"), "is_group": 0, "name": ["!=", warehouse]})
+		if not wip:
+			self.skipTest("the company has only one warehouse")
+		doc, requirement, item = self._ready_order(2, issue_warehouse=warehouse, wip_warehouse=wip)
+		entry = frappe.get_doc("Stock Entry", service.issue_materials(doc))
+		self.assertEqual(entry.purpose, "Material Transfer for Manufacture")
+		self.assertTrue(all(i.s_warehouse == warehouse and i.t_warehouse == wip for i in entry.items))
+
+	def test_manufacture_consumes_reservations_unless_the_issue_already_did(self):
+		from thinknxg_aluworks.production import service
+
+		doc, requirement, item = self._ready_order(1)
+		name = frappe.db.get_value("NXG Stock Reservation", {"requirement": requirement, "item": item})
+		entry = frappe._dict(nxg_production_order=doc.name, purpose="Manufacture", items=[frappe._dict(item_code=item)])
+		service.stock_entry_submitted(entry)  # no issue entry on the order: the manufacture consumes the materials itself
+		self.assertEqual(frappe.db.get_value("NXG Stock Reservation", name, "status"), "Consumed")
+		service.stock_entry_cancelled(entry)
+		self.assertEqual(frappe.db.get_value("NXG Stock Reservation", name, "status"), "Active")
+
+	def test_delivery_switches_to_the_finished_item_once_it_is_in_stock(self):
+		from thinknxg_aluworks.production import service
+
+		warehouse = self._warehouse()
+		doc, requirement, item = self._ready_order(4, issue_warehouse=warehouse, fg_warehouse=warehouse)
+		self._stage_all_ready(doc)
+		made = service.receive_finished_goods(doc)
+		line = frappe.db.get_value("Sales Order Item", {"parent": doc.sales_order, "nxg_project_opening": doc.openings[0].project_opening}, ["name", "item_code"], as_dict=True)
+		service.switch_to_finished_items(doc.sales_order)
+		self.assertEqual(frappe.db.get_value("Sales Order Item", line.name, "item_code"), line.item_code)  # the entries are still drafts
+		for name in made:
+			frappe.db.set_value("Stock Entry", name, "docstatus", 1)  # a test shortcut: submitting needs stock and a full accounting setup
+		service.switch_to_finished_items(doc.sales_order)
+		self.assertEqual(frappe.db.get_value("Sales Order Item", line.name, "item_code"), doc.openings[0].finished_item)
+		self.assertEqual(frappe.db.get_value("Sales Order Item", line.name, "warehouse"), warehouse)
+
+	def test_finished_goods_report_runs(self):
+		from importlib import import_module
+
+		module = import_module("thinknxg_aluworks.aluworks_production.report.nxg_finished_goods_stock.nxg_finished_goods_stock")
+		columns, rows = module.execute({})
+		self.assertTrue(columns)
+		self.assertIsInstance(rows, list)
+
+	def test_fields_exist(self):
+		for dt, field in (("NXG Production Order", "fg_warehouse"), ("NXG Production Order", "wip_warehouse"), ("NXG Production Opening", "finished_item"), ("NXG Production Opening", "finished_entry")):
+			self.assertTrue(frappe.get_meta(dt).get_field(field), field)

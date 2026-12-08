@@ -144,11 +144,17 @@ def issue_materials(doc):
 	rows = reservations(doc.requirement)
 	if not rows:
 		frappe.throw(_("Nothing is reserved for this order"))
+	purpose = "Material Issue"
+	wip = doc.get("wip_warehouse")
+	if wip:
+		if frappe.db.get_value("Warehouse", wip, "is_group") or wip == doc.issue_warehouse:
+			frappe.throw(_("The work in progress warehouse must be a single warehouse other than the one issued from"))
+		purpose = "Material Transfer for Manufacture"
 	entry = frappe.get_doc({
-		"doctype": "Stock Entry", "stock_entry_type": "Material Issue", "purpose": "Material Issue", "company": doc.company,
+		"doctype": "Stock Entry", "stock_entry_type": purpose, "purpose": purpose, "company": doc.company,
 		"nxg_production_order": doc.name, "remarks": _("Materials for {0}").format(doc.name),
 		"items": [
-			{"item_code": r.item, "qty": r.qty, "uom": r.uom, "stock_uom": r.uom, "conversion_factor": 1, "s_warehouse": doc.issue_warehouse}
+			{"item_code": r.item, "qty": r.qty, "uom": r.uom, "stock_uom": r.uom, "conversion_factor": 1, "s_warehouse": doc.issue_warehouse, "t_warehouse": wip or None}
 			for r in rows
 		],
 	})
@@ -164,6 +170,10 @@ def _consume(entry, frm, to):
 	order = entry.get("nxg_production_order")
 	if not order:
 		return
+	if entry.get("purpose") == "Manufacture":
+		issued = frappe.db.get_value("NXG Production Order", order, "stock_entry")
+		if issued and frappe.db.get_value("Stock Entry", issued, "docstatus") == 1:
+			return  # the materials were consumed when they were issued to work in progress
 	requirement = frappe.db.get_value("NXG Production Order", order, "requirement")
 	if not requirement:
 		return
@@ -193,3 +203,113 @@ def sales_order_cancelled(doc, method=None):
 		if rules.started(_plain(order)):
 			frappe.throw(_("Production order {0} has started work and cannot be cancelled with its Sales Order").format(name))
 		cancel_order(order)
+
+
+# ---------------------------------------------------------------- finished goods (v1.2.0)
+FINISHED_GROUP = "Finished Windows and Doors"
+ISSUE_TYPES = ("Material Issue", "Material Transfer for Manufacture")
+
+
+def ensure_finished_group():
+	if not frappe.db.exists("Item Group", FINISHED_GROUP):
+		frappe.get_doc({"doctype": "Item Group", "item_group_name": FINISHED_GROUP, "parent_item_group": "All Item Groups", "is_group": 0}).insert(ignore_permissions=True)
+	return FINISHED_GROUP
+
+
+def ensure_finished_item(doc, row):
+	"""The stock item of one opening of this order. It is made once and reused."""
+	code = rules.finished_item_code(doc.sales_order, row.opening_ref)
+	if not frappe.db.exists("Item", code):
+		frappe.get_doc({
+			"doctype": "Item", "item_code": code, "item_name": f"{row.opening_ref} {row.location or ''}".strip()[:140], "item_group": ensure_finished_group(),
+			"stock_uom": "Nos", "is_stock_item": 1, "is_sales_item": 1, "is_purchase_item": 0, "include_item_in_manufacturing": 0,
+			"description": _("Fabricated opening {0} ({1}) of Sales Order {2}").format(row.opening_ref, row.location or "-", doc.sales_order),
+		}).insert(ignore_permissions=True)
+	return code
+
+
+def _weight(row):
+	area = frappe.db.get_value("NXG Project Opening", row.project_opening, "area_sqm") or 0
+	return (row.quantity or 0) * (area or 1)
+
+
+def _warehouse_problem(name, company):
+	if not name:
+		return _("Choose a warehouse")
+	if frappe.db.get_value("Warehouse", name, "is_group"):
+		return _("{0} is a group warehouse. Choose a single warehouse.").format(name)
+	if frappe.db.get_value("Warehouse", name, "company") != company:
+		return _("{0} belongs to another company").format(name)
+	return None
+
+
+def material_basis(doc):
+	"""(source warehouse, [(item, uom, qty)]) of what the finished goods consume: the work-in-progress transfer when there is one, else what is reserved."""
+	if doc.stock_entry and frappe.db.get_value("Stock Entry", doc.stock_entry, "docstatus") != 2:
+		docstatus, purpose = frappe.db.get_value("Stock Entry", doc.stock_entry, ["docstatus", "purpose"])
+		if purpose == "Material Issue":
+			frappe.throw(_("Stock Entry {0} issued these materials as a plain Material Issue, so their cost has already left stock. Cancel it and issue to a work-in-progress warehouse instead.").format(doc.stock_entry))
+		if docstatus != 1:
+			frappe.throw(_("Submit Stock Entry {0} first").format(doc.stock_entry))
+		rows = frappe.get_all("Stock Entry Detail", filters={"parent": doc.stock_entry}, fields=["item_code", "uom", "qty", "t_warehouse"], order_by="idx asc")
+		return rows[0].t_warehouse, [(r.item_code, r.uom, r.qty) for r in rows]
+	if not doc.requirement:
+		frappe.throw(_("This order has no open material requirement. Plan the materials first."))
+	problem = _warehouse_problem(doc.issue_warehouse, doc.company)
+	if problem:
+		frappe.throw(_("Issue From Warehouse: {0}").format(problem))
+	rows = reservations(doc.requirement)
+	if not rows:
+		frappe.throw(_("Nothing is reserved for this order"))
+	return doc.issue_warehouse, [(r.item, r.uom, r.qty) for r in rows]
+
+
+def receive_finished_goods(doc):
+	"""One draft Manufacture stock entry per opening: it consumes that opening's share of the materials and receives the finished item into the
+	finished goods warehouse at the cost of those materials. Submitting the entries puts the openings in stock."""
+	if doc.status != "Completed":
+		frappe.throw(_("Every opening must be Ready before the finished goods are received"))
+	problem = _warehouse_problem(doc.fg_warehouse, doc.company)
+	if problem:
+		frappe.throw(_("Finished Goods Warehouse: {0}").format(problem))
+	for row in doc.openings:
+		if row.finished_entry and frappe.db.get_value("Stock Entry", row.finished_entry, "docstatus") != 2:
+			frappe.throw(_("Finished goods were already received for this order ({0})").format(row.finished_entry))
+	source, materials = material_basis(doc)
+	rows = [r for r in doc.openings if (r.quantity or 0) > 0]
+	shares = rules.allocate_materials(materials, [_weight(r) for r in rows])
+	made = []
+	for row, share in zip(rows, shares):
+		code = ensure_finished_item(doc, row)
+		entry = frappe.get_doc({
+			"doctype": "Stock Entry", "stock_entry_type": "Manufacture", "purpose": "Manufacture", "company": doc.company,
+			"nxg_production_order": doc.name, "remarks": _("Finished opening {0} of {1}").format(row.opening_ref, doc.name),
+			"items": [
+				{"item_code": item, "qty": qty, "uom": uom, "stock_uom": uom, "conversion_factor": 1, "s_warehouse": source}
+				for item, uom, qty in share
+			] + [{
+				"item_code": code, "qty": row.quantity, "uom": "Nos", "stock_uom": "Nos", "conversion_factor": 1, "t_warehouse": doc.fg_warehouse,
+				"is_finished_item": 1,
+			}],
+		})
+		entry.flags.ignore_permissions = True
+		entry.insert()
+		row.finished_item, row.finished_entry = code, entry.name
+		made.append(entry.name)
+	doc.flags.ignore_permissions = True
+	doc.save()
+	return made
+
+
+def switch_to_finished_items(sales_order):
+	"""Before a Delivery Note is made: an opening whose finished goods are in stock is delivered as that stock item (same quantity and price)."""
+	order = frappe.db.get_value("NXG Production Order", {"sales_order": sales_order, "status": ["!=", "Cancelled"]}, "name", order_by="creation desc")
+	if not order:
+		return
+	fg = frappe.db.get_value("NXG Production Order", order, "fg_warehouse")
+	for r in frappe.get_all("NXG Production Opening", filters={"parent": order, "parenttype": "NXG Production Order"}, fields=["project_opening", "finished_item", "finished_entry"]):
+		if not (r.finished_item and r.finished_entry) or frappe.db.get_value("Stock Entry", r.finished_entry, "docstatus") != 1:
+			continue
+		for line in frappe.get_all("Sales Order Item", filters={"parent": sales_order, "nxg_project_opening": r.project_opening}, pluck="name"):
+			frappe.db.set_value("Sales Order Item", line, {"item_code": r.finished_item, "item_name": frappe.db.get_value("Item", r.finished_item, "item_name"), "warehouse": fg},
+				update_modified=False)

@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.2.0 - Finished goods stock
+Every opening of a production order can now be received into stock as its own finished item, with the cost of the materials it used.
+- Production Order > Actions > Receive Finished Goods (once every opening is Ready) drafts one Manufacture stock entry per opening. Each consumes that opening's share of the materials (shared by quantity and area) and receives the item `FG-<sales order>-<opening>` into the Finished Goods Warehouse. Submit the entries to put the openings in stock.
+- New Work in Progress Warehouse on the order: Issue Stock then transfers the materials there instead of expensing them, so their cost carries into the finished goods. Without it, Issue Stock behaves as before. If a plain Material Issue was already made, the receipt is refused rather than counting the materials twice.
+- Dispatch: once the finished goods are in stock, the Delivery Note delivers the finished item (same quantity and price) from the Finished Goods Warehouse.
+- New report: Finished Goods Stock (produced, delivered, in stock, unit cost and value per opening).
+Existing orders and their documents are unchanged. Run `bench --site <site> migrate` to update.
+
 ## 1.1.0 - Estimate cost engine: sections, item cost sheets, revisions and totals
 Estimates now build up Project > Estimate > Sections > Items > Cost Sheet lines > totals from one calculation, so the screen, reports, quotation and print format always agree.
 - Cost build-up covers material (profile, glass, hardware, accessories, finish, wastage), fabrication, labour, installation, transport, contingency, overhead, margin and tax. Every rate comes from the NXG Cost Sheet; nothing is fixed in code.

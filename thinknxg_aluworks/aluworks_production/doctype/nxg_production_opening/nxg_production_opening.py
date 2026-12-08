@@ -25,6 +25,8 @@ class NXGProductionOpening(Document):
 		stage: Literal["Pending", "Cutting", "Fabrication", "Glazing", "Ready"] | None
 		stage_on: DF.Datetime | None
 		stage_by: DF.Link | None
+		finished_item: DF.Link | None
+		finished_entry: DF.Link | None
 	# end: auto-generated types
 
 	pass

@@ -12,7 +12,9 @@
   "configuration",
   "stage",
   "stage_on",
-  "stage_by"
+  "stage_by",
+  "finished_item",
+  "finished_entry"
  ],
  "fields": [
   {
@@ -71,6 +73,22 @@
    "label": "Stage Set By",
    "options": "User",
    "read_only": 1
+  },
+  {
+   "fieldname": "finished_item",
+   "fieldtype": "Link",
+   "label": "Finished Item",
+   "options": "Item",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "finished_entry",
+   "fieldtype": "Link",
+   "label": "Manufacture Entry",
+   "options": "Stock Entry",
+   "read_only": 1,
+   "no_copy": 1
   }
  ],
  "icon": "grid",

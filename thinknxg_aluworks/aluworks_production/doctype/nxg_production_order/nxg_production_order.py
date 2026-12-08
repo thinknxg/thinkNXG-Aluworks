@@ -34,6 +34,8 @@ class NXGProductionOrder(Document):
 		openings: DF.Table[NXGProductionOpening]
 		issue_warehouse: DF.Link | None
 		stock_entry: DF.Link | None
+		wip_warehouse: DF.Link | None
+		fg_warehouse: DF.Link | None
 		notes: DF.SmallText | None
 	# end: auto-generated types
 

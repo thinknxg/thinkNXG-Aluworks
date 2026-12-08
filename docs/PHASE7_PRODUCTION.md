@@ -163,3 +163,14 @@ Not verified on a bench or in a browser: creating the documents above, the *Mate
 ## 14. A Phase 6 defect fixed in this release
 
 *Plan Materials* (Phase 6) locked the requirement with `Document.lock()` and then saved it. In thinkNXG v16 a saved document that is locked raises "This document is currently locked and queued", so planning would have failed on the first click. It now takes a database row lock (`for_update`), which holds for the transaction and does not block the save. The same lock protects *Release to Workshop* and *Reopen*. A unit test now fails if any service uses `.lock()` again.
+
+
+## Finished goods stock (1.2.0)
+
+1. On the order, set **Issue From Warehouse** (materials), optionally **Work in Progress Warehouse**, and **Finished Goods Warehouse**.
+2. **Issue Stock** drafts the issue. With a work-in-progress warehouse it is a *Material Transfer for Manufacture*; submitting it consumes the reservations.
+3. When every opening is Ready, choose **Receive Finished Goods**. One draft *Manufacture* entry per opening is created; the materials are shared across openings by quantity x area, so the parts add up exactly to what was issued or reserved. Submit each entry: the finished item `FG-<sales order>-<opening ref>` enters the Finished Goods Warehouse valued at the cost of its materials.
+4. Dispatch the openings as before. The Delivery Note now delivers the finished item from the Finished Goods Warehouse, so stock and cost of goods sold follow the delivery.
+5. The **Finished Goods Stock** report shows produced, delivered, in stock and value per opening.
+
+If the materials were issued as a plain *Material Issue* (the previous behaviour), their cost has already left stock; cancel that entry and issue to work in progress, or keep delivering the non-stock opening item as before.

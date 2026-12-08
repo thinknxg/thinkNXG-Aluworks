@@ -69,3 +69,28 @@ class TestNoDocumentLock(unittest.TestCase):
 		for rel in ("production/service.py", "cutting/service.py", "procurement/service.py"):
 			with open(os.path.join(root, rel), encoding="utf-8") as fh:
 				self.assertNotIn(".lock()", fh.read(), rel)
+
+
+class TestFinishedGoods(unittest.TestCase):
+	def test_item_code_is_clean_and_stable(self):
+		self.assertEqual(R.finished_item_code("SAL-ORD-2026-00012", "W 01/A"), "FG-SAL-ORD-2026-00012-W-01-A")
+		self.assertEqual(R.finished_item_code("SO-1", "W1"), R.finished_item_code("SO-1", "W1"))
+		self.assertLessEqual(len(R.finished_item_code("S" * 200, "W")), 140)
+
+	def test_allocation_adds_up_exactly(self):
+		for total, weights in [(100, [1, 1, 1]), (7.5, [3.2, 1.1, 9.9, 0.4]), (0.1, [1, 2, 3, 4, 5, 6, 7]), (123456.789, [2.5, 2.5, 5])]:
+			parts = R.allocate(total, weights)
+			self.assertAlmostEqual(sum(parts), total, places=6)
+			self.assertEqual(len(parts), len(weights))
+
+	def test_allocation_follows_the_weights(self):
+		self.assertEqual(R.allocate(100, [1, 3]), [25.0, 75.0])
+		self.assertEqual(R.allocate(10, [0, 0]), [5.0, 5.0])
+		self.assertEqual(R.allocate(10, []), [])
+
+	def test_materials_are_split_per_opening_without_zero_rows(self):
+		shares = R.allocate_materials([("PRF", "Nos", 10), ("GLS", "Square Meter", 6.0), ("HW", "Nos", 1)], [1, 1, 2])
+		self.assertEqual(len(shares), 3)
+		for item, qty in (("PRF", 10), ("GLS", 6.0), ("HW", 1)):
+			self.assertAlmostEqual(sum(q for s in shares for i, _u, q in s if i == item), qty, places=6)
+		self.assertTrue(all(q > 0 for s in shares for _i, _u, q in s))

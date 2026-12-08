@@ -118,6 +118,9 @@ def make_delivery_note(doc):
 	"""A draft thinkNXG ERP Delivery Note for the loaded openings, mapped from the Sales Order."""
 	from erpnext.selling.doctype.sales_order.sales_order import make_delivery_note as mapper
 
+	from thinknxg_aluworks.production.service import switch_to_finished_items
+
+	switch_to_finished_items(doc.sales_order)
 	dn = mapper(doc.sales_order)
 	want = {l.project_opening: int(l.quantity) for l in doc.lines}
 	by_detail = {r.name: r.nxg_project_opening for r in frappe.get_all("Sales Order Item", filters={"parent": doc.sales_order}, fields=["name", "nxg_project_opening"])}
