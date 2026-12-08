@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.0.2 - UAE demonstration dataset
+A complete, interconnected demo for a Dubai fabricator: ten projects from enquiry to warranty and service, loaded through the application's own services on a simulated clock. Command `bench --site <site> execute thinknxg_aluworks.demo.loader.load_demo`; checks with `thinknxg_aluworks.demo.validate.run`. See docs/DEMO_DATA.md.
+
 ## 1.0.1 - QA on thinkNXG ERP v16
 First full run on a live site. Sidebar and Dock exports for the v16 desk; thinkNXG branding of stock names, logos and support link; currency-aware quotation rounding; tax rows on the thinkNXG ERP Quotation; shortage no longer overstated by purchase rounding; print formats corrected and force-reloaded on upgrade; go-live, calculation-rule and layout-editor fixes.
 

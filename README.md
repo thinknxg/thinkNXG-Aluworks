@@ -3,7 +3,7 @@
 **Windows, Doors, Facades & Manufacturing Management System** - an industry ERP for aluminium, uPVC and
 wooden windows and doors, built on thinkNXG Framework v16 and thinkNXG ERP v16 (thinkNXG ERP).
 
-Status: **1.0.1 - complete (Phase 10: dashboards, opening trace, go-live check, handover)** on top of Phase 9 (Warranty and service, tax templates and e-invoice readiness), Phase 8 (Quality control, dispatch and installation), Phase 7 (Production planning and cutting), Phase 6 (Procurement and stock planning), Phase 5 (Quotation and sales conversion), Phase 4 (Estimation, BOQ and costing), Phase 3.1 (interactive drawing
+Status: **1.0.2 - complete (Phase 10: dashboards, opening trace, go-live check, handover)** on top of Phase 9 (Warranty and service, tax templates and e-invoice readiness), Phase 8 (Quality control, dispatch and installation), Phase 7 (Production planning and cutting), Phase 6 (Procurement and stock planning), Phase 5 (Quotation and sales conversion), Phase 4 (Estimation, BOQ and costing), Phase 3.1 (interactive drawing
 editor), Phase 3 (Product Library & Configurator), Phase 2 (CRM, site survey) and Phase 1 (foundation, product masters). See
 `docs/PHASE1_ARCHITECTURE.md`, `docs/PHASE2_CRM_SURVEY.md`, `docs/PHASE3_CONFIGURATOR.md`, `docs/PHASE3_1_DRAWING_EDITOR.md`,
 `docs/PHASE4_ESTIMATION.md`, `docs/PHASE5_QUOTATION.md`, `docs/PHASE6_PROCUREMENT.md`, `docs/PHASE7_PRODUCTION.md`, `docs/PHASE8_QUALITY_DISPATCH_INSTALL.md` and `docs/PHASE9_WARRANTY_TAX_EINVOICE.md`, `docs/PHASE10_DASHBOARDS_GOLIVE.md`,
