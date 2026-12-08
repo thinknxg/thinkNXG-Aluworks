@@ -279,3 +279,162 @@ class TestEstimate(unittest.TestCase):
 		self.assertEqual(C.profile_wastage_for(0, "Aluminium", settings), 4)
 		self.assertEqual(C.profile_wastage_for(None, "Wood", settings), 12)
 		self.assertEqual(C.profile_wastage_for(None, None, settings), 0)
+
+
+PROCESS_FULL = {
+	"technology": "All", "fabrication_per_sqm": 10, "fabrication_per_opening": 5, "installation_per_sqm": 4, "installation_per_opening": 1,
+	"labour_per_sqm": 2, "labour_per_opening": 1, "transport_per_sqm": 1, "transport_per_opening": 2,
+}
+
+
+def full_input(**kw):
+	data = estimate_input(**kw)
+	data["sheet"]["process_rates"] = [PROCESS_FULL]
+	return data
+
+
+class TestEstimateComponents(unittest.TestCase):
+	def test_labour_transport_contingency_build_up(self):
+		out = C.build_estimate(full_input(contingency_percent=5))
+		self.assertEqual(out["errors"], [])
+		(i,) = out["items"]
+		self.assertAlmostEqual(i["unit_labour"], 4.0)	  # 2 per m2 x 1.5 m2 + 1
+		self.assertAlmostEqual(i["unit_transport"], 3.5)   # 1 per m2 x 1.5 m2 + 2
+
+	def test_direct_contingency_overhead_margin_order(self):
+		out = C.build_estimate(full_input(contingency_percent=5))
+		(i,) = out["items"]
+		direct = i["unit_material"] + i["unit_fabrication"] + i["unit_labour"] + i["unit_installation"] + i["unit_transport"]
+		self.assertAlmostEqual(i["unit_contingency"], direct * 0.05, places=2)
+		self.assertAlmostEqual(i["unit_overhead"], (direct + i["unit_contingency"]) * 0.10, places=2)
+		self.assertAlmostEqual(i["unit_cost"], direct + i["unit_contingency"] + i["unit_overhead"], places=2)
+		self.assertAlmostEqual(i["unit_selling"], i["unit_cost"] * 1.2, places=2)
+
+	def test_new_charges_are_zero_when_the_sheet_has_none(self):
+		out = C.build_estimate(estimate_input())
+		(i,) = out["items"]
+		self.assertEqual((i["unit_labour"], i["unit_transport"], i["unit_contingency"]), (0, 0, 0))
+		self.assertAlmostEqual(out["totals"]["total_selling"], 178.464)
+
+	def test_tax_and_grand_total(self):
+		out = C.build_estimate(full_input(tax_percent=5))
+		t = out["totals"]
+		self.assertAlmostEqual(t["total_tax"], t["total_selling"] * 0.05, places=2)
+		self.assertAlmostEqual(t["grand_total"], t["total_selling"] + t["total_tax"], places=2)
+		self.assertEqual(C.build_estimate(full_input())["totals"]["total_tax"], 0)
+
+
+class TestItemCostSheet(unittest.TestCase):
+	def test_lines_add_up_to_the_direct_cost(self):
+		out = C.build_estimate(full_input(contingency_percent=3))
+		(i,) = out["items"]
+		lines = [c for c in out["item_costs"] if c["project_opening"] == i["project_opening"]]
+		direct = i["unit_material"] + i["unit_fabrication"] + i["unit_labour"] + i["unit_installation"] + i["unit_transport"]
+		self.assertAlmostEqual(sum(c["unit_amount"] for c in lines), direct, places=2)
+		self.assertEqual({c["line_kind"] for c in lines}, {"Profile", "Glass", "Hardware", "Fabrication", "Labour", "Installation", "Transport"})
+		self.assertEqual(C.verify_estimate(out), [])
+
+	def test_totals_scale_with_the_opening_quantity(self):
+		out = C.build_estimate(full_input())
+		for c in out["item_costs"]:
+			self.assertAlmostEqual(c["total_amount"], c["unit_amount"] * 2, places=2)
+
+	def test_verification_catches_a_wrong_breakdown(self):
+		out = C.build_estimate(full_input())
+		out["item_costs"][0]["unit_amount"] += 5
+		self.assertTrue(any("cost sheet lines add up" in p for p in C.verify_estimate(out)))
+
+	def test_verification_catches_a_wrong_grand_total(self):
+		out = C.build_estimate(full_input(tax_percent=5))
+		out["totals"]["grand_total"] += 1
+		self.assertTrue(any("grand total" in p for p in C.verify_estimate(out)))
+
+	def test_dimension_change_reprices_through_the_same_engine(self):
+		small, big = full_input(), full_input()
+		big["configs"]["CFG-1"] = {**big["configs"]["CFG-1"], "width_mm": 2000, "height_mm": 2000}
+		a, b = C.build_estimate(small)["items"][0], C.build_estimate(big)["items"][0]
+		self.assertGreater(b["unit_fabrication"], a["unit_fabrication"])
+		self.assertAlmostEqual(b["unit_labour"], 2 * 4.0 + 1)  # 2 per m2 x 4 m2 + 1
+
+
+class TestSections(unittest.TestCase):
+	def two_buildings(self):
+		data = full_input(contingency_percent=2, tax_percent=5)
+		data["openings"] = [
+			{"name": "OPN-1", "opening_ref": "W1", "building": "Tower A", "floor": "1", "quantity": 2, "configuration": "CFG-1"},
+			{"name": "OPN-2", "opening_ref": "W2", "building": "Tower B", "floor": "1", "quantity": 3, "configuration": "CFG-1"},
+			{"name": "OPN-3", "opening_ref": "W3", "building": "Tower A", "floor": "2", "quantity": 1, "configuration": "CFG-1"},
+		]
+		return C.build_estimate(data)
+
+	def test_sections_group_by_building(self):
+		out = self.two_buildings()
+		self.assertEqual(sorted(s["section"] for s in out["sections"]), ["Tower A", "Tower B"])
+		a = [s for s in out["sections"] if s["section"] == "Tower A"][0]
+		self.assertEqual((a["openings"], a["units"]), (2, 3))
+
+	def test_sections_add_up_to_the_estimate(self):
+		out = self.two_buildings()
+		t = out["totals"]
+		for key in ("total_material", "total_labour", "total_transport", "total_contingency", "total_overhead", "total_cost", "total_selling"):
+			self.assertAlmostEqual(sum(s[key] for s in out["sections"]), t[key], places=1, msg=key)
+		self.assertEqual(C.verify_estimate(out), [])
+
+	def test_opening_without_building_goes_to_general(self):
+		out = C.build_estimate(full_input())
+		self.assertEqual([s["section"] for s in out["sections"]], ["General"])
+
+
+class TestLargeQuantities(unittest.TestCase):
+	def test_big_quantities_do_not_trip_the_consistency_check(self):
+		data = full_input(contingency_percent=2.5, tax_percent=5)
+		data["sheet"]["rates"] = [{**PROFILE_RATE, "rate": 4.1237}, {**GLASS_RATE, "rate": 9.9731}, {**HW_RATE, "rate": 3.3333}]
+		data["openings"] = [
+			{"name": f"OPN-{n}", "opening_ref": f"W{n}", "building": b, "floor": "1", "quantity": q, "configuration": "CFG-1"}
+			for n, (b, q) in enumerate([("Tower A", 987), ("Tower B", 1234), ("Tower A", 351), ("Tower C", 77)], 1)
+		]
+		out = C.build_estimate(data)
+		self.assertEqual(out["errors"], [])
+		self.assertEqual(C.verify_estimate(out), [])
+		t = out["totals"]
+		self.assertAlmostEqual(sum(s["total_margin"] for s in out["sections"]), t["total_margin"], delta=0.05)
+
+
+class TestBreakdownAndCompare(unittest.TestCase):
+	def test_breakdown_adds_up_to_selling(self):
+		t = C.build_estimate(full_input(contingency_percent=4))["totals"]
+		split = C.cost_breakdown(t)
+		self.assertAlmostEqual(sum(p["amount"] for p in split), t["total_selling"], places=1)
+		self.assertAlmostEqual(sum(p["percent"] for p in split), 100, delta=0.2)
+		self.assertEqual([p["category"] for p in split][:3], ["Materials", "Fabrication", "Labour"])
+
+	def test_compare_added_removed_changed_same(self):
+		old = [{"project_opening": "A", "opening_ref": "W1", "quantity": 2, "unit_cost": 10, "unit_selling": 12, "total_cost": 20, "total_selling": 24},
+			   {"project_opening": "B", "opening_ref": "W2", "quantity": 1, "unit_cost": 5, "unit_selling": 6, "total_cost": 5, "total_selling": 6},
+			   {"project_opening": "C", "opening_ref": "W3", "quantity": 1, "unit_cost": 7, "unit_selling": 8, "total_cost": 7, "total_selling": 8}]
+		new = [{"project_opening": "A", "opening_ref": "W1", "quantity": 3, "unit_cost": 10, "unit_selling": 12, "total_cost": 30, "total_selling": 36},
+			   {"project_opening": "C", "opening_ref": "W3", "quantity": 1, "unit_cost": 7, "unit_selling": 8, "total_cost": 7, "total_selling": 8},
+			   {"project_opening": "D", "opening_ref": "W4", "quantity": 1, "unit_cost": 9, "unit_selling": 10, "total_cost": 9, "total_selling": 10}]
+		rows = {r["opening_ref"]: r for r in C.compare_estimates(old, new)}
+		self.assertEqual({k: v["status"] for k, v in rows.items()}, {"W1": "Changed", "W2": "Removed", "W3": "Same", "W4": "Added"})
+		self.assertAlmostEqual(rows["W1"]["diff_total_selling"], 12)
+		self.assertAlmostEqual(rows["W2"]["diff_total_selling"], -6)
+		self.assertAlmostEqual(rows["W4"]["diff_total_cost"], 9)
+
+
+class TestNewCostSheetFields(unittest.TestCase):
+	def test_negative_labour_or_transport_rejected(self):
+		for f in ("labour_per_sqm", "labour_per_opening", "transport_per_sqm", "transport_per_opening"):
+			s = sheet(process_rates=[{"technology": "All", f: -1}])
+			self.assertTrue(any("cannot be negative" in e for e in C.cost_sheet_errors(s)), f)
+
+	def test_contingency_limits(self):
+		self.assertTrue(any("Contingency" in e for e in C.cost_sheet_errors(sheet(contingency_percent=-1))))
+		self.assertFalse(any("Contingency" in e for e in C.cost_sheet_errors(sheet(contingency_percent=5))))
+
+	def test_conversion_rate_scales_the_new_charges(self):
+		base = C.build_estimate(full_input())["items"][0]
+		half = C.build_estimate(full_input(conversion_rate=0.5))["items"][0]
+		self.assertAlmostEqual(half["unit_labour"], base["unit_labour"] * 0.5, places=2)
+		self.assertAlmostEqual(half["unit_transport"], base["unit_transport"] * 0.5, places=2)
+

@@ -15,7 +15,7 @@ def default_cost_sheet(company, estimate_date=None):
 	name = service.default_cost_sheet(company, estimate_date)
 	if not name:
 		return None
-	return frappe.db.get_value("NXG Cost Sheet", name, ["name", "currency", "overhead_percent", "margin_percent"], as_dict=True)
+	return frappe.db.get_value("NXG Cost Sheet", name, ["name", "currency", "overhead_percent", "margin_percent", "contingency_percent"], as_dict=True)
 
 
 @frappe.whitelist()
@@ -40,18 +40,89 @@ def approve_estimate(estimate):
 
 
 @frappe.whitelist()
-def new_version(estimate):
-	"""An unsaved copy of an estimate as the next draft version; saving it recalculates everything."""
+def submit_estimate(estimate):
+	"""Send a Costed estimate to the approver. It is locked until it is approved or rejected."""
+	doc = frappe.get_doc("NXG Estimate", estimate)
+	doc.check_permission("write")
+	doc.submit_for_approval()
+	return doc.status
+
+
+@frappe.whitelist()
+def reject_estimate(estimate, reason):
+	frappe.only_for(APPROVER_ROLES)
+	doc = frappe.get_doc("NXG Estimate", estimate)
+	doc.check_permission("write")
+	doc.reject(reason)
+	return doc.status
+
+
+@frappe.whitelist()
+def new_version(estimate, reason=None):
+	"""An unsaved copy of an estimate as the next draft version; saving it recalculates everything. The source is never changed."""
 	source = frappe.get_doc("NXG Estimate", estimate)
 	source.check_permission("read")
 	frappe.has_permission("NXG Estimate", "create", throw=True)
 	doc = frappe.copy_doc(source)
 	doc.status = "Draft"
 	doc.version = None
-	doc.approved_by = doc.approved_on = None
-	doc.set("items", [])
-	doc.set("materials", [])
+	doc.estimate_date = frappe.utils.today()
+	doc.revision_of = source.name
+	doc.revision_reason = reason
+	doc.approved_by = doc.approved_on = doc.submitted_by = doc.submitted_on = None
+	doc.rejected_by = doc.rejected_on = doc.rejection_reason = None
+	doc.inputs_snapshot = None
+	for table in ("items", "materials", "sections", "item_costs"):
+		doc.set(table, [])
 	return doc
+
+
+@frappe.whitelist()
+def estimate_summary(estimate):
+	"""The estimate summary shown on the form and used by every report: headline figures and the cost split by category."""
+	doc = frappe.get_doc("NXG Estimate", estimate)
+	doc.check_permission("read")
+	from thinknxg_aluworks.estimation.costing import cost_breakdown
+
+	t = doc.as_dict()
+	return {
+		"estimate": doc.name, "version": doc.version, "status": doc.status, "currency": doc.currency, "enquiry": doc.enquiry,
+		"customer": doc.customer_name, "project": doc.project_name, "openings": doc.total_openings, "units": doc.total_units,
+		"area_sqm": round(sum(flt(i.area_sqm) * i.quantity for i in doc.items), 3), "unpriced": doc.unpriced_count,
+		"total_cost": flt(doc.total_cost), "total_selling": flt(doc.total_selling), "tax_percent": flt(doc.tax_percent), "total_tax": flt(doc.total_tax),
+		"grand_total": flt(doc.grand_total), "margin_percent": flt(doc.margin_of_selling_percent), "breakdown": cost_breakdown(t),
+		"sections": [{"section": r.section, "total_cost": flt(r.total_cost), "total_selling": flt(r.total_selling), "openings": r.openings} for r in doc.sections],
+	}
+
+
+@frappe.whitelist()
+@frappe.validate_and_sanitize_search_inputs
+def sibling_versions(doctype, txt, searchfield, start, page_len, filters):
+	"""Link query: the other versions of the same enquiry's estimate."""
+	enquiry = frappe.db.get_value("NXG Estimate", (filters or {}).get("estimate"), "enquiry")
+	rows = frappe.get_list(
+		"NXG Estimate", filters={"enquiry": enquiry, "name": ["like", f"%{txt}%"]}, fields=["name", "version", "status"],
+		order_by="version desc", limit_start=start, limit_page_length=page_len,
+	)
+	return [(r.name, f"v{r.version} {r.status}") for r in rows]
+
+
+@frappe.whitelist()
+def compare_versions(old, new):
+	"""Compare two versions of the same enquiry's estimate, opening by opening, with the headline totals."""
+	from thinknxg_aluworks.estimation.costing import compare_estimates
+
+	a, b = frappe.get_doc("NXG Estimate", old), frappe.get_doc("NXG Estimate", new)
+	a.check_permission("read")
+	b.check_permission("read")
+	if a.enquiry != b.enquiry:
+		frappe.throw(_("{0} and {1} belong to different enquiries").format(old, new))
+	rows = compare_estimates([i.as_dict() for i in a.items], [i.as_dict() for i in b.items])
+	keys = ("total_material", "total_fabrication", "total_labour", "total_installation", "total_transport", "total_contingency", "total_overhead",
+			"total_cost", "total_margin", "total_selling", "total_tax", "grand_total")
+	return {"rows": rows, "totals": {k: {"old": flt(a.get(k)), "new": flt(b.get(k)), "diff": flt(b.get(k)) - flt(a.get(k))} for k in keys},
+			"old": {"version": a.version, "status": a.status, "cost_sheet": a.cost_sheet}, "new": {"version": b.version, "status": b.status, "cost_sheet": b.cost_sheet,
+			"reason": b.revision_reason}}
 
 
 @frappe.whitelist()

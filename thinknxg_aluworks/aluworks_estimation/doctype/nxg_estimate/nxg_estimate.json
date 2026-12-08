@@ -12,6 +12,7 @@
   "enquiry",
   "version",
   "status",
+  "revision_of",
   "est_cb1",
   "company",
   "customer_name",
@@ -25,8 +26,14 @@
   "conversion_rate",
   "overhead_percent",
   "margin_percent",
+  "contingency_percent",
+  "tax_percent",
+  "est_sections",
+  "sections",
   "est_items",
   "items",
+  "est_costs",
+  "item_costs",
   "est_bom",
   "materials",
   "est_tot",
@@ -36,19 +43,32 @@
   "total_material",
   "total_fabrication",
   "total_installation",
+  "total_labour",
+  "total_transport",
   "est_cb3",
+  "total_contingency",
   "total_overhead",
   "total_cost",
   "total_margin",
   "total_selling",
+  "total_tax",
+  "grand_total",
   "margin_of_selling_percent",
   "warnings",
   "est_appr",
   "approved_by",
   "est_cb4",
   "approved_on",
+  "submitted_by",
+  "submitted_on",
+  "rejected_by",
+  "rejected_on",
+  "rejection_reason",
   "est_notes",
-  "notes"
+  "notes",
+  "revision_reason",
+  "est_snap",
+  "inputs_snapshot"
  ],
  "fields": [
   {
@@ -79,12 +99,21 @@
    "fieldname": "status",
    "fieldtype": "Select",
    "label": "Status",
-   "options": "Draft\nCosted\nApproved\nSuperseded",
+   "options": "Draft\nCosted\nSubmitted\nApproved\nRejected\nSuperseded",
    "default": "Draft",
    "read_only": 1,
    "no_copy": 1,
    "in_list_view": 1,
    "in_standard_filter": 1
+  },
+  {
+   "fieldname": "revision_of",
+   "fieldtype": "Link",
+   "label": "Revision Of",
+   "options": "NXG Estimate",
+   "read_only": 1,
+   "no_copy": 1,
+   "description": "The estimate this version was created from."
   },
   {
    "fieldname": "est_cb1",
@@ -177,6 +206,33 @@
    "description": "Taken from the cost sheet; change it here for this estimate only."
   },
   {
+   "fieldname": "contingency_percent",
+   "fieldtype": "Percent",
+   "label": "Contingency %",
+   "description": "Taken from the cost sheet; change it here for this estimate only."
+  },
+  {
+   "fieldname": "tax_percent",
+   "fieldtype": "Percent",
+   "label": "Tax %",
+   "read_only": 1,
+   "no_copy": 1,
+   "description": "The VAT rate of the company's Tax Profile. Quotations use the same rate."
+  },
+  {
+   "fieldname": "est_sections",
+   "fieldtype": "Section Break",
+   "label": "Sections"
+  },
+  {
+   "fieldname": "sections",
+   "fieldtype": "Table",
+   "label": "Sections",
+   "options": "NXG Estimate Section",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
    "fieldname": "est_items",
    "fieldtype": "Section Break",
    "label": "Openings (BOQ)"
@@ -186,6 +242,20 @@
    "fieldtype": "Table",
    "label": "Openings",
    "options": "NXG Estimate Opening",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "est_costs",
+   "fieldtype": "Section Break",
+   "label": "Detailed Cost Sheet",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "item_costs",
+   "fieldtype": "Table",
+   "label": "Cost Sheet Lines",
+   "options": "NXG Estimate Item Cost",
    "read_only": 1,
    "no_copy": 1
   },
@@ -253,9 +323,33 @@
    "no_copy": 1
   },
   {
+   "fieldname": "total_labour",
+   "fieldtype": "Currency",
+   "label": "Labour",
+   "options": "currency",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "total_transport",
+   "fieldtype": "Currency",
+   "label": "Transport",
+   "options": "currency",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
    "fieldname": "est_cb3",
    "fieldtype": "Column Break",
    "label": ""
+  },
+  {
+   "fieldname": "total_contingency",
+   "fieldtype": "Currency",
+   "label": "Contingency",
+   "options": "currency",
+   "read_only": 1,
+   "no_copy": 1
   },
   {
    "fieldname": "total_overhead",
@@ -286,6 +380,23 @@
    "fieldname": "total_selling",
    "fieldtype": "Currency",
    "label": "Total Selling",
+   "options": "currency",
+   "read_only": 1,
+   "no_copy": 1,
+   "bold": 1
+  },
+  {
+   "fieldname": "total_tax",
+   "fieldtype": "Currency",
+   "label": "Tax",
+   "options": "currency",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "grand_total",
+   "fieldtype": "Currency",
+   "label": "Grand Total (incl. Tax)",
    "options": "currency",
    "read_only": 1,
    "no_copy": 1,
@@ -332,6 +443,43 @@
    "no_copy": 1
   },
   {
+   "fieldname": "submitted_by",
+   "fieldtype": "Link",
+   "label": "Submitted For Approval By",
+   "options": "User",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "submitted_on",
+   "fieldtype": "Datetime",
+   "label": "Submitted On",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "rejected_by",
+   "fieldtype": "Link",
+   "label": "Rejected By",
+   "options": "User",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "rejected_on",
+   "fieldtype": "Datetime",
+   "label": "Rejected On",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "rejection_reason",
+   "fieldtype": "Small Text",
+   "label": "Rejection Reason",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
    "fieldname": "est_notes",
    "fieldtype": "Section Break",
    "label": "Notes",
@@ -341,6 +489,26 @@
    "fieldname": "notes",
    "fieldtype": "Small Text",
    "label": "Notes"
+  },
+  {
+   "fieldname": "revision_reason",
+   "fieldtype": "Small Text",
+   "label": "Reason For This Revision",
+   "description": "Why this version was made, shown in the revision comparison."
+  },
+  {
+   "fieldname": "est_snap",
+   "fieldtype": "Section Break",
+   "label": "Calculation Snapshot",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "inputs_snapshot",
+   "fieldtype": "Long Text",
+   "label": "Inputs Used",
+   "read_only": 1,
+   "no_copy": 1,
+   "description": "The cost sheet, rates, percentages and configurations this estimate was calculated with, kept as it was calculated."
   }
  ],
  "icon": "calculator",

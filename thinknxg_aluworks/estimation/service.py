@@ -96,10 +96,18 @@ def load_inputs(enquiry):
 	return {"openings": [dict(o) for o in openings], "configs": configs, "catalog": catalog}
 
 
-def calculate(enquiry, cost_sheet, conversion_rate, overhead_percent, margin_percent):
+def tax_percent_for(company):
+	"""The VAT rate of the company's Tax Profile, 0 when it has none. Quotations take the same rate from the profile's VAT templates."""
+	return flt(frappe.db.get_value("NXG Tax Profile", company, "vat_rate")) if company and frappe.db.exists("NXG Tax Profile", company) else 0.0
+
+
+def calculate(enquiry, cost_sheet, conversion_rate, overhead_percent, margin_percent, contingency_percent=0, tax_percent=0):
 	data = load_inputs(enquiry)
 	sheet = frappe.get_doc("NXG Cost Sheet", cost_sheet).as_dict()
-	return build_estimate({**data, "sheet": sheet, "conversion_rate": conversion_rate, "overhead_percent": overhead_percent, "margin_percent": margin_percent})
+	return build_estimate({
+		**data, "sheet": sheet, "conversion_rate": conversion_rate, "overhead_percent": overhead_percent, "margin_percent": margin_percent,
+		"contingency_percent": contingency_percent, "tax_percent": tax_percent,
+	})
 
 
 def configuration_snapshot(enquiry):

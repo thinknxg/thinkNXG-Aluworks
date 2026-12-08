@@ -183,3 +183,161 @@ class TestNXGEstimate(IntegrationTestCase):
 		found = default_cost_sheet(self.company)
 		self.assertTrue(found and found["name"])
 		self.assertEqual(fetch_conversion_rate(self.sheet)["rate"], 1)
+
+	def _full_sheet(self, **kw):
+		"""A submitted copy of the sample sheet with labour, transport and contingency, to exercise every cost component."""
+		base = frappe.get_doc("NXG Cost Sheet", self.sheet)
+		doc = frappe.get_doc({
+			"doctype": "NXG Cost Sheet", "sheet_name": "_Test Full Sheet", "company": base.company, "currency": base.currency, "valid_from": "2020-01-02",
+			"overhead_percent": 10, "margin_percent": 20, "glass_wastage_percent": 5, "contingency_percent": kw.get("contingency", 4),
+			"rates": [{k: r.get(k) for k in ("rate_for", "profile", "hardware", "glass_specification", "item", "rate_basis", "rate")} for r in base.rates],
+			"finish_rates": [{k: r.get(k) for k in ("colour_finish", "rate_basis", "rate")} for r in base.finish_rates],
+			"process_rates": [{"technology": "All", "fabrication_per_sqm": 5, "fabrication_per_opening": 3, "installation_per_sqm": 2, "installation_per_opening": 1,
+							   "labour_per_sqm": 4, "labour_per_opening": 2, "transport_per_sqm": 1, "transport_per_opening": 5}],
+		})
+		doc.insert()
+		doc.submit()
+		return doc
+
+	def test_cost_sheet_lines_sections_and_totals_agree(self):
+		import json
+
+		est = self._estimate()
+		self.assertTrue(est.item_costs and est.sections)
+		for item in est.items:
+			lines = [c.unit_amount for c in est.item_costs if c.project_opening == item.project_opening]
+			direct = item.unit_material + item.unit_fabrication + item.unit_labour + item.unit_installation + item.unit_transport
+			self.assertAlmostEqual(sum(lines), direct, delta=0.01)
+		for key in ("total_cost", "total_selling", "total_material"):
+			self.assertAlmostEqual(sum(s.get(key) for s in est.sections), est.get(key), delta=0.01)
+		self.assertAlmostEqual(est.grand_total, est.total_selling + est.total_tax, delta=0.01)
+		snap = json.loads(est.inputs_snapshot)
+		self.assertEqual(snap["cost_sheet"], self.sheet)
+		self.assertEqual(snap["configurations"][self.opening], self.config)
+
+	def test_labour_transport_and_contingency_flow_from_the_cost_sheet(self):
+		sheet = self._full_sheet()
+		est = self._estimate(cost_sheet=sheet.name)
+		self.assertEqual(est.contingency_percent, 4)
+		self.assertGreater(est.total_labour, 0)
+		self.assertGreater(est.total_transport, 0)
+		self.assertGreater(est.total_contingency, 0)
+		kinds = {c.line_kind for c in est.item_costs}
+		self.assertTrue({"Labour", "Transport", "Fabrication", "Installation"} <= kinds)
+		direct = est.total_material + est.total_fabrication + est.total_labour + est.total_installation + est.total_transport
+		self.assertAlmostEqual(est.total_contingency, direct * 0.04, delta=0.05)
+		self.assertAlmostEqual(est.total_cost, direct + est.total_contingency + est.total_overhead, delta=0.05)
+
+	def test_changing_a_dimension_recalculates_the_estimate(self):
+		sheet = self._full_sheet()
+		before = self._estimate(cost_sheet=sheet.name)
+		frappe.db.set_value("NXG Project Opening", self.opening, {"width_mm": 2400, "height_mm": 1500})
+		cfg = frappe.get_doc("NXG Product Configuration", self.config)
+		self.assertTrue(cfg.name)
+		after = self._estimate(cost_sheet=sheet.name)
+		self.assertEqual(after.version, before.version + 1)
+
+	def test_estimate_workflow_submit_reject_and_revise(self):
+		from thinknxg_aluworks.api.estimation import new_version, reject_estimate, submit_estimate
+
+		est = self._estimate()
+		self.assertEqual(submit_estimate(est.name), "Submitted")
+		locked = frappe.get_doc("NXG Estimate", est.name)
+		self.assertRaises(frappe.ValidationError, locked.save)
+		self.assertRaises(frappe.ValidationError, reject_estimate, est.name, "  ")
+		self.assertEqual(reject_estimate(est.name, "Rates are out of date"), "Rejected")
+		rejected = frappe.get_doc("NXG Estimate", est.name)
+		self.assertEqual((rejected.rejected_by, rejected.rejection_reason), (frappe.session.user, "Rates are out of date"))
+		draft = new_version(est.name, "Refreshed rates")
+		self.assertEqual((draft.status, draft.revision_of, draft.revision_reason), ("Draft", est.name, "Refreshed rates"))
+		self.assertFalse(draft.item_costs or draft.sections or draft.items)
+		draft.insert()
+		self.assertEqual((draft.version, draft.status), (2, "Costed"))
+		self.assertEqual(frappe.db.get_value("NXG Estimate", est.name, "status"), "Rejected")
+
+	def test_a_revision_never_changes_the_approved_estimate(self):
+		from thinknxg_aluworks.api.estimation import approve_estimate, new_version
+
+		est = self._estimate()
+		approve_estimate(est.name)
+		approved_total = frappe.db.get_value("NXG Estimate", est.name, "total_selling")
+		revised = new_version(est.name, "Bigger scope")
+		revised.insert()
+		again = frappe.get_doc("NXG Estimate", est.name)
+		self.assertEqual((again.status, again.total_selling), ("Approved", approved_total))
+		approve_estimate(revised.name)
+		self.assertEqual(frappe.db.get_value("NXG Estimate", est.name, "status"), "Superseded")
+		self.assertEqual(frappe.db.get_value("NXG Estimate", est.name, "total_selling"), approved_total)
+
+	def test_approved_estimate_keeps_its_figures_when_a_newer_sheet_exists(self):
+		from thinknxg_aluworks.api.estimation import approve_estimate
+
+		est = self._estimate()
+		approve_estimate(est.name)
+		before = frappe.db.get_value("NXG Estimate", est.name, ["total_selling", "total_material", "cost_sheet"], as_dict=True)
+		self._full_sheet()
+		after = frappe.db.get_value("NXG Estimate", est.name, ["total_selling", "total_material", "cost_sheet"], as_dict=True)
+		self.assertEqual(before, after)
+
+	def test_compare_versions_and_summary(self):
+		from thinknxg_aluworks.api.estimation import compare_versions, estimate_summary
+
+		first = self._estimate()
+		self._opening("W2", 1000, 1000, quantity=2)
+		second = self._estimate()
+		res = compare_versions(first.name, second.name)
+		status = {r["opening_ref"]: r["status"] for r in res["rows"]}
+		self.assertEqual(status["W1"], "Same")
+		self.assertEqual(status["W2"], "Added")
+		self.assertAlmostEqual(res["totals"]["total_selling"]["diff"], second.total_selling - first.total_selling, delta=0.01)
+		summary = estimate_summary(second.name)
+		self.assertAlmostEqual(sum(p["amount"] for p in summary["breakdown"]), second.total_selling, delta=0.05)
+		self.assertEqual(summary["openings"], 2)
+
+	def test_compare_refuses_versions_of_different_enquiries(self):
+		from thinknxg_aluworks.api.estimation import compare_versions
+
+		est = self._estimate()
+		other = frappe.get_doc({"doctype": "NXG Enquiry", "company": self.company, "customer_name": "_Test Other", "mobile_no": "+96890000012",
+								"project_name": "_Test Other", "project_type": "Residential", "material_type": "Aluminium"}).insert()
+		opening = frappe.get_doc({"doctype": "NXG Project Opening", "enquiry": other.name, "opening_ref": "X1", "floor": "1", "product_category": "Window",
+								  "width_mm": 1000, "height_mm": 1000, "quantity": 1}).insert().name
+		self._approved(opening)
+		foreign = frappe.get_doc({"doctype": "NXG Estimate", "enquiry": other.name, "cost_sheet": self.sheet}).insert()
+		self.assertRaises(frappe.ValidationError, compare_versions, est.name, foreign.name)
+
+	def test_estimate_reports_use_the_stored_figures(self):
+		from thinknxg_aluworks.aluworks_estimation.report.nxg_estimate_cost_breakdown.nxg_estimate_cost_breakdown import execute as breakdown
+		from thinknxg_aluworks.aluworks_estimation.report.nxg_estimate_cost_sheet_lines.nxg_estimate_cost_sheet_lines import execute as lines
+		from thinknxg_aluworks.aluworks_estimation.report.nxg_estimate_revision_comparison.nxg_estimate_revision_comparison import execute as compare
+		from thinknxg_aluworks.aluworks_estimation.report.nxg_estimate_section_summary.nxg_estimate_section_summary import execute as sections
+
+		est = self._estimate()
+		second = self._estimate()
+		data = breakdown({"estimate": est.name})[1]
+		self.assertAlmostEqual(data[-1]["total_selling"], est.total_selling, delta=0.01)
+		self.assertAlmostEqual(sum(r["total_selling"] for r in data[:-1]), est.total_selling, delta=0.05)
+		sec = sections({"estimate": est.name})[1]
+		self.assertAlmostEqual(sec[-1]["total_selling"], est.total_selling, delta=0.01)
+		every = lines({"estimate": est.name})[1]
+		parts = lines({"estimate": est.name, "group": "Materials"})[1][-1]["total_amount"] + lines({"estimate": est.name, "group": "Labour and Conversion"})[1][-1]["total_amount"]
+		self.assertAlmostEqual(every[-1]["total_amount"], parts, delta=0.01)
+		rows = compare({"old": est.name, "new": second.name})[1]
+		self.assertEqual({r["status"] for r in rows[:-1]}, {"Same"})
+		self.assertRaises(frappe.ValidationError, breakdown, {})
+
+	def test_quotation_total_matches_the_approved_estimate(self):
+		from thinknxg_aluworks.api.estimation import approve_estimate
+
+		est = self._estimate()
+		approve_estimate(est.name)
+		q = frappe.get_doc({"doctype": "NXG Quotation", "enquiry": self.enquiry, "estimate": est.name, "customer_name": "_Test Est"}).insert()
+		self.assertAlmostEqual(q.total_list, est.total_selling, delta=0.05)
+		self.assertAlmostEqual(q.total_cost, est.total_cost, delta=0.05)
+
+	def test_print_format_renders_the_totals(self):
+		est = self._estimate()
+		html = frappe.render_template(frappe.db.get_value("Print Format", "NXG Estimate Sheet", "html"), {"doc": est})
+		self.assertIn("Grand total", html)
+		self.assertIn(est.get_formatted("grand_total"), html)
+

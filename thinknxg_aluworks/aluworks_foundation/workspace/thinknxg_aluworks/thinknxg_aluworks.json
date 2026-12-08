@@ -470,7 +470,7 @@
    "hidden": 0,
    "is_query_report": 0,
    "label": "Reports",
-   "link_count": 5,
+   "link_count": 9,
    "onboard": 0,
    "type": "Card Break"
   },
@@ -520,6 +520,46 @@
    "label": "Estimate Bill of Materials",
    "link_count": 0,
    "link_to": "NXG Estimate Bill of Materials",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Estimate Cost Breakdown",
+   "link_count": 0,
+   "link_to": "NXG Estimate Cost Breakdown",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Estimate Section Summary",
+   "link_count": 0,
+   "link_to": "NXG Estimate Section Summary",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Estimate Cost Sheet Lines",
+   "link_count": 0,
+   "link_to": "NXG Estimate Cost Sheet Lines",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Estimate Revision Comparison",
+   "link_count": 0,
+   "link_to": "NXG Estimate Revision Comparison",
    "link_type": "Report",
    "onboard": 0,
    "type": "Link"

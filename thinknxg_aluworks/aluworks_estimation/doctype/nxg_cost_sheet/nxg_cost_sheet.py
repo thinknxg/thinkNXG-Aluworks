@@ -25,6 +25,7 @@ class NXGCostSheet(Document):
 		currency: DF.Link
 		valid_from: DF.Date
 		overhead_percent: DF.Percent
+		contingency_percent: DF.Percent
 		margin_percent: DF.Percent
 		glass_wastage_percent: DF.Percent
 		rates: DF.Table[NXGCostSheetRate]

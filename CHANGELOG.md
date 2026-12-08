@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.1.0 - Estimate cost engine: sections, item cost sheets, revisions and totals
+Estimates now build up Project > Estimate > Sections > Items > Cost Sheet lines > totals from one calculation, so the screen, reports, quotation and print format always agree.
+- Cost build-up covers material (profile, glass, hardware, accessories, finish, wastage), fabrication, labour, installation, transport, contingency, overhead, margin and tax. Every rate comes from the NXG Cost Sheet; nothing is fixed in code.
+- New per-item cost lines (NXG Estimate Item Cost) and per-section totals (NXG Estimate Section); sections follow the opening's building.
+- Estimate workflow: Draft, Costed, Submitted, Approved, Rejected, Superseded. Submitted and approved estimates are locked and keep a snapshot of the inputs used.
+- New Version creates a revision with a reason and never changes the approved estimate; Compare shows what moved between versions.
+- Estimate summary with a cost-breakdown bar; new reports: Estimate Cost Breakdown, Section Summary, Cost Sheet Lines and Revision Comparison. The print format shows sections, contingency, tax and the grand total.
+- Existing estimates are kept as they were: migrate fills in sections and sets the grand total, without recalculating or unlocking anything.
+Run `bench --site <site> migrate` to update.
+
 ## 1.0.7 - Delete with Linked Documents also removes finished work
 Enquiry > Actions > Delete with Linked Documents now removes an enquiry at any stage, up to a completed project: finished inspections, dispatched notes, started installation jobs, handed-over e-invoice records, fixed snags, released production orders and cutting plans, used offcuts and worked service requests. The thinkNXG ERP documents that came from it (Sales Order, Delivery Note, invoices, payments, purchase documents) are cancelled and deleted with their ledger entries. These guards stay in force for every ordinary delete; they are lifted only inside this action, which is for System Manager and thinkNXG Administrator, asks for confirmation and is all or nothing.
 

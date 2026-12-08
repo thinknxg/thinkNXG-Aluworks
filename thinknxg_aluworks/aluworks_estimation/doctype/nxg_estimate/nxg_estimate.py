@@ -5,6 +5,8 @@ import frappe
 from frappe import _
 from frappe.model.document import Document
 
+import json
+
 from frappe.utils import flt, getdate, now_datetime
 
 from thinknxg_aluworks.estimation import service
@@ -25,7 +27,8 @@ class NXGEstimate(Document):
 		title: DF.Data | None
 		enquiry: DF.Link
 		version: DF.Int
-		status: Literal["Draft", "Costed", "Approved", "Superseded"] | None
+		status: Literal["Draft", "Costed", "Submitted", "Approved", "Rejected", "Superseded"] | None
+		revision_of: DF.Link | None
 		company: DF.Link | None
 		customer_name: DF.Data | None
 		project_name: DF.Data | None
@@ -36,7 +39,11 @@ class NXGEstimate(Document):
 		conversion_rate: DF.Float
 		overhead_percent: DF.Percent
 		margin_percent: DF.Percent
+		contingency_percent: DF.Percent
+		tax_percent: DF.Percent
+		sections: DF.Table[NXGEstimateSection]
 		items: DF.Table[NXGEstimateOpening]
+		item_costs: DF.Table[NXGEstimateItemCost]
 		materials: DF.Table[NXGEstimateMaterial]
 		total_openings: DF.Int
 		total_units: DF.Int
@@ -44,26 +51,47 @@ class NXGEstimate(Document):
 		total_material: DF.Currency
 		total_fabrication: DF.Currency
 		total_installation: DF.Currency
+		total_labour: DF.Currency
+		total_transport: DF.Currency
+		total_contingency: DF.Currency
 		total_overhead: DF.Currency
 		total_cost: DF.Currency
 		total_margin: DF.Currency
 		total_selling: DF.Currency
+		total_tax: DF.Currency
+		grand_total: DF.Currency
 		margin_of_selling_percent: DF.Percent
 		warnings: DF.SmallText | None
 		approved_by: DF.Link | None
 		approved_on: DF.Datetime | None
+		submitted_by: DF.Link | None
+		submitted_on: DF.Datetime | None
+		rejected_by: DF.Link | None
+		rejected_on: DF.Datetime | None
+		rejection_reason: DF.SmallText | None
 		notes: DF.SmallText | None
+		revision_reason: DF.SmallText | None
+		inputs_snapshot: DF.LongText | None
 	# end: auto-generated types
 
-	LOCKED = ("Approved", "Superseded")
+	LOCKED = ("Submitted", "Approved", "Rejected", "Superseded")
 	TOTAL_KEYS = (
-		"total_openings", "total_units", "unpriced_count", "total_material", "total_fabrication", "total_installation",
-		"total_overhead", "total_cost", "total_margin", "total_selling", "margin_of_selling_percent",
+		"total_openings", "total_units", "unpriced_count", "total_material", "total_fabrication", "total_labour", "total_installation",
+		"total_transport", "total_contingency", "total_overhead", "total_cost", "total_margin", "total_selling", "margin_of_selling_percent",
+		"total_tax", "grand_total",
 	)
 	ITEM_KEYS = (
-		"project_opening", "opening_ref", "location", "configuration", "technology", "width_mm", "height_mm", "area_sqm", "quantity",
-		"unit_material", "unit_fabrication", "unit_installation", "unit_overhead", "unit_cost", "unit_margin", "unit_selling",
-		"total_cost", "total_selling", "unpriced_count", "remarks",
+		"project_opening", "opening_ref", "location", "section", "configuration", "technology", "width_mm", "height_mm", "area_sqm", "quantity",
+		"unit_material", "unit_fabrication", "unit_labour", "unit_installation", "unit_transport", "unit_contingency", "unit_overhead",
+		"unit_cost", "unit_margin", "unit_selling", "total_cost", "total_selling", "unpriced_count", "remarks",
+	)
+	SECTION_KEYS = (
+		"section", "openings", "units", "area_sqm", "total_material", "total_fabrication", "total_labour", "total_installation", "total_transport",
+		"total_contingency", "total_overhead", "total_cost", "total_margin", "total_selling",
+	)
+	COST_KEYS = (
+		"project_opening", "opening_ref", "section", "line_kind", "description", "unit_basis", "quantity", "rate", "unit_amount",
+		"opening_quantity", "total_amount", "priced", "note",
 	)
 	MATERIAL_KEYS = (
 		"material_kind", "description", "profile", "hardware", "glass_specification", "item", "colour_finish", "unit_basis", "net_quantity",
@@ -107,11 +135,11 @@ class NXGEstimate(Document):
 		self.currency = frappe.get_cached_value("Company", self.company, "default_currency")
 
 	def apply_sheet_defaults(self, before):
-		"""Overhead and margin follow the cost sheet until the user edits them on this estimate."""
+		"""Overhead, margin and contingency follow the cost sheet until the user edits them on this estimate."""
 		if before and before.cost_sheet == self.cost_sheet:
 			return
-		sheet = frappe.db.get_value("NXG Cost Sheet", self.cost_sheet, ["overhead_percent", "margin_percent"], as_dict=True)
-		for key in ("overhead_percent", "margin_percent"):
+		sheet = frappe.db.get_value("NXG Cost Sheet", self.cost_sheet, ["overhead_percent", "margin_percent", "contingency_percent"], as_dict=True)
+		for key in ("overhead_percent", "margin_percent", "contingency_percent"):
 			edited = before is not None and flt(self.get(key)) != flt(before.get(key))
 			if not edited and (before is not None or self.get(key) is None):
 				self.set(key, sheet[key])
@@ -132,11 +160,20 @@ class NXGEstimate(Document):
 			)
 
 	def recalculate(self):
-		result = service.calculate(self.enquiry, self.cost_sheet, self.conversion_rate, self.overhead_percent, self.margin_percent)
+		self.tax_percent = service.tax_percent_for(self.company)
+		result = service.calculate(
+			self.enquiry, self.cost_sheet, self.conversion_rate, self.overhead_percent, self.margin_percent, self.contingency_percent, self.tax_percent
+		)
 		throw_if_errors(result["errors"], _("Estimate Error"))
 		self.set("items", [])
 		for row in result["items"]:
 			self.append("items", {k: row.get(k) for k in self.ITEM_KEYS})
+		self.set("sections", [])
+		for row in result["sections"]:
+			self.append("sections", {k: row.get(k) for k in self.SECTION_KEYS})
+		self.set("item_costs", [])
+		for row in result["item_costs"]:
+			self.append("item_costs", {k: row.get(k) for k in self.COST_KEYS})
 		self.set("materials", [])
 		for row in result["materials"]:
 			self.append("materials", {k: row.get(k) for k in self.MATERIAL_KEYS})
@@ -144,6 +181,18 @@ class NXGEstimate(Document):
 			self.set(key, result["totals"][key])
 		self.warnings = "\n".join(result["warnings"])
 		self.status = "Costed" if not result["unpriced_count"] else "Draft"
+		self.inputs_snapshot = self.snapshot_json()
+
+	def snapshot_json(self):
+		"""What this estimate was calculated with, kept as it was: the cost sheet, rates and percentages, and the configuration of each opening."""
+		sheet = frappe.db.get_value("NXG Cost Sheet", self.cost_sheet, ["name", "valid_from", "currency", "modified"], as_dict=True)
+		return json.dumps({
+			"engine": "1.1", "calculated_on": str(now_datetime()), "cost_sheet": sheet and sheet.name, "cost_sheet_valid_from": sheet and str(sheet.valid_from),
+			"cost_sheet_modified": sheet and str(sheet.modified), "cost_sheet_currency": self.cost_sheet_currency, "company_currency": self.currency,
+			"conversion_rate": flt(self.conversion_rate), "overhead_percent": flt(self.overhead_percent), "margin_percent": flt(self.margin_percent),
+			"contingency_percent": flt(self.contingency_percent), "tax_percent": flt(self.tax_percent),
+			"configurations": {row.project_opening: row.configuration for row in self.items},
+		}, indent=1)
 
 	def stale_reason(self):
 		"""Why an estimate no longer matches the project, or None."""
@@ -153,8 +202,23 @@ class NXGEstimate(Document):
 			return _("The openings or their approved configurations changed after this estimate was calculated. Save the estimate to recalculate it.")
 		return None
 
-	def approve(self):
+	def submit_for_approval(self):
 		if self.status != "Costed":
+			frappe.throw(_("Only a Costed estimate (every line priced) can be submitted for approval"))
+		reason = self.stale_reason()
+		if reason:
+			frappe.throw(reason)
+		self.db_set({"status": "Submitted", "submitted_by": frappe.session.user, "submitted_on": now_datetime()})
+
+	def reject(self, reason):
+		if self.status not in ("Costed", "Submitted"):
+			frappe.throw(_("Only a Costed or Submitted estimate can be rejected"))
+		if not (reason or "").strip():
+			frappe.throw(_("Say why the estimate is rejected"))
+		self.db_set({"status": "Rejected", "rejected_by": frappe.session.user, "rejected_on": now_datetime(), "rejection_reason": reason.strip()})
+
+	def approve(self):
+		if self.status not in ("Costed", "Submitted"):
 			frappe.throw(_("Only a Costed estimate (every line priced) can be approved"))
 		sheet = frappe.db.get_value("NXG Cost Sheet", self.cost_sheet, "docstatus")
 		if sheet != 1:

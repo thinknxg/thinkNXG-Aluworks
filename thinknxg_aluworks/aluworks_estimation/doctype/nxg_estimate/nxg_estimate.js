@@ -1,36 +1,72 @@
 function nxg_est_sheet_defaults(frm) {
   if (!frm.doc.cost_sheet) return Promise.resolve();
   return Promise.all([
-    frappe.db.get_value("NXG Cost Sheet", frm.doc.cost_sheet, ["overhead_percent", "margin_percent"]),
+    frappe.db.get_value("NXG Cost Sheet", frm.doc.cost_sheet, ["overhead_percent", "margin_percent", "contingency_percent"]),
     frappe.call({ method: "thinknxg_aluworks.api.estimation.fetch_conversion_rate", args: { cost_sheet: frm.doc.cost_sheet, estimate_date: frm.doc.estimate_date } }),
   ]).then(([vals, rate]) => {
     const v = vals.message || {};
     frm.set_value("overhead_percent", v.overhead_percent || 0);
     frm.set_value("margin_percent", v.margin_percent || 0);
+    frm.set_value("contingency_percent", v.contingency_percent || 0);
     const r = rate.message || {};
     if (r.rate) frm.set_value("conversion_rate", r.rate);
     else frappe.show_alert({ message: __("No exchange rate from {0} to {1}. Enter the conversion rate yourself or add a Currency Exchange record.", [r.from_currency, r.to_currency]), indicator: "orange" });
   });
 }
 
+function nxg_est_summary(frm) {
+  frm.dashboard.clear_headline();
+  if (frm.is_new() || !frm.doc.total_selling) return;
+  frappe.call({ method: "thinknxg_aluworks.api.estimation.estimate_summary", args: { estimate: frm.doc.name } }).then((r) => {
+    const s = r.message;
+    if (!s) return;
+    const fmt = (v) => format_currency(v, s.currency);
+    frm.dashboard.set_headline(__("{0} openings, {1} units, {2} m2. Selling {3}, tax {4}%, grand total {5}.", [s.openings, s.units, s.area_sqm, fmt(s.total_selling), s.tax_percent, fmt(s.grand_total)]));
+    const bars = s.breakdown.filter((b) => b.amount > 0);
+    const colours = ["var(--primary)", "var(--blue-500)", "var(--green-500)", "var(--orange-500)", "var(--cyan-500)", "var(--yellow-500)", "var(--gray-600)", "var(--red-500)"];
+    const html = `<div class="nxg-split" style="display:flex;height:14px;border-radius:7px;overflow:hidden;margin:8px 0">${bars.map((b, i) =>
+      `<div title="${frappe.utils.escape_html(b.category)} ${b.percent}%" style="width:${b.percent}%;background:${colours[i % colours.length]}"></div>`).join("")}</div>
+      <div class="text-muted small" style="display:flex;flex-wrap:wrap;gap:4px 16px">${bars.map((b, i) =>
+      `<span><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${colours[i % colours.length]};margin-right:4px"></span>${frappe.utils.escape_html(__(b.category))} ${fmt(b.amount)} (${b.percent}%)</span>`).join("")}</div>`;
+    frm.dashboard.add_section(html, __("Cost Breakdown"));
+  });
+}
+
 frappe.ui.form.on("NXG Estimate", {
   refresh(frm) {
-    const locked = ["Approved", "Superseded"].includes(frm.doc.status);
+    const locked = ["Submitted", "Approved", "Rejected", "Superseded"].includes(frm.doc.status);
+    const approver = frappe.user.has_role(["Costing Manager", "thinkNXG Administrator", "System Manager"]);
     frm.set_intro("");
     if (!frm.is_new()) {
-      if (locked) frm.set_intro(__("This estimate is {0} and locked. Use New Version to change it.", [frm.doc.status.toLowerCase()]), "blue");
+      if (frm.doc.status === "Submitted") frm.set_intro(__("This estimate is waiting for approval and is locked."), "blue");
+      else if (frm.doc.status === "Rejected") frm.set_intro(__("Rejected: {0}. Use New Version to revise it.", [frm.doc.rejection_reason || ""]), "red");
+      else if (locked) frm.set_intro(__("This estimate is {0} and locked. Use New Version to change it.", [frm.doc.status.toLowerCase()]), "blue");
       else if (frm.doc.unpriced_count) frm.set_intro(__("{0} lines have no rate, so this estimate stays in Draft and cannot be approved. See the warnings below.", [frm.doc.unpriced_count]), "orange");
-      else if (frm.doc.status === "Costed") frm.set_intro(__("Every line is priced. Review the totals, then approve."), "green");
+      else if (frm.doc.status === "Costed") frm.set_intro(__("Every line is priced. Review the totals, then submit it for approval."), "green");
+      const call = (method, args) => frappe.call({ method, args: Object.assign({ estimate: frm.doc.name }, args || {}), freeze: true }).then(() => frm.reload_doc());
       if (frm.doc.status === "Costed" && !frm.is_dirty()) {
-        frm.add_custom_button(__("Approve"), () => frappe.call({ method: "thinknxg_aluworks.api.estimation.approve_estimate", args: { estimate: frm.doc.name }, freeze: true })
-          .then(() => frm.reload_doc())).addClass("btn-primary");
+        frm.add_custom_button(__("Submit for Approval"), () => call("thinknxg_aluworks.api.estimation.submit_estimate"));
+        if (approver) frm.add_custom_button(__("Approve"), () => call("thinknxg_aluworks.api.estimation.approve_estimate")).addClass("btn-primary");
       }
-      frm.add_custom_button(__("New Version"), () => frappe.call({ method: "thinknxg_aluworks.api.estimation.new_version", args: { estimate: frm.doc.name } })
-        .then((r) => { frappe.model.sync(r.message); frappe.set_route("Form", "NXG Estimate", r.message.name); }), __("Actions"));
+      if (frm.doc.status === "Submitted" && approver) {
+        frm.add_custom_button(__("Approve"), () => call("thinknxg_aluworks.api.estimation.approve_estimate")).addClass("btn-primary");
+      }
+      if (["Costed", "Submitted"].includes(frm.doc.status) && approver && !frm.is_dirty()) {
+        frm.add_custom_button(__("Reject"), () => frappe.prompt([{ fieldname: "reason", label: __("Reason"), fieldtype: "Small Text", reqd: 1 }],
+          (v) => call("thinknxg_aluworks.api.estimation.reject_estimate", { reason: v.reason }), __("Reject Estimate"), __("Reject")), __("Actions"));
+      }
+      frm.add_custom_button(__("New Version"), () => frappe.prompt([{ fieldname: "reason", label: __("Reason for the new version"), fieldtype: "Small Text" }],
+        (v) => frappe.call({ method: "thinknxg_aluworks.api.estimation.new_version", args: { estimate: frm.doc.name, reason: v.reason } })
+          .then((r) => { frappe.model.sync(r.message); frappe.set_route("Form", "NXG Estimate", r.message.name); }), __("New Version"), __("Create")), __("Actions"));
+      if (frm.doc.revision_of) frm.add_custom_button(__("Compare with Version it Replaces"), () => frappe.set_route("query-report", "NXG Estimate Revision Comparison", { old: frm.doc.revision_of, new: frm.doc.name }), __("View"));
       frm.add_custom_button(__("Enquiry"), () => frappe.set_route("Form", "NXG Enquiry", frm.doc.enquiry), __("View"));
       frm.add_custom_button(__("Bill of Materials"), () => frappe.set_route("query-report", "NXG Estimate Bill of Materials", { estimate: frm.doc.name }), __("View"));
+      frm.add_custom_button(__("Cost Breakdown"), () => frappe.set_route("query-report", "NXG Estimate Cost Breakdown", { estimate: frm.doc.name }), __("View"));
+      frm.add_custom_button(__("Section Summary"), () => frappe.set_route("query-report", "NXG Estimate Section Summary", { estimate: frm.doc.name }), __("View"));
+      frm.add_custom_button(__("Detailed Cost Sheet"), () => frappe.set_route("query-report", "NXG Estimate Cost Sheet Lines", { estimate: frm.doc.name }), __("View"));
+      nxg_est_summary(frm);
     }
-    frm.toggle_enable(["cost_sheet", "estimate_date", "conversion_rate", "overhead_percent", "margin_percent", "notes"], !locked);
+    frm.toggle_enable(["cost_sheet", "estimate_date", "conversion_rate", "overhead_percent", "margin_percent", "contingency_percent", "notes", "revision_reason"], !locked);
   },
   enquiry(frm) {
     if (!frm.doc.enquiry || frm.doc.cost_sheet) return;

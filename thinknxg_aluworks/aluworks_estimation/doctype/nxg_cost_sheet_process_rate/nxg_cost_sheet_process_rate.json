@@ -1,7 +1,7 @@
 {
  "actions": [],
  "creation": "2026-12-07 10:00:00.000000",
- "description": "Fabrication and installation rates for one material technology.",
+ "description": "Fabrication, labour, installation and transport rates for one material technology.",
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
@@ -9,7 +9,11 @@
   "fabrication_per_sqm",
   "fabrication_per_opening",
   "installation_per_sqm",
-  "installation_per_opening"
+  "installation_per_opening",
+  "labour_per_sqm",
+  "labour_per_opening",
+  "transport_per_sqm",
+  "transport_per_opening"
  ],
  "fields": [
   {
@@ -51,6 +55,36 @@
    "label": "Installation per Opening",
    "options": "currency",
    "in_list_view": 1,
+   "non_negative": 1
+  },
+  {
+   "fieldname": "labour_per_sqm",
+   "fieldtype": "Currency",
+   "label": "Labour per m2",
+   "options": "currency",
+   "non_negative": 1,
+   "description": "Fabrication labour, shown apart from the machine and process rate."
+  },
+  {
+   "fieldname": "labour_per_opening",
+   "fieldtype": "Currency",
+   "label": "Labour per Opening",
+   "options": "currency",
+   "non_negative": 1
+  },
+  {
+   "fieldname": "transport_per_sqm",
+   "fieldtype": "Currency",
+   "label": "Transport per m2",
+   "options": "currency",
+   "non_negative": 1,
+   "description": "Transport and handling to site."
+  },
+  {
+   "fieldname": "transport_per_opening",
+   "fieldtype": "Currency",
+   "label": "Transport per Opening",
+   "options": "currency",
    "non_negative": 1
   }
  ],

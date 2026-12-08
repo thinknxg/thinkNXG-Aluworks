@@ -20,6 +20,7 @@ class NXGEstimateOpening(Document):
 		project_opening: DF.Link | None
 		opening_ref: DF.Data | None
 		location: DF.Data | None
+		section: DF.Data | None
 		configuration: DF.Link | None
 		technology: DF.Data | None
 		width_mm: DF.Float
@@ -28,7 +29,10 @@ class NXGEstimateOpening(Document):
 		quantity: DF.Int
 		unit_material: DF.Currency
 		unit_fabrication: DF.Currency
+		unit_labour: DF.Currency
 		unit_installation: DF.Currency
+		unit_transport: DF.Currency
+		unit_contingency: DF.Currency
 		unit_overhead: DF.Currency
 		unit_cost: DF.Currency
 		unit_margin: DF.Currency

@@ -8,6 +8,7 @@
   "project_opening",
   "opening_ref",
   "location",
+  "section",
   "configuration",
   "technology",
   "width_mm",
@@ -16,7 +17,10 @@
   "quantity",
   "unit_material",
   "unit_fabrication",
+  "unit_labour",
   "unit_installation",
+  "unit_transport",
+  "unit_contingency",
   "unit_overhead",
   "unit_cost",
   "unit_margin",
@@ -47,6 +51,13 @@
    "fieldtype": "Data",
    "label": "Location",
    "read_only": 1
+  },
+  {
+   "fieldname": "section",
+   "fieldtype": "Data",
+   "label": "Section",
+   "read_only": 1,
+   "description": "The building the opening belongs to; estimates are totalled by section."
   },
   {
    "fieldname": "configuration",
@@ -104,9 +115,30 @@
    "read_only": 1
   },
   {
+   "fieldname": "unit_labour",
+   "fieldtype": "Currency",
+   "label": "Labour / Unit",
+   "options": "currency",
+   "read_only": 1
+  },
+  {
    "fieldname": "unit_installation",
    "fieldtype": "Currency",
    "label": "Installation / Unit",
+   "options": "currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "unit_transport",
+   "fieldtype": "Currency",
+   "label": "Transport / Unit",
+   "options": "currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "unit_contingency",
+   "fieldtype": "Currency",
+   "label": "Contingency / Unit",
    "options": "currency",
    "read_only": 1
   },

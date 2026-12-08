@@ -22,6 +22,10 @@ class NXGCostSheetProcessRate(Document):
 		fabrication_per_opening: DF.Currency
 		installation_per_sqm: DF.Currency
 		installation_per_opening: DF.Currency
+		labour_per_sqm: DF.Currency
+		labour_per_opening: DF.Currency
+		transport_per_sqm: DF.Currency
+		transport_per_opening: DF.Currency
 	# end: auto-generated types
 
 	pass

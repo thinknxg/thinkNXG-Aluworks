@@ -29,6 +29,11 @@ BASES = {"Profile": ("Per Metre", "Per Kg"), "Glass": ("Per m2",), "Hardware": (
 FINISH_BASES = ("Per Kg", "Per Metre")
 UNIT = {"Per Metre": "m", "Per Kg": "kg", "Per m2": "m2", "Each": "nos"}
 PROCESS_TECHNOLOGIES = ("All", "Aluminium", "uPVC", "Wood")
+PROCESS_FIELDS = (
+	"fabrication_per_sqm", "fabrication_per_opening", "installation_per_sqm", "installation_per_opening",
+	"labour_per_sqm", "labour_per_opening", "transport_per_sqm", "transport_per_opening",
+)
+CHARGE_KINDS = ("Fabrication", "Labour", "Installation", "Transport")
 NO_FINISH_ROLES = ("Gasket", "Reinforcement")
 MONEY_DP = 3
 
@@ -51,7 +56,7 @@ def cost_sheet_errors(sheet):
 	for key, label in (("sheet_name", "Sheet name"), ("company", "Company"), ("currency", "Rate currency"), ("valid_from", "Valid from")):
 		if not sheet.get(key):
 			errors.append(f"{label} is required")
-	for key, label, high in (("overhead_percent", "Overhead %", 1000), ("margin_percent", "Margin %", 1000), ("glass_wastage_percent", "Glass wastage %", 100)):
+	for key, label, high in (("overhead_percent", "Overhead %", 1000), ("margin_percent", "Margin %", 1000), ("glass_wastage_percent", "Glass wastage %", 100), ("contingency_percent", "Contingency %", 1000)):
 		v = _flt(sheet.get(key))
 		if v < 0 or v > high:
 			errors.append(f"{label} must be between 0 and {high}")
@@ -97,7 +102,7 @@ def cost_sheet_errors(sheet):
 		if tech in seen:
 			errors.append(f"Conversion rate row {i}: {tech} already has a row")
 		seen.add(tech)
-		for f in ("fabrication_per_sqm", "fabrication_per_opening", "installation_per_sqm", "installation_per_opening"):
+		for f in PROCESS_FIELDS:
 			if _flt(r.get(f)) < 0:
 				errors.append(f"Conversion rate row {i}: rates cannot be negative")
 				break
@@ -116,9 +121,9 @@ def index_rates(sheet, conversion_rate):
 	process = {}
 	for r in sheet.get("process_rates") or []:
 		process[r.get("technology")] = {
-			k: _flt(r.get(k)) * c for k in ("fabrication_per_sqm", "fabrication_per_opening", "installation_per_sqm", "installation_per_opening")
+			k: _flt(r.get(k)) * c for k in PROCESS_FIELDS
 		}
-	return {"rates": rates, "finish": finish, "process": process, "glass_wastage": _flt(sheet.get("glass_wastage_percent"))}
+	return {"rates": rates, "finish": finish, "process": process, "glass_wastage": _flt(sheet.get("glass_wastage_percent")), "contingency": _flt(sheet.get("contingency_percent"))}
 
 
 def pick_process(process, technology):
@@ -259,23 +264,70 @@ def opening_materials(components, cfg, catalog, rates, profile_wastage):
 
 
 # ---------------------------------------------------------------- cost of one unit
-def price_opening(lines, area_sqm, process, overhead_percent, margin_percent):
-	"""Cost build-up for one unit. `process` is the picked conversion row (company currency) or None."""
+def process_charges(area_sqm, process):
+	"""Per-unit conversion charges of one opening from the picked process row: {kind: amount}."""
+	p = process or {}
+
+	def charge(per_sqm, per_opening):
+		return _flt(p.get(per_sqm)) * area_sqm + _flt(p.get(per_opening))
+
+	return {
+		"Fabrication": charge("fabrication_per_sqm", "fabrication_per_opening"),
+		"Labour": charge("labour_per_sqm", "labour_per_opening"),
+		"Installation": charge("installation_per_sqm", "installation_per_opening"),
+		"Transport": charge("transport_per_sqm", "transport_per_opening"),
+	}
+
+
+def price_opening(lines, area_sqm, process, overhead_percent, margin_percent, contingency_percent=0):
+	"""Cost build-up for one unit. `process` is the picked conversion row (company currency) or None.
+
+	direct	  = material + fabrication + labour + installation + transport
+	contingency = direct x contingency %
+	overhead	= (direct + contingency) x overhead %
+	cost		= direct + contingency + overhead
+	margin	  = cost x margin %   (markup on cost);   selling = cost + margin
+	"""
 	material = sum(l["amount"] for l in lines)
-	fab = inst = 0.0
-	if process:
-		fab = process["fabrication_per_sqm"] * area_sqm + process["fabrication_per_opening"]
-		inst = process["installation_per_sqm"] * area_sqm + process["installation_per_opening"]
-	direct = material + fab + inst
-	overhead = direct * _flt(overhead_percent) / 100.0
-	cost = direct + overhead
+	ch = process_charges(area_sqm, process)
+	fab, lab, inst, trans = ch["Fabrication"], ch["Labour"], ch["Installation"], ch["Transport"]
+	direct = material + fab + lab + inst + trans
+	contingency = direct * _flt(contingency_percent) / 100.0
+	overhead = (direct + contingency) * _flt(overhead_percent) / 100.0
+	cost = direct + contingency + overhead
 	margin = cost * _flt(margin_percent) / 100.0
 	unpriced = sum(1 for l in lines if not l["priced"]) + (0 if process else 1)
 	return {
-		"unit_material": money(material), "unit_fabrication": money(fab), "unit_installation": money(inst),
-		"unit_overhead": money(overhead), "unit_cost": money(cost), "unit_margin": money(margin), "unit_selling": money(cost + margin),
+		"unit_material": money(material), "unit_fabrication": money(fab), "unit_labour": money(lab), "unit_installation": money(inst),
+		"unit_transport": money(trans), "unit_contingency": money(contingency), "unit_overhead": money(overhead),
+		"unit_cost": money(cost), "unit_margin": money(margin), "unit_selling": money(cost + margin),
 		"unpriced_count": unpriced,
 	}
+
+
+def item_cost_lines(lines, area_sqm, process):
+	"""The detailed cost sheet of ONE unit of an opening: every priced material line, then the conversion charges.
+	Their amounts add up to the opening's direct cost, so the breakdown and the item can never disagree."""
+	out = [
+		{"line_kind": l["material_kind"], "description": l["description"], "unit_basis": l["unit_basis"], "quantity": round(l["quantity"], 3),
+		 "rate": round(l["rate"], 4), "unit_amount": money(l["amount"]), "priced": l["priced"], "note": l["note"]}
+		for l in lines
+	]
+	p = process or {}
+	basis = {
+		"Fabrication": ("fabrication_per_sqm", "fabrication_per_opening"), "Labour": ("labour_per_sqm", "labour_per_opening"),
+		"Installation": ("installation_per_sqm", "installation_per_opening"), "Transport": ("transport_per_sqm", "transport_per_opening"),
+	}
+	for kind, amount in process_charges(area_sqm, process).items():
+		if not process:
+			continue
+		per_sqm, per_opening = (_flt(p.get(k)) for k in basis[kind])
+		if not amount and not per_sqm and not per_opening:
+			continue
+		text = f"{per_sqm:g}/m2 x {area_sqm:.3f} m2 + {per_opening:g}/opening"
+		out.append({"line_kind": kind, "description": f"{kind} ({text})", "unit_basis": "unit", "quantity": 1.0, "rate": money(amount),
+					"unit_amount": money(amount), "priced": 1, "note": ""})
+	return out
 
 
 # ---------------------------------------------------------------- bill of materials over all openings
@@ -306,6 +358,11 @@ def aggregate_bom(per_opening):
 
 
 # ---------------------------------------------------------------- the estimate
+def _section(o):
+	"""The section an opening is grouped under: its building, or General."""
+	return (o.get("building") or "").strip() or "General"
+
+
 def _location(o):
 	return " / ".join(x for x in (o.get("building"), o.get("floor"), o.get("room")) if x)
 
@@ -315,9 +372,10 @@ def build_estimate(inp):
 
 	inp: openings [{name, opening_ref, building, floor, room, quantity, configuration}], configs {name: {technology,
 	colour_finish, glass_specification, width_mm, height_mm, profile_wastage, components}}, catalog, sheet,
-	conversion_rate, overhead_percent, margin_percent.
+	conversion_rate, overhead_percent, margin_percent, contingency_percent, tax_percent.
+	Returns items (one per opening), item_costs (the per-opening detailed cost sheet), sections, materials (the aggregate BOM) and totals.
 	"""
-	out = {"errors": [], "warnings": [], "items": [], "materials": [], "totals": {}, "unpriced_count": 0}
+	out = {"errors": [], "warnings": [], "items": [], "item_costs": [], "sections": [], "materials": [], "totals": {}, "unpriced_count": 0}
 	conversion = _flt(inp.get("conversion_rate"))
 	if conversion <= 0:
 		out["errors"].append("The conversion rate must be greater than zero")
@@ -328,18 +386,19 @@ def build_estimate(inp):
 		return out
 	rates = index_rates(inp["sheet"], conversion)
 	overhead, margin = _flt(inp.get("overhead_percent")), _flt(inp.get("margin_percent"))
+	contingency = _flt(inp.get("contingency_percent"))
 	per_opening, no_config, missing_process = [], 0, set()
 	for o in openings:
 		qty = int(_flt(o.get("quantity")))
 		row = {
-			"project_opening": o.get("name"), "opening_ref": o.get("opening_ref"), "location": _location(o), "quantity": qty,
+			"project_opening": o.get("name"), "opening_ref": o.get("opening_ref"), "location": _location(o), "section": _section(o), "quantity": qty,
 			"configuration": None, "technology": None, "width_mm": 0.0, "height_mm": 0.0, "area_sqm": 0.0,
 		}
 		cfg = (inp.get("configs") or {}).get(o.get("configuration")) if o.get("configuration") else None
 		if cfg is None:
 			no_config += 1
-			row.update(unpriced_count=1, remarks="No approved configuration", unit_material=0, unit_fabrication=0, unit_installation=0,
-					   unit_overhead=0, unit_cost=0, unit_margin=0, unit_selling=0, total_cost=0, total_selling=0)
+			row.update(unpriced_count=1, remarks="No approved configuration", unit_material=0, unit_fabrication=0, unit_labour=0, unit_installation=0,
+					   unit_transport=0, unit_contingency=0, unit_overhead=0, unit_cost=0, unit_margin=0, unit_selling=0, total_cost=0, total_selling=0)
 			out["warnings"].append(f"Opening {o.get('opening_ref') or o.get('name')}: no approved configuration")
 			out["items"].append(row)
 			continue
@@ -351,7 +410,7 @@ def build_estimate(inp):
 		process = pick_process(rates["process"], tech)
 		if not process:
 			missing_process.add(tech or "unknown")
-		priced = price_opening(lines, area, process, overhead, margin)
+		priced = price_opening(lines, area, process, overhead, margin, contingency)
 		remarks = "; ".join(dict.fromkeys(l["note"] for l in lines if not l["priced"] and l["note"]))
 		if not process:
 			remarks = "; ".join(x for x in (remarks, f"No fabrication or installation rate for {tech}") if x)
@@ -361,6 +420,11 @@ def build_estimate(inp):
 			**priced,
 		)
 		out["items"].append(row)
+		for cl in item_cost_lines(lines, area, process):
+			out["item_costs"].append({
+				"project_opening": o.get("name"), "opening_ref": o.get("opening_ref"), "section": row["section"], "opening_quantity": qty,
+				**cl, "total_amount": money(cl["unit_amount"] * qty),
+			})
 		per_opening.append((qty, lines))
 	out["materials"] = aggregate_bom(per_opening)
 	for tech in sorted(missing_process):
@@ -370,23 +434,128 @@ def build_estimate(inp):
 			out["warnings"].append(m["note"])
 	out["warnings"] = list(dict.fromkeys(out["warnings"]))
 	out["unpriced_count"] = sum(1 for m in out["materials"] if not m["priced"]) + no_config + len(missing_process)
-	out["totals"] = estimate_totals(out["items"], out["unpriced_count"])
+	out["totals"] = estimate_totals(out["items"], out["unpriced_count"], inp.get("tax_percent"))
+	out["sections"] = section_totals(out["items"])
+	problems = verify_estimate(out)
+	if problems:
+		out["errors"].extend("Internal consistency check failed: " + p for p in problems)
 	return out
 
 
-def estimate_totals(items, unpriced_count=0):
+def estimate_totals(items, unpriced_count=0, tax_percent=0):
 	def total(unit_key):
-		return money(sum(i[unit_key] * i["quantity"] for i in items))
+		return money(sum(i.get(unit_key, 0) * i["quantity"] for i in items))
 
-	material, fab, inst, overhead, margin = (total(k) for k in ("unit_material", "unit_fabrication", "unit_installation", "unit_overhead", "unit_margin"))
+	material, fab, labour, inst, transport, contingency, overhead, margin = (
+		total(k) for k in ("unit_material", "unit_fabrication", "unit_labour", "unit_installation", "unit_transport", "unit_contingency", "unit_overhead", "unit_margin")
+	)
 	cost = money(sum(i["total_cost"] for i in items))
 	selling = money(sum(i["total_selling"] for i in items))
+	tax = money(selling * _flt(tax_percent) / 100.0)
 	return {
 		"total_openings": len(items), "total_units": sum(i["quantity"] for i in items), "unpriced_count": unpriced_count,
-		"total_material": material, "total_fabrication": fab, "total_installation": inst, "total_overhead": overhead,
+		"total_material": material, "total_fabrication": fab, "total_labour": labour, "total_installation": inst, "total_transport": transport,
+		"total_contingency": contingency, "total_overhead": overhead,
 		"total_cost": cost, "total_margin": money(selling - cost), "total_selling": selling,
 		"margin_of_selling_percent": round((selling - cost) / selling * 100, 2) if selling > 0 else 0.0,
+		"tax_percent": _flt(tax_percent), "total_tax": tax, "grand_total": money(selling + tax),
 	}
+
+
+SECTION_SUMS = (
+	"unit_material", "unit_fabrication", "unit_labour", "unit_installation", "unit_transport", "unit_contingency", "unit_overhead", "unit_margin",
+)
+
+
+def section_totals(items):
+	"""One row per section (building): the same sums the estimate takes, so sections always add up to it."""
+	sections = {}
+	for i in items:
+		s = sections.setdefault(i.get("section") or "General", {
+			"section": i.get("section") or "General", "openings": 0, "units": 0, "area_sqm": 0.0,
+			**{k.replace("unit_", "total_"): 0.0 for k in SECTION_SUMS}, "total_cost": 0.0, "total_selling": 0.0,
+		})
+		q = i["quantity"]
+		s["openings"] += 1
+		s["units"] += q
+		s["area_sqm"] += i.get("area_sqm", 0) * q
+		for k in SECTION_SUMS:
+			s[k.replace("unit_", "total_")] += i.get(k, 0) * q
+		s["total_cost"] += i["total_cost"]
+		s["total_selling"] += i["total_selling"]
+	out = []
+	for s in sections.values():
+		s["total_margin"] = s["total_selling"] - s["total_cost"]  # the estimate defines margin the same way: selling less cost
+		out.append({k: (money(v) if k.startswith("total_") else round(v, 3) if k == "area_sqm" else v) for k, v in s.items()})
+	return out
+
+
+def verify_estimate(out, tolerance=0.01):
+	"""The single-source-of-truth checks: each level must equal the sum of the level below it. Returns a list of problems."""
+	problems = []
+	by_open, n_open = {}, {}
+	for c in out.get("item_costs") or []:
+		by_open[c["project_opening"]] = by_open.get(c["project_opening"], 0.0) + c["unit_amount"]
+		n_open[c["project_opening"]] = n_open.get(c["project_opening"], 0) + 1
+	for i in out.get("items") or []:
+		if i.get("configuration") is None:
+			continue
+		direct = i["unit_material"] + i["unit_fabrication"] + i["unit_labour"] + i["unit_installation"] + i["unit_transport"]
+		listed = by_open.get(i["project_opening"], 0.0)
+		if abs(direct - listed) > tolerance + 0.0005 * n_open.get(i["project_opening"], 0):
+			problems.append(f"opening {i.get('opening_ref') or i['project_opening']}: the cost sheet lines add up to {listed:.3f}, the opening shows {direct:.3f}")
+		expected = direct + i["unit_contingency"] + i["unit_overhead"]
+		if abs(expected - i["unit_cost"]) > tolerance:
+			problems.append(f"opening {i.get('opening_ref') or i['project_opening']}: cost {i['unit_cost']:.3f} is not its components ({expected:.3f})")
+	t = out.get("totals") or {}
+	secs = out.get("sections") or []
+	# Unit figures are held to 3 decimals and multiplied by the quantity, so the rounding slack grows with the number of units.
+	slack = tolerance * max(1, len(secs)) + 0.001 * (t.get("total_units") or 0)
+	for key in ("total_material", "total_fabrication", "total_labour", "total_installation", "total_transport", "total_contingency", "total_overhead",
+				"total_margin", "total_cost", "total_selling"):
+		if secs and abs(sum(s[key] for s in secs) - t[key]) > slack:
+			problems.append(f"sections do not add up to {key}")
+	if t and abs(t["grand_total"] - (t["total_selling"] + t["total_tax"])) > tolerance:
+		problems.append("grand total is not selling plus tax")
+	return problems
+
+
+BREAKDOWN = (
+	("Materials", "total_material"), ("Fabrication", "total_fabrication"), ("Labour", "total_labour"), ("Installation", "total_installation"),
+	("Transport", "total_transport"), ("Contingency", "total_contingency"), ("Overhead", "total_overhead"), ("Margin", "total_margin"),
+)
+
+
+def cost_breakdown(totals):
+	"""The estimate's selling price split by cost category, with each share in %. The parts add up to the total selling."""
+	selling = _flt(totals.get("total_selling"))
+	rows = [{"category": label, "amount": money(totals.get(key)), "percent": round(_flt(totals.get(key)) / selling * 100, 2) if selling > 0 else 0.0}
+			for label, key in BREAKDOWN]
+	return rows
+
+
+COMPARE_KEYS = ("quantity", "unit_cost", "unit_selling", "total_cost", "total_selling")
+
+
+def compare_estimates(old_items, new_items):
+	"""Opening-by-opening comparison of two estimate versions (rows are dicts with opening_ref, project_opening and COMPARE_KEYS).
+	Openings are matched on the project opening, else on the ref. Returns rows with status Added / Removed / Changed / Same and the differences."""
+	def key(i):
+		return i.get("project_opening") or i.get("opening_ref")
+
+	old = {key(i): i for i in old_items or []}
+	new = {key(i): i for i in new_items or []}
+	rows = []
+	for k in list(new) + [k for k in old if k not in new]:
+		o, n = old.get(k), new.get(k)
+		row = {"opening_ref": (n or o).get("opening_ref"), "project_opening": (n or o).get("project_opening")}
+		for f in COMPARE_KEYS:
+			row[f"old_{f}"] = _flt(o.get(f)) if o else None
+			row[f"new_{f}"] = _flt(n.get(f)) if n else None
+			row[f"diff_{f}"] = money(_flt(n.get(f) if n else 0) - _flt(o.get(f) if o else 0))
+		row["status"] = "Added" if o is None else "Removed" if n is None else "Changed" if any(abs(row[f"diff_{f}"]) > 0.0005 for f in COMPARE_KEYS) else "Same"
+		rows.append(row)
+	return rows
 
 
 def profile_wastage_for(system_percent, technology, settings):

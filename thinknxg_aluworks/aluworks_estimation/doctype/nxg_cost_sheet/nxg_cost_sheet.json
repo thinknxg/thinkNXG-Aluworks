@@ -14,6 +14,7 @@
   "cs_cb1",
   "valid_from",
   "overhead_percent",
+  "contingency_percent",
   "margin_percent",
   "glass_wastage_percent",
   "cs_rates",
@@ -71,7 +72,15 @@
    "label": "Overhead %",
    "default": "0",
    "non_negative": 1,
-   "description": "Added to materials + fabrication + installation."
+   "description": "Added to materials + fabrication + labour + installation + transport (and contingency)."
+  },
+  {
+   "fieldname": "contingency_percent",
+   "fieldtype": "Percent",
+   "label": "Contingency %",
+   "default": "0",
+   "non_negative": 1,
+   "description": "Added to the direct cost before overhead. Leave 0 when you do not price contingency."
   },
   {
    "fieldname": "margin_percent",
