@@ -645,3 +645,28 @@ def run_job(user):
 		set_state("failed", f"The demo load stopped: {frappe.utils.strip_html(str(exc))[:300]}", 0)
 	finally:
 		frappe.flags.mute_emails = False
+
+
+def run_remove_job(user):
+	"""Background job started from the Remove Demo Data button."""
+	from .remover import remove_demo
+
+	def set_state(state, message, percent=0):
+		frappe.cache.set_value(CACHE_KEY, {"state": state, "message": message, "percent": percent}, expires_in_sec=7 * 24 * 3600)
+		frappe.publish_realtime("nxg_demo_load", {"state": state, "message": message, "percent": percent}, user=user)
+
+	def progress(done, total, label):
+		set_state("running", f"Removing demo data: {label} ({done} of {total})", int(100 * done / max(total, 1)))
+
+	set_state("running", "Starting the removal", 0)
+	try:
+		remove_demo(progress)
+		frappe.cache.delete_value(CACHE_KEY)
+		frappe.publish_realtime("nxg_demo_load", {"state": "removed", "message": "The demo data has been removed.", "percent": 100}, user=user)
+	except Exception as exc:
+		frappe.db.rollback()
+		frappe.log_error(title="thinkNXG Aluworks demo removal failed")
+		set_state("failed", f"The removal stopped: {frappe.utils.strip_html(str(exc))[:300]}", 0)
+	finally:
+		frappe.flags.mute_emails = False
+		frappe.flags.in_demo_remove = False

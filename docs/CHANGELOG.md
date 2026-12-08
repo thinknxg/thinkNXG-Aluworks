@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.0.4 - Remove Demo Data
+Aluworks Settings > Demo > Remove Demo Data cancels and deletes every document of the demo company and the demo masters and users, as a background job. API: `thinknxg_aluworks.api.demo.remove_demo_data`. The demo can then be loaded again.
+
 ## 1.0.3 - Load Demo Data button
 Aluworks Settings has a Demo > Load Demo Data button (System Manager and thinkNXG Administrator) that runs the demo load as a background job with live progress. API: `thinknxg_aluworks.api.demo.load_demo_data` and `demo_status`.
 

@@ -39,6 +39,16 @@ bench --site yoursite execute thinknxg_aluworks.demo.validate.run
 
 The load takes a few minutes. It stops with a message when the demo is already there, so it is safe to run twice. Use a **demonstration site only**: it creates users, a company configuration and accounting documents dated through 2026. To start again, create a fresh site.
 
+## Remove it
+
+Open Aluworks Settings and choose **Demo > Remove Demo Data** (the button replaces Load Demo Data once the data is present). It runs as a background job and:
+
+* cancels, then deletes, every payment, invoice, delivery note, purchase document, stock entry, sales order, quotation and stock reconciliation of Gulf Glass and Aluminium LLC, and the ledger entries they leave behind;
+* deletes the thinkNXG enquiries, surveys, openings, configurations, estimates, quotations, requirements, production orders, cutting plans, inspections, dispatch notes, installation jobs, snags, warranties and service requests of that company;
+* deletes the demo customers, suppliers, items, product masters, calculation rules, cost sheet, QC templates, warranty terms and the 17 demo users.
+
+The company, its chart of accounts, tax setup and fiscal years stay, so the demo can be loaded again. Nothing belonging to other companies is touched, but **everything in the demo company is removed**, so never use it on a company that holds real data. It cannot be undone, and a worker must be running on the `long` queue (and the `default` queue for the follow-up jobs the cancellations create).
+
 ## Sign in
 
 All demo users share the password `Demo@2026#Gga`. Change it before the site is reachable from outside your network.

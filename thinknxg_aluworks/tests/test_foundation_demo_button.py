@@ -24,3 +24,20 @@ class TestDemoButton(IntegrationTestCase):
 		if frappe.db.exists("Company", "Gulf Glass and Aluminium LLC"):
 			self.skipTest("the demo company exists on this site")
 		self.assertRaises(frappe.ValidationError, load_demo_data)
+
+	def test_remove_refuses_when_there_is_nothing_to_remove(self):
+		from thinknxg_aluworks.api.demo import remove_demo_data
+		from thinknxg_aluworks.demo.loader import status
+
+		if status()["loaded"]:
+			self.skipTest("demo data present")
+		self.assertRaises(frappe.ValidationError, remove_demo_data)
+
+	def test_remove_is_for_administrators(self):
+		from thinknxg_aluworks.api.demo import remove_demo_data
+
+		frappe.set_user("Guest")
+		try:
+			self.assertRaises(frappe.PermissionError, remove_demo_data)
+		finally:
+			frappe.set_user("Administrator")

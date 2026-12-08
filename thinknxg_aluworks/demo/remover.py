@@ -1,0 +1,159 @@
+"""Removes the demonstration dataset: everything in the demo company plus the demo masters and users.
+
+Submitted accounting and stock documents are cancelled first, so the ledgers reverse cleanly, and then deleted.
+Documents of other companies are never touched. The company itself, its chart of accounts and its tax setup stay,
+so the demo can be loaded again.
+"""
+
+import frappe
+
+from . import data as D
+
+NXG_BY_COMPANY = [
+	"NXG Service Request", "NXG Warranty", "NXG Installation Job", "NXG Dispatch Note", "NXG QC Inspection", "NXG Offcut",
+	"NXG Cutting Plan", "NXG Production Order", "NXG Material Requirement", "NXG Quotation", "NXG Estimate",
+	"NXG Product Configuration", "NXG Site Survey", "NXG Project Opening", "NXG Enquiry", "NXG EInvoice Record",
+]
+# cancelled in this order so every document is cancelled before the ones it depends on
+ERP_CANCEL_ORDER = [
+	"Payment Entry", "Sales Invoice", "Delivery Note", "Purchase Invoice", "Purchase Receipt", "Purchase Order", "Stock Entry",
+	"Sales Order", "Quotation", "Material Request", "Stock Reconciliation", "Journal Entry",
+]
+
+
+def _names(doctype, filters):
+	return frappe.get_all(doctype, filters=filters, pluck="name", order_by="creation desc", limit_page_length=0)
+
+
+def _raw_delete(doctype, names):
+	"""Delete thinkNXG documents without their controllers, which protect fixed snags, submitted surveys and so on."""
+	if not names:
+		return
+	meta = frappe.get_meta(doctype)
+	for table in meta.get_table_fields():
+		frappe.db.delete(table.options, {"parent": ["in", names], "parenttype": doctype})
+	frappe.db.delete(doctype, {"name": ["in", names]})
+	frappe.db.delete("Version", {"ref_doctype": doctype, "docname": ["in", names]})
+	frappe.db.delete("Comment", {"reference_doctype": doctype, "reference_name": ["in", names]})
+	frappe.db.delete("Activity Log", {"reference_doctype": doctype, "reference_name": ["in", names]})
+	frappe.db.commit()
+
+
+def _purge(doctype, names):
+	if doctype.startswith("NXG "):
+		return _raw_delete(doctype, names)
+	for i, name in enumerate(names):
+		doc = frappe.get_doc(doctype, name)
+		if doc.docstatus == 1:
+			doc.flags.ignore_permissions = True
+			try:
+				doc.cancel()
+			except Exception:
+				frappe.db.rollback()
+				frappe.db.set_value(doctype, name, "docstatus", 2)
+		frappe.delete_doc(doctype, name, force=True, ignore_permissions=True, delete_permanently=True)
+		if i % 20 == 19:
+			frappe.db.commit()
+	frappe.db.commit()
+
+
+def removable_summary():
+	company = D.COMPANY["name"]
+	out = {}
+	for dt in NXG_BY_COMPANY + ERP_CANCEL_ORDER:
+		if frappe.db.has_column(dt, "company") or dt in NXG_BY_COMPANY:
+			n = frappe.db.count(dt, {"company": company}) if frappe.get_meta(dt).has_field("company") else 0
+			if n:
+				out[dt] = n
+	return out
+
+
+def remove_demo(progress=None):
+	frappe.flags.mute_emails = True
+	frappe.flags.in_demo_remove = True
+	company = D.COMPANY["name"]
+	steps = len(NXG_BY_COMPANY) + len(ERP_CANCEL_ORDER) + 4
+	done = 0
+
+	def tick(label):
+		nonlocal done
+		done += 1
+		if progress:
+			progress(done, steps, label)
+
+	# references that live outside the company filter
+	enquiries = _names("NXG Enquiry", {"company": company})
+	leads = [x for x in frappe.get_all("NXG Enquiry", {"name": ["in", enquiries or [""]]}, ["lead", "prospect"]) if x]
+	jobs = _names("NXG Installation Job", {"company": company})
+	reqs = _names("NXG Material Requirement", {"company": company})
+	if jobs:
+		_purge("NXG Snag", _names("NXG Snag", {"installation_job": ["in", jobs]}))
+	if reqs:
+		_purge("NXG Stock Reservation", _names("NXG Stock Reservation", {"requirement": ["in", reqs]}))
+	# the thinkNXG records that point at accounting documents come first
+	for dt in NXG_BY_COMPANY[:9]:
+		_purge(dt, _names(dt, {"company": company}))
+		tick(dt)
+	# accounting and stock documents of the demo company
+	for dt in ERP_CANCEL_ORDER:
+		if frappe.get_meta(dt).has_field("company"):
+			_purge(dt, _names(dt, {"company": company}))
+		tick(dt)
+	for dt in NXG_BY_COMPANY[9:]:
+		_purge(dt, _names(dt, {"company": company}))
+		tick(dt)
+	for lead, prospect in [(x.get("lead"), x.get("prospect")) for x in leads]:
+		if prospect and frappe.db.exists("Prospect", prospect):
+			frappe.delete_doc("Prospect", prospect, force=True, ignore_permissions=True)
+		if lead and frappe.db.exists("Lead", lead):
+			frappe.delete_doc("Lead", lead, force=True, ignore_permissions=True)
+	for dt in ("GL Entry", "Stock Ledger Entry"):
+		frappe.db.delete(dt, {"company": company, "is_cancelled": 1})  # the reversed pairs left behind by the cancellations
+	frappe.db.delete("Payment Ledger Entry", {"company": company})  # every voucher of the demo company is gone by now
+	frappe.db.commit()
+	# masters
+	_remove_masters()
+	tick("Masters")
+	frappe.db.commit()
+	tick("Done")
+
+
+def _remove_masters():
+	customers = [c[0] for c in D.CUSTOMERS.values()]
+	for name in customers:
+		for dt in ("Address", "Contact"):
+			for n in frappe.get_all("Dynamic Link", {"link_doctype": "Customer", "link_name": name, "parenttype": dt}, pluck="parent"):
+				frappe.delete_doc(dt, n, force=True, ignore_permissions=True)
+		if frappe.db.exists("Customer", name):
+			frappe.delete_doc("Customer", name, force=True, ignore_permissions=True)
+	for name, *_ in D.SUPPLIERS:
+		if frappe.db.exists("Supplier", name):
+			frappe.delete_doc("Supplier", name, force=True, ignore_permissions=True)
+	for sheet in frappe.get_all("NXG Cost Sheet", {"sheet_name": "GGA Rates 2026"}, pluck="name"):
+		_purge("NXG Cost Sheet", [sheet])
+	for dt, field, values in (
+		("NXG QC Template", "template_name", ["Aluminium Fabrication Check", "Aluminium Final Check", "Door Final Check"]),
+		("NXG Warranty Terms", "terms_name", [t[0] for t in D.WARRANTY_TERMS]),
+		("NXG Calculation Rule", "product_system", [s[0] for s in D.SYSTEMS.values()]),
+		("NXG Profile Master", "profile_code", [p[0] for p in D.PROFILES]),
+		("NXG Hardware Master", "hardware_code", [h[0] for h in D.HARDWARE]),
+		("NXG Glass Specification", "spec_name", [g[0] for g in D.GLASS]),
+		("NXG Product Series", "product_system", [s[0] for s in D.SYSTEMS.values()]),
+		("NXG Product System", "system_name", [s[0] for s in D.SYSTEMS.values()]),
+		("NXG Layout Template", "template_name", [l[0] for l in D.LAYOUT_EXTRA]),
+		("NXG Colour Finish", "finish_name", [f[0] for f in D.FINISHES]),
+	):
+		_raw_delete(dt, frappe.get_all(dt, {field: ["in", values]}, pluck="name"))
+	codes = [f"AL-{p[0]}" for p in D.PROFILES] + [h[0] for h in D.HARDWARE] + [a[0] for a in D.ACCESSORIES] + [D.SERVICE_ITEM[0]]
+	codes += [i for i in frappe.get_all("Item", {"item_code": ["like", "GL-%"]}, pluck="name")]
+	for code in codes:
+		if frappe.db.exists("Item", code):
+			frappe.delete_doc("Item", code, force=True, ignore_permissions=True)
+	settings = frappe.get_doc("NXG Aluworks Settings")
+	if settings.service_item == D.SERVICE_ITEM[0]:
+		settings.service_item = None
+		settings.flags.ignore_permissions = True
+		settings.save()
+	for key, (full, email, roles) in D.USERS.items():
+		if frappe.db.exists("User", email):
+			frappe.delete_doc("User", email, force=True, ignore_permissions=True)
