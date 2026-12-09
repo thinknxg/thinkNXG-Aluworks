@@ -63,6 +63,19 @@ class TestPipeline(unittest.TestCase):
 		mull = [c for c in r["components"] if c["element"] == "Vertical Mullion"][0]
 		self.assertEqual((mull["qty"], mull["length_mm"], mull["profile"]), (1, 1100, "P3"))
 
+	def test_linear_metre_and_perimeter_variables(self):
+		"""Width 1200 x height 1000 mm: LM 2.2 m and perimeter 4.4 m for one opening, so 5 openings give 11.00 m of linear metre."""
+		rules = [{"name": "LMR", "product_system": "SYS", "applies_to": "Frame", "lines": [
+			line("Accessory", item="GASKET", qty_formula="LM", description="Gasket"),
+			line("Accessory", item="SILICONE", qty_formula="PERIMETER / 4", description="Silicone"),
+		]}]
+		r = P.run({**CFG, "width_mm": 1200, "height_mm": 1000}, LAYOUT, rules, CATALOG)
+		self.assertEqual(r["errors"], [])
+		qty = {c["item"]: c["qty"] for c in r["components"] if c["component_kind"] == "Accessory"}
+		self.assertEqual(qty, {"GASKET": 2.2, "SILICONE": 1.1})
+		self.assertAlmostEqual(qty["GASKET"] * 5, 11.00)
+		self.assertAlmostEqual(2 * (1200 + 1000) / 1000, 4.40)
+
 	def test_resolution_and_unresolved(self):
 		r = self.run_it()
 		frame = [c for c in r["components"] if c["profile"] == "P1"]

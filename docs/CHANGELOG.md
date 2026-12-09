@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.5.1 - Linear metre and perimeter in calculation rules
+- Rule formulas can use **LM** (linear metre of one opening, (W + H) / 1000) and **PERIMETER** (2 x (W + H) / 1000), both in metres. The estimate multiplies by the number of identical openings, so LM gives the total linear metre: 1200 x 1000 mm, quantity 5 gives 11.00 m, and the perimeter of one opening is 4.40 m.
+- Use them on an Accessory line, for example gaskets and fasteners with quantity `LM`, and silicone with quantity `PERIMETER / 4`.
+Run `bench --site <site> migrate` to update.
+
 ## 1.5.0 - Reusable product configuration templates
 - New **NXG Configuration Template** (Configurator): a saved configuration with its product system, series, layout, colour / finish, glass, overall size, panel sizes and panel type changes, and the component structure (profile types, sizes, quantities, finishes and finish rates).
 - On a Product Configuration, **Template** menu: **Load Configuration Template** (pick from the saved list), **Save as New Template** and **Update Template**. Loading fills the form, shows the components calculated now and marks the configuration as loaded from the template. Change anything, then save: the usual validation, recalculation and finish rates apply, and the template is never altered.

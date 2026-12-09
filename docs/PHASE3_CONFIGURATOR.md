@@ -186,3 +186,15 @@ Phase 4 (Estimation, BOQ and costing) consumes approved configurations: quantity
 4. On the template itself: **New Configuration** (for an opening), **Duplicate**, **Rename**, or disable/delete it.
 
 The components saved in a template are a record of the structure at the time. They are always recalculated on load, so a loaded configuration follows today's masters, rules and cost sheet rates.
+
+
+## Linear metre and perimeter in rules (1.5.1)
+
+Besides W, H, CW, CH and the panel variables, a rule formula can use `LM` = (W + H) / 1000 and `PERIMETER` = 2 x (W + H) / 1000, in metres for one opening. Give the accessory item a cost sheet rate per metre.
+
+| Component | Applies To | Kind | Quantity |
+|---|---|---|---|
+| Fasteners and gaskets | Frame | Accessory | `LM` |
+| Silicone | Frame | Accessory | `PERIMETER / 4` |
+
+For 5 openings of 1200 x 1000 mm: total linear metre = 2.2 x 5 = 11.00 m, perimeter of one opening = 4.40 m.

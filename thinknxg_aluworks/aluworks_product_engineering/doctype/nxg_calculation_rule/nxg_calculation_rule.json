@@ -78,7 +78,7 @@
    "fieldname": "variables_help",
    "fieldtype": "HTML",
    "label": "Variables",
-   "options": "<p class='text-muted'><b>W, H</b> overall size; <b>CW, CH</b> clear size inside the frame; <b>PW, PH</b> panel size; <b>FRAME, MULLION</b> face widths; <b>COLS, ROWS, PANELS</b> grid; <b>PANEL_NO, PANEL_ROW, PANEL_COL</b> current panel. Functions: min, max, abs, ceil, floor, round, sqrt. Operators: + - * / // % ** and comparisons.</p>"
+   "options": "<p class='text-muted'><b>W, H</b> overall size; <b>CW, CH</b> clear size inside the frame; <b>PW, PH</b> panel size; <b>FRAME, MULLION</b> face widths; <b>COLS, ROWS, PANELS</b> grid; <b>PANEL_NO, PANEL_ROW, PANEL_COL</b> current panel; <b>LM</b> linear metre of one opening, (W + H) / 1000, and <b>PERIMETER</b> in metres, 2 x (W + H) / 1000. The estimate multiplies by the number of openings, so LM gives the total linear metre. Functions: min, max, abs, ceil, floor, round, sqrt. Operators: + - * / // % ** and comparisons.</p>"
   },
   {
    "fieldname": "cr_consts",

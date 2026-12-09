@@ -14,7 +14,7 @@ from thinknxg_aluworks.utils.layout import NON_OPENING, apply_panel_overrides, g
 from thinknxg_aluworks.utils.limits import dimension_violations
 
 BASE_VARIABLES = (
-	"W", "H", "CW", "CH", "PW", "PH", "FRAME", "MULLION", "COLS", "ROWS", "PANELS", "PANEL_NO", "PANEL_ROW", "PANEL_COL",
+	"W", "H", "CW", "CH", "PW", "PH", "FRAME", "MULLION", "COLS", "ROWS", "PANELS", "PANEL_NO", "PANEL_ROW", "PANEL_COL", "LM", "PERIMETER",
 )
 FRAME, VMULL, HTRANS, ANY_PANEL = "Frame", "Vertical Mullion", "Horizontal Transom", "Any Panel"
 COMPONENT_KEYS = (
@@ -59,6 +59,8 @@ def _variables(geo, panel=None):
 		"W": geo["width"], "H": geo["height"], "CW": geo["clear_w"], "CH": geo["clear_h"], "FRAME": geo["frame"],
 		"MULLION": geo["mullion"], "COLS": geo["columns"], "ROWS": geo["rows"], "PANELS": len(geo["panels"]),
 		"PW": 0.0, "PH": 0.0, "PANEL_NO": 0, "PANEL_ROW": 0, "PANEL_COL": 0,
+		# metres for one opening. The estimate multiplies by the number of identical openings, so LM x quantity is the total linear metre.
+		"LM": round((geo["width"] + geo["height"]) / 1000.0, 6), "PERIMETER": round(2 * (geo["width"] + geo["height"]) / 1000.0, 6),
 	}
 	if panel:
 		v.update(PW=panel["w"], PH=panel["h"], PANEL_NO=panel["index"], PANEL_ROW=panel["row"], PANEL_COL=panel["col"])
