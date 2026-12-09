@@ -207,6 +207,9 @@ class TestNXGEstimate(IntegrationTestCase):
 		columns, data = bom({"estimate": est.name})[:2]
 		self.assertEqual(data[-1]["material_kind"], "Total")
 		self.assertEqual(bom({})[1], [])
+		fields = [c["fieldname"] for c in columns]
+		for key in ("colour_finish", "finish_type", "finish_rate", "finish_basis", "finish_rate_source"):
+			self.assertIn(key, fields)
 
 	def test_default_cost_sheet_and_exchange_helpers(self):
 		from thinknxg_aluworks.api.estimation import default_cost_sheet, fetch_conversion_rate

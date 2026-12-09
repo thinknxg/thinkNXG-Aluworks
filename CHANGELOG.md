@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.7.1 - Finish columns in the Estimate Bill of Materials report
+- **NXG Estimate Bill of Materials** now has NXG Colour Finish, Finish Type, Finish Rate, Finish Rate Basis and Finish Rate Source columns, matching the Materials table of the estimate.
+Run `bench --site <site> migrate` to update.
+
 ## 1.7.0 - Finish and finish rate in the Estimate materials table
 - The Materials table of an Estimate now shows **NXG Colour Finish**, **Finish Rate**, the rate basis, the finish type and where the rate came from (cost sheet and profile type), against each row it applies to.
 - It appears on the profile rows the finish coats and on the Finish rows. Glass, hardware, accessories, gaskets, steel reinforcement and profiles that carry their own finish are not given a finish rate.
