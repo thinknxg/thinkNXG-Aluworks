@@ -24,6 +24,10 @@ class NXGEstimateMaterial(Document):
 		glass_specification: DF.Link | None
 		item: DF.Link | None
 		colour_finish: DF.Link | None
+		finish_type: DF.Data | None
+		finish_rate: DF.Currency
+		finish_basis: DF.Data | None
+		finish_rate_source: DF.SmallText | None
 		unit_basis: DF.Data | None
 		net_quantity: DF.Float
 		wastage_percent: DF.Percent

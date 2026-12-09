@@ -164,6 +164,58 @@ class TestFinish(unittest.TestCase):
 		self.assertEqual(len(lines), 1)
 
 
+class TestMaterialFinishColumns(unittest.TestCase):
+	ROWS = [{"colour_finish": "White", "rate_basis": "Per Kg", "rate": 2}, {"colour_finish": "White", "profile_role": "Frame", "rate_basis": "Per Metre", "rate": 0.5}]
+
+	def lines(self, comps, rates, conversion=1, finish="White", rows=None):
+		return lines_for(comps, rates, cfg={"colour_finish": finish}, finish_rows=self.ROWS if rows is None else rows, conversion=conversion,
+						 sheet_kw={"name": "CS-1"})
+
+	def test_profile_and_finish_rows_show_the_cost_sheet_finish_rate(self):
+		lines = self.lines(FRAME, [PROFILE_RATE])
+		prof = [l for l in lines if l["material_kind"] == "Profile"][0]
+		fin = [l for l in lines if l["material_kind"] == "Finish"][0]
+		for l in (prof, fin):
+			self.assertEqual((l["colour_finish"], l["finish_rate"], l["finish_basis"], l["finish_type"]), ("White", 0.5, "Per Metre", "Powder Coating"))
+		self.assertEqual(prof["finish_rate_source"], "CS-1: Frame")
+		self.assertEqual(fin["finish_rate"], fin["rate"])
+
+	def test_rate_converts_like_the_finish_row(self):
+		lines = self.lines(FRAME, [PROFILE_RATE], conversion=2)
+		prof = [l for l in lines if l["material_kind"] == "Profile"][0]
+		fin = [l for l in lines if l["material_kind"] == "Finish"][0]
+		self.assertEqual((prof["finish_rate"], fin["rate"]), (1.0, 1.0))
+
+	def test_unrelated_rows_carry_no_finish(self):
+		comps = FRAME + [
+			{"component_kind": "Profile", "profile": "P2", "profile_role": "Gasket", "qty": 1, "length_mm": 1000},
+			{"component_kind": "Glass", "qty": 1, "area_sqm": 1.0},
+			{"component_kind": "Hardware", "hardware": "H1", "qty": 2},
+		]
+		lines = self.lines(comps, [PROFILE_RATE, GLASS_RATE, HW_RATE, {"rate_for": "Profile", "profile": "P2", "rate_basis": "Per Metre", "rate": 1}])
+		for l in lines:
+			if l["material_kind"] in ("Glass", "Hardware") or l["profile"] == "P2":
+				self.assertEqual((l["colour_finish"], l["finish_rate"]), (None, None), l["description"])
+
+	def test_profile_with_its_own_finish_is_not_charged(self):
+		comps = [{"component_kind": "Profile", "profile": "P3", "profile_role": "Frame", "qty": 1, "length_mm": 1000}]
+		lines = self.lines(comps, [{"rate_for": "Profile", "profile": "P3", "rate_basis": "Per Metre", "rate": 1}])
+		self.assertEqual((lines[0]["colour_finish"], lines[0]["finish_rate"]), ("Black", None))
+		self.assertIn("not charged", lines[0]["finish_rate_source"])
+
+	def test_same_profile_in_two_finishes_stays_two_rows(self):
+		a = self.lines(FRAME, [PROFILE_RATE])
+		b = self.lines(FRAME, [PROFILE_RATE], finish="Mill")
+		merged = C.aggregate_bom([(1, a), (1, b)])
+		self.assertEqual(len([l for l in merged if l["material_kind"] == "Profile"]), 2)
+
+	def test_missing_finish_rate_is_explained(self):
+		lines = self.lines(FRAME, [PROFILE_RATE], rows=[])
+		prof = [l for l in lines if l["material_kind"] == "Profile"][0]
+		self.assertEqual((prof["colour_finish"], prof["finish_rate"]), ("White", None))
+		self.assertIn("No finish rate", prof["finish_rate_source"])
+
+
 class TestPricing(unittest.TestCase):
 	PROCESS = {"fabrication_per_sqm": 10, "fabrication_per_opening": 5, "installation_per_sqm": 4, "installation_per_opening": 1}
 

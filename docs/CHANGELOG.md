@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.7.0 - Finish and finish rate in the Estimate materials table
+- The Materials table of an Estimate now shows **NXG Colour Finish**, **Finish Rate**, the rate basis, the finish type and where the rate came from (cost sheet and profile type), against each row it applies to.
+- It appears on the profile rows the finish coats and on the Finish rows. Glass, hardware, accessories, gaskets, steel reinforcement and profiles that carry their own finish are not given a finish rate.
+- The rate is the one the cost sheet applies (the profile-type rate when there is one, otherwise the all-profile-types rate), in the estimate currency, and is the same one the configuration's Components table shows. Quantities, rates and amounts are unchanged.
+- The same profile in two finishes appears as two rows.
+- An estimate follows the cost sheet and the approved configurations when it is saved; when the approved configuration or its finish has changed, the estimate says so and recalculates on save. Cost sheets are locked once submitted, so a changed rate means choosing the new sheet on the estimate.
+Run `bench --site <site> migrate` to update.
+
 ## 1.6.0 - Elevation diagram in the Estimate openings table
 - New **Elevation Diagram** column in the Openings table of an Estimate: a 32 x 32 px thumbnail (aspect ratio kept) of the elevation of the row's Product Configuration, with panel numbers and opening directions.
 - Hover a thumbnail for a larger preview (up to 320 px, white background) beside it. It closes when the pointer leaves the thumbnail and preview, when the page scrolls, and when the page changes; it opens again only when you hover a thumbnail.

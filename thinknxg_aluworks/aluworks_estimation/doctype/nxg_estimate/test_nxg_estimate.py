@@ -78,6 +78,28 @@ class TestNXGEstimate(IntegrationTestCase):
 		self.assertIn(">P1<", drawings[self.config])
 		self.assertEqual(est.items[0].meta.get_field("elevation_diagram").fieldtype, "Data")
 
+	def test_materials_show_the_finish_rates_of_the_components_table(self):
+		finish = "SAMPLE Black RAL 9005"
+		opening = self._opening("W2", 1500, 1000)
+		cfg = self._approved(opening, colour_finish=finish)
+		est = self._estimate()
+		comps = frappe.get_doc("NXG Product Configuration", cfg).components
+		coated = {c.profile: c for c in comps if c.component_kind == "Profile" and c.finish_rate}
+		self.assertTrue(coated)
+		rows = {m.profile: m for m in est.materials if m.material_kind == "Profile" and m.colour_finish == finish}
+		for profile, comp in coated.items():
+			self.assertEqual(rows[profile].colour_finish, finish)
+			self.assertAlmostEqual(rows[profile].finish_rate, comp.finish_rate, places=4)
+			self.assertEqual(rows[profile].finish_basis, comp.finish_basis)
+		finish_rows = [m for m in est.materials if m.material_kind == "Finish"]
+		self.assertTrue(finish_rows)
+		self.assertTrue(all(m.colour_finish == finish and m.finish_rate == m.rate for m in finish_rows))
+		for m in est.materials:
+			if m.material_kind in ("Glass", "Hardware"):
+				self.assertFalse(m.colour_finish or m.finish_rate, m.description)
+		# the first opening has no finish: its profile rows carry none
+		self.assertTrue([m for m in est.materials if m.material_kind == "Profile" and not m.colour_finish])
+
 	def test_opening_quantity_multiplies_totals(self):
 		one = self._estimate()
 		frappe.db.set_value("NXG Project Opening", self.opening, "quantity", 3)

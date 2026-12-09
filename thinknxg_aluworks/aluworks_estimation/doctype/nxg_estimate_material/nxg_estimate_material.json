@@ -12,6 +12,10 @@
   "glass_specification",
   "item",
   "colour_finish",
+  "finish_type",
+  "finish_rate",
+  "finish_basis",
+  "finish_rate_source",
   "unit_basis",
   "net_quantity",
   "wastage_percent",
@@ -69,8 +73,37 @@
   {
    "fieldname": "colour_finish",
    "fieldtype": "Link",
-   "label": "Finish",
+   "label": "NXG Colour Finish",
    "options": "NXG Colour Finish",
+   "read_only": 1,
+   "in_list_view": 1,
+   "description": "The colour or finish of the configuration. Shown on the profile rows it coats and on its Finish rows; blank for glass, hardware, accessories and uncoated profiles."
+  },
+  {
+   "fieldname": "finish_type",
+   "fieldtype": "Data",
+   "label": "Finish Type",
+   "read_only": 1
+  },
+  {
+   "fieldname": "finish_rate",
+   "fieldtype": "Currency",
+   "label": "Finish Rate",
+   "options": "currency",
+   "read_only": 1,
+   "in_list_view": 1,
+   "description": "The rate for this finish and profile type from the cost sheet, in the estimate currency."
+  },
+  {
+   "fieldname": "finish_basis",
+   "fieldtype": "Data",
+   "label": "Finish Rate Basis",
+   "read_only": 1
+  },
+  {
+   "fieldname": "finish_rate_source",
+   "fieldtype": "Small Text",
+   "label": "Finish Rate Source",
    "read_only": 1
   },
   {

@@ -108,8 +108,8 @@ class NXGEstimate(Document):
 		"opening_quantity", "total_amount", "priced", "note",
 	)
 	MATERIAL_KEYS = (
-		"material_kind", "description", "profile", "hardware", "glass_specification", "item", "colour_finish", "unit_basis", "net_quantity",
-		"wastage_percent", "quantity", "gross_length_m", "rate", "amount", "priced", "note",
+		"material_kind", "description", "profile", "hardware", "glass_specification", "item", "colour_finish", "finish_type", "finish_rate", "finish_basis", "finish_rate_source",
+		"unit_basis", "net_quantity", "wastage_percent", "quantity", "gross_length_m", "rate", "amount", "priced", "note",
 	)
 
 	def validate(self):

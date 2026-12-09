@@ -126,7 +126,7 @@ def index_rates(sheet, conversion_rate):
 		process[r.get("technology")] = {
 			k: _flt(r.get(k)) * c for k in PROCESS_FIELDS
 		}
-	return {"rates": rates, "finish": finish, "process": process, "glass_wastage": _flt(sheet.get("glass_wastage_percent")), "contingency": _flt(sheet.get("contingency_percent"))}
+	return {"rates": rates, "finish": finish, "sheet": sheet.get("name"), "process": process, "glass_wastage": _flt(sheet.get("glass_wastage_percent")), "contingency": _flt(sheet.get("contingency_percent"))}
 
 
 def pick_process(process, technology):
@@ -137,7 +137,8 @@ def pick_process(process, technology):
 def _line(kind, key, **kw):
 	base = {
 		"material_kind": kind, "key": (kind, key), "profile": None, "hardware": None, "glass_specification": None, "item": None,
-		"colour_finish": None, "description": "", "unit_basis": "", "net_quantity": 0.0, "wastage_percent": 0.0, "quantity": 0.0,
+		"colour_finish": None, "finish_type": None, "finish_rate": None, "finish_basis": None, "finish_rate_source": None,
+		"description": "", "unit_basis": "", "net_quantity": 0.0, "wastage_percent": 0.0, "quantity": 0.0,
 		"gross_length_m": 0.0, "rate": 0.0, "amount": 0.0, "priced": 1, "note": "",
 	}
 	base.update(kw)
@@ -290,7 +291,8 @@ def opening_materials(components, cfg, catalog, rates, profile_wastage):
 	lines = []
 	profiles = catalog.get("profiles") or {}
 	finish = cfg.get("colour_finish")
-	finish_type = ((catalog.get("finishes") or {}).get(finish) or {}).get("finish_type")
+	types = {k: (v or {}).get("finish_type") for k, v in (catalog.get("finishes") or {}).items()}
+	finish_type = types.get(finish)
 	has_finish_rates = bool(finish) and any(k[0] == finish for k in rates["finish"])
 	groups = {}  # profile type (or "" for all types) -> what is coated at that rate
 	unrated = []
@@ -312,9 +314,14 @@ def opening_materials(components, cfg, catalog, rates, profile_wastage):
 		else:
 			line.update(unit_basis="m", net_quantity=net_m, quantity=gross_m, rate=rate["rate"])
 		line["amount"] = line["quantity"] * line["rate"] if line["priced"] else 0.0
+		# the finish and finish rate of this profile row, found exactly as the configuration's Components table finds them
+		role = roles.get(name) or rec.get("profile_role") or ""
+		info = component_finish(finish, finish_type, rec.get("colour_finish"), role, rates["finish"], rates.get("sheet") or "the cost sheet", types)
+		if info["colour_finish"]:
+			line.update(info)
+			line["key"] = ("Profile", f"{name}|{info['colour_finish']}")
 		lines.append(line)
 		if finish and finish_applies(rec, roles.get(name), finish, finish_type):
-			role = roles.get(name) or rec.get("profile_role") or ""
 			fr = finish_rate_for(rates["finish"], finish, role)
 			if fr is None:
 				unrated.append(role or desc)
@@ -333,15 +340,18 @@ def opening_materials(components, cfg, catalog, rates, profile_wastage):
 		per_kg = g["rate"]["basis"] == "Per Kg"
 		qty = g["kg"] if per_kg else g["m"]
 		label = f"Finish {finish}" + (f" ({key})" if key else "")
-		line = _line("Finish", f"{finish}|{key}" if key else finish, colour_finish=finish, description=label, unit_basis="kg" if per_kg else "m",
-					 net_quantity=qty, quantity=qty, rate=g["rate"]["rate"], gross_length_m=g["m"])
+		line = _line("Finish", f"{finish}|{key}" if key else finish, colour_finish=finish, finish_type=finish_type, description=label,
+					 unit_basis="kg" if per_kg else "m", net_quantity=qty, quantity=qty, rate=g["rate"]["rate"], gross_length_m=g["m"],
+					 finish_rate=g["rate"]["rate"], finish_basis=g["rate"]["basis"],
+					 finish_rate_source=f"{rates.get('sheet') or 'the cost sheet'}: " + (key or "all profile types"))
 		if per_kg and g["missing"]:
 			line.update(priced=0, note="No weight per metre for " + ", ".join(sorted(set(g["missing"]))) + ", so the per kg finish rate is incomplete")
 		line["amount"] = line["quantity"] * line["rate"] if line["priced"] else 0.0
 		lines.append(line)
 	if unrated and finish_type != "Mill Finish":
 		note = f"No finish rate on the cost sheet for {finish}" if not has_finish_rates else f"No finish rate on the cost sheet for {finish} on " + ", ".join(sorted(set(unrated)))
-		lines.append(_line("Finish", finish, colour_finish=finish, description=f"Finish {finish}", priced=0, unit_basis="m", note=note))
+		lines.append(_line("Finish", finish, colour_finish=finish, finish_type=finish_type, description=f"Finish {finish}", priced=0, unit_basis="m", note=note,
+						   finish_rate_source=note))
 
 	if glass_area > 0:
 		spec = cfg.get("glass_specification")
@@ -466,7 +476,7 @@ def aggregate_bom(per_opening):
 		out.append({
 			**{k: v for k, v in m.items() if k != "key"},
 			"net_quantity": round(m["net_quantity"], 3), "quantity": round(m["quantity"], 3), "gross_length_m": round(m["gross_length_m"], 3),
-			"rate": round(m["rate"], 4), "amount": money(m["amount"]), "wastage_percent": round(m["wastage_percent"], 2),
+			"rate": round(m["rate"], 4), "finish_rate": None if m["finish_rate"] is None else round(m["finish_rate"], 4), "amount": money(m["amount"]), "wastage_percent": round(m["wastage_percent"], 2),
 		})
 	out.sort(key=lambda l: (KIND_ORDER.index(l["material_kind"]), l["description"]))
 	return out
