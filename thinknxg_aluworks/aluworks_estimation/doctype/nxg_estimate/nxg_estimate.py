@@ -10,6 +10,7 @@ import json
 from frappe.utils import flt, getdate, now_datetime
 
 from thinknxg_aluworks.estimation import service
+from thinknxg_aluworks.utils.elevation import elevation_svg
 from thinknxg_aluworks.utils.errors import throw_if_errors
 
 
@@ -75,6 +76,19 @@ class NXGEstimate(Document):
 	# end: auto-generated types
 
 	LOCKED = ("Submitted", "Approved", "Rejected", "Superseded")
+
+	def onload(self):
+		"""Elevation drawings of the configurations the openings use, drawn from the stored geometry so panel numbers and
+		opening directions are exactly those of the configuration. Sent once per configuration, not per row."""
+		drawings = {}
+		for name in {row.configuration for row in self.items if row.configuration}:
+			if not frappe.has_permission("NXG Product Configuration", "read", name):
+				continue
+			geometry, title = frappe.db.get_value("NXG Product Configuration", name, ["geometry_json", "title"]) or (None, None)
+			if geometry:
+				drawings[name] = elevation_svg(json.loads(geometry), title or name, max_px=320)
+		self.set_onload("elevations", drawings)
+
 	TOTAL_KEYS = (
 		"total_openings", "total_units", "unpriced_count", "total_material", "total_fabrication", "total_labour", "total_installation",
 		"total_transport", "total_contingency", "total_overhead", "total_cost", "total_margin", "total_selling", "margin_of_selling_percent",

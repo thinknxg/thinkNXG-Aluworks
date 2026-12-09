@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.6.0 - Elevation diagram in the Estimate openings table
+- New **Elevation Diagram** column in the Openings table of an Estimate: a 32 x 32 px thumbnail (aspect ratio kept) of the elevation of the row's Product Configuration, with panel numbers and opening directions.
+- Hover a thumbnail for a larger preview (up to 320 px, white background) beside it. It closes when the pointer leaves the thumbnail and preview, when the page scrolls, and when the page changes; it opens again only when you hover a thumbnail.
+- The drawing is built from the geometry stored on the configuration, the same source as the configuration form and the Configuration Sheet print, so numbering and directions always match. Rows without a configuration show no thumbnail.
+Run `bench --site <site> migrate` to update.
+
 ## 1.5.2 - Elevation and checks on the Configuration Sheet print
 - The **NXG Configuration Sheet** print format now shows an **Elevation and Checks** block under the header: the elevation drawing (panels, opening directions) beside the component count, unresolved count, profile length, glass area, the check result (Passed, Passed with warnings, or the number unresolved) and any warnings. The component table follows.
 - The drawing is built from the geometry stored with the configuration, so it matches the form and works for approved and superseded versions.

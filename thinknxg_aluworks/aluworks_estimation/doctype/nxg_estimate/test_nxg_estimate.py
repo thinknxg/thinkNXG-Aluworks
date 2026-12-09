@@ -69,6 +69,15 @@ class TestNXGEstimate(IntegrationTestCase):
 		self.assertEqual(est.overhead_percent, 8)
 		self.assertEqual(est.margin_percent, 15)
 
+	def test_openings_carry_the_configuration_elevation(self):
+		est = self._estimate()
+		est.run_method("onload")
+		drawings = est.get("__onload")["elevations"]
+		self.assertEqual(list(drawings), [self.config])
+		self.assertIn("<svg", drawings[self.config])
+		self.assertIn(">P1<", drawings[self.config])
+		self.assertEqual(est.items[0].meta.get_field("elevation_diagram").fieldtype, "Data")
+
 	def test_opening_quantity_multiplies_totals(self):
 		one = self._estimate()
 		frappe.db.set_value("NXG Project Opening", self.opening, "quantity", 3)

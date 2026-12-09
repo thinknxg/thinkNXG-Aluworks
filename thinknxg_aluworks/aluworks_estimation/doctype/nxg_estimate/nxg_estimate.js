@@ -32,8 +32,80 @@ function nxg_est_summary(frm) {
   });
 }
 
+const NXG_ELEV = { pop: null, timer: null, bound: false };
+
+function nxg_elev_hide() {
+  clearTimeout(NXG_ELEV.timer);
+  if (NXG_ELEV.pop) {
+    NXG_ELEV.pop.remove();
+    NXG_ELEV.pop = null;
+  }
+}
+
+function nxg_elev_show($thumb, svg) {
+  nxg_elev_hide();
+  const $pop = $(`<div class="nxg-elev-pop" style="position:fixed;z-index:1100;background:#fff;border:1px solid var(--border-color);border-radius:8px;box-shadow:var(--shadow-lg);padding:8px;line-height:0;max-width:340px;max-height:340px"></div>`).appendTo(document.body);
+  $pop.html(svg).find("svg").css({ maxWidth: "320px", maxHeight: "320px", display: "block" });
+  const t = $thumb[0].getBoundingClientRect(), p = $pop[0].getBoundingClientRect();
+  let left = t.right + 8;
+  if (left + p.width > window.innerWidth - 8) left = Math.max(8, t.left - p.width - 8);
+  const top = Math.min(Math.max(8, t.top + t.height / 2 - p.height / 2), Math.max(8, window.innerHeight - p.height - 8));
+  $pop.css({ left: left + "px", top: top + "px" });
+  $pop.on("mouseenter", () => clearTimeout(NXG_ELEV.timer)).on("mouseleave", nxg_elev_hide);
+  NXG_ELEV.pop = $pop;
+}
+
+function nxg_elev_fill(frm) {
+  const grid = frm.fields_dict.items && frm.fields_dict.items.grid;
+  if (!grid) return;
+  const drawings = (frm.doc.__onload || {}).elevations || {};
+  grid.wrapper.find('.grid-row .col[data-fieldname="elevation_diagram"] .static-area').each(function () {
+    const $cell = $(this);
+    const name = $cell.closest(".grid-row").attr("data-name");
+    const row = name && locals["NXG Estimate Opening"] && locals["NXG Estimate Opening"][name];
+    const svg = row && row.configuration && drawings[row.configuration];
+    if (!svg) {
+      if ($cell.children(".nxg-elev-thumb").length) $cell.empty();
+      return;
+    }
+    if ($cell.children(".nxg-elev-thumb").data("cfg") === row.configuration) return;
+    $cell.html(`<span class="nxg-elev-thumb" style="display:inline-block;width:32px;height:32px;line-height:0;cursor:zoom-in;vertical-align:middle"></span>`);
+    const $t = $cell.children(".nxg-elev-thumb").data("cfg", row.configuration).html(svg);
+    $t.find("svg").css({ width: "32px", height: "32px", display: "block" });
+  });
+}
+
+function nxg_elev_setup(frm) {
+  nxg_elev_fill(frm);
+  const grid = frm.fields_dict.items && frm.fields_dict.items.grid;
+  if (!grid) return;
+  if (frm.nxg_elev_observer) frm.nxg_elev_observer.disconnect();
+  frm.nxg_elev_observer = new MutationObserver(() => {
+    if (frm.nxg_elev_busy) return;
+    frm.nxg_elev_busy = true;
+    nxg_elev_fill(frm);
+    frm.nxg_elev_busy = false;
+  });
+  frm.nxg_elev_observer.observe(grid.wrapper[0], { childList: true, subtree: true });
+  grid.wrapper.off("mouseenter.nxgelev mouseleave.nxgelev")
+    .on("mouseenter.nxgelev", ".nxg-elev-thumb", function () {
+      const $t = $(this), svg = ((frm.doc.__onload || {}).elevations || {})[$t.data("cfg")];
+      if (svg) nxg_elev_show($t, svg);
+    })
+    .on("mouseleave.nxgelev", ".nxg-elev-thumb", () => {
+      clearTimeout(NXG_ELEV.timer);
+      NXG_ELEV.timer = setTimeout(nxg_elev_hide, 150);
+    });
+  if (!NXG_ELEV.bound) {
+    NXG_ELEV.bound = true;
+    window.addEventListener("scroll", nxg_elev_hide, true);
+    if (frappe.router && frappe.router.on) frappe.router.on("change", nxg_elev_hide);
+  }
+}
+
 frappe.ui.form.on("NXG Estimate", {
   refresh(frm) {
+    nxg_elev_setup(frm);
     const locked = ["Submitted", "Approved", "Rejected", "Superseded"].includes(frm.doc.status);
     const approver = frappe.user.has_role(["Costing Manager", "thinkNXG Administrator", "System Manager"]);
     frm.set_intro("");

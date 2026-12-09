@@ -22,6 +22,7 @@ class NXGEstimateOpening(Document):
 		location: DF.Data | None
 		section: DF.Data | None
 		configuration: DF.Link | None
+		elevation_diagram: DF.Data | None
 		technology: DF.Data | None
 		width_mm: DF.Float
 		height_mm: DF.Float
