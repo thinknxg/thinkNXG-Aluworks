@@ -1,6 +1,6 @@
 {
  "actions": [],
- "creation": "2026-12-07 10:00:00.000000",
+ "creation": "2026-12-09 18:00:00.000000",
  "description": "A purchase rate for one profile, hardware item, glass specification or accessory, in the cost sheet's currency.",
  "doctype": "DocType",
  "engine": "InnoDB",
@@ -87,7 +87,7 @@
  "icon": "coins",
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-12-07 10:00:00.000000",
+ "modified": "2026-12-09 18:00:00.000000",
  "modified_by": "Administrator",
  "module": "Aluworks Estimation",
  "name": "NXG Cost Sheet Rate",

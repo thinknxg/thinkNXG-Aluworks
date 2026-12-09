@@ -47,6 +47,15 @@ class TestNXGProductConfiguration(IntegrationTestCase):
 		self.assertEqual(len(glass), 2)
 		self.assertTrue(cfg.geometry_json)
 
+	def test_print_format_includes_elevation_and_checks(self):
+		cfg = self._config().insert()
+		self.assertIn("<svg", cfg.print_elevation())
+		html = frappe.render_template(frappe.db.get_value("Print Format", "NXG Configuration Sheet", "html"), {"doc": cfg})
+		self.assertIn("Elevation and Checks", html)
+		self.assertIn("<svg", html)
+		self.assertIn("Passed", html)
+		self.assertIn("P1", html)
+
 	def _finish_sheet(self, rows):
 		sheet = frappe.get_doc({
 			"doctype": "NXG Cost Sheet", "sheet_name": "_Test Cfg Finish Sheet", "company": self.company, "valid_from": frappe.utils.today(),

@@ -1,6 +1,6 @@
 {
  "actions": [],
- "creation": "2026-12-07 10:00:00.000000",
+ "creation": "2026-12-09 18:00:00.000000",
  "description": "A resolved component of an opening: profile, glass, hardware or accessory, with size and quantity.",
  "doctype": "DocType",
  "engine": "InnoDB",
@@ -184,7 +184,7 @@
  "icon": "package",
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-12-07 10:00:00.000000",
+ "modified": "2026-12-09 18:00:00.000000",
  "modified_by": "Administrator",
  "module": "Aluworks Configurator",
  "name": "NXG Configuration Component",

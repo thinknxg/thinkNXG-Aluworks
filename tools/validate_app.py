@@ -294,7 +294,7 @@ for p, d in pf_docs.items():
     sv = {f["fieldname"] for f in own[d["doc_type"]][1]["fields"]}
     cd = {f["fieldname"] for f in own["NXG Site Measurement"][1]["fields"]} | {"idx"}
     for ref in re.findall(r"\bdoc\.(\w+)", d["html"]):
-        check(ref in sv | {"name", "docstatus", "measurements", "get_formatted"}, f"print format {d['name']}: doc.{ref} is not a field")
+        check(ref in sv | {"name", "docstatus", "measurements", "get_formatted", "print_elevation"}, f"print format {d['name']}: doc.{ref} is not a field")
     for ref in re.findall(r"\br\.(\w+)", d["html"]):
         check(ref in cd, f"print format {d['name']}: row.{ref} is not a field of NXG Site Measurement")
 ws_all = json_docs[ws_files[0]]

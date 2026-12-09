@@ -1,6 +1,6 @@
 {
  "actions": [],
- "creation": "2026-12-07 10:00:00.000000",
+ "creation": "2026-12-09 18:00:00.000000",
  "description": "One material of one opening, in the stock unit of its thinkNXG ERP Item, with the quantity reserved for it.",
  "doctype": "DocType",
  "engine": "InnoDB",
@@ -142,7 +142,7 @@
  "icon": "list",
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-12-07 10:00:00.000000",
+ "modified": "2026-12-09 18:00:00.000000",
  "modified_by": "Administrator",
  "module": "Aluworks Procurement",
  "name": "NXG Requirement Line",

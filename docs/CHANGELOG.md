@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.5.2 - Elevation and checks on the Configuration Sheet print
+- The **NXG Configuration Sheet** print format now shows an **Elevation and Checks** block under the header: the elevation drawing (panels, opening directions) beside the component count, unresolved count, profile length, glass area, the check result (Passed, Passed with warnings, or the number unresolved) and any warnings. The component table follows.
+- The drawing is built from the geometry stored with the configuration, so it matches the form and works for approved and superseded versions.
+Run `bench --site <site> migrate` to update.
+
 ## 1.5.1 - Linear metre and perimeter in calculation rules
 - Rule formulas can use **LM** (linear metre of one opening, (W + H) / 1000) and **PERIMETER** (2 x (W + H) / 1000), both in metres. The estimate multiplies by the number of identical openings, so LM gives the total linear metre: 1200 x 1000 mm, quantity 5 gives 11.00 m, and the perimeter of one opening is 4.40 m.
 - Use them on an Accessory line, for example gaskets and fasteners with quantity `LM`, and silicone with quantity `PERIMETER / 4`.

@@ -9,6 +9,7 @@ import json
 
 from thinknxg_aluworks.calculators.pipeline import COMPONENT_KEYS
 from thinknxg_aluworks.calculators.service import run_configuration
+from thinknxg_aluworks.utils.elevation import elevation_svg
 from thinknxg_aluworks.utils.errors import throw_if_errors
 
 
@@ -78,6 +79,12 @@ class NXGProductConfiguration(Document):
 			from thinknxg_aluworks.estimation.service import attach_finish_rates
 
 			attach_finish_rates(self.components, self.as_dict())
+
+	def print_elevation(self, max_px=360):
+		"""SVG elevation for the print format, drawn from the stored geometry (empty when none)."""
+		if not self.geometry_json:
+			return ""
+		return elevation_svg(json.loads(self.geometry_json), self.title or "", max_px=max_px)
 
 	def engine_input(self):
 		data = self.as_dict()
