@@ -2,7 +2,7 @@
 
 ## 1.8.1 - Material requirement fix and demo data update
 - **Fix**: a Material Requirement could refuse a sales order with "The materials no longer match the approved estimate" when the estimate had the same material in several openings (estimates keep materials per opening since 1.8.0). The check now adds the rows of each material before comparing. Nothing else changes.
-- **UAE demo data**: the survey now uses an Opening Series per project (GGA01, GGA02 and so on) and the numbers are generated (for example GGA01-W-01, GGA01-D-01, GGA02-SF-01), so the project openings, configuration titles, components and estimate materials show the new numbering. Demo estimates carry the finish rates, and a configuration template, **GGA Sliding Window Standard**, is created from the first Al Reem Tower window. Remove Demo Data removes the template as well.
+- **UAE demo data**: the survey now uses an Opening Series per project (GGA01, GGA02 and so on) and the numbers are generated (for example GGA01-W-01, GGA01-D-01, GGA02-SF-01), so the project openings, configuration titles, components and estimate materials show the new numbering. Demo estimates carry the finish rates, and a configuration template, **GGA Sliding Window Standard**, is created from the first Al Reem Tower window. Remove Demo Data removes the template as well. The Frame rules of the demo systems now show LM and PERIMETER: gap foam is `ceil(LM / 4)` and backer rod is `PERIMETER` (the same quantities as before).
 Run `bench --site <site> migrate` to update.
 
 ## 1.8.0 - Opening Series and generated opening numbers

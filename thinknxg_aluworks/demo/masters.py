@@ -227,8 +227,8 @@ def _rules(systems, profiles):
 			_line("Profile", profile_code=code, length_formula="H", qty_formula="2", cut_angle=ang, description="Frame vertical"),
 			_line("Accessory", item="ACC-ANC-M8", qty_formula="ceil(2 * (W + H) / 600)", description="Fixing anchors"),
 			_line("Accessory", item="ACC-SIL-NEU", qty_formula="ceil((W + H) / 2500)", description="Perimeter sealant"),
-			_line("Accessory", item="ACC-PUF-750", qty_formula="ceil((W + H) / 4000)", description="Gap foam"),
-			_line("Accessory", item="ACC-BKR-10", qty_formula="2 * (W + H) / 1000", description="Backer rod"),
+			_line("Accessory", item="ACC-PUF-750", qty_formula="ceil(LM / 4)", description="Gap foam"),
+			_line("Accessory", item="ACC-BKR-10", qty_formula="PERIMETER", description="Backer rod"),
 		]
 
 	# S100 sliding window
