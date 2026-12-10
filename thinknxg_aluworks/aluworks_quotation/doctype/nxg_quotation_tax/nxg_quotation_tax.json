@@ -1,6 +1,6 @@
 {
  "actions": [],
- "creation": "2026-12-10 08:00:00.000000",
+ "creation": "2026-12-10 08:30:00.000000",
  "description": "One VAT or charge row of a quotation, worked out from the Sales Taxes and Charges Template.",
  "doctype": "DocType",
  "engine": "InnoDB",
@@ -53,7 +53,7 @@
  "icon": "percent",
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-12-10 08:00:00.000000",
+ "modified": "2026-12-10 08:30:00.000000",
  "modified_by": "Administrator",
  "module": "Aluworks Quotation",
  "name": "NXG Quotation Tax",

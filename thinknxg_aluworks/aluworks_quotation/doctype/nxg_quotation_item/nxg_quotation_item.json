@@ -1,6 +1,6 @@
 {
  "actions": [],
- "creation": "2026-12-10 08:00:00.000000",
+ "creation": "2026-12-10 08:30:00.000000",
  "description": "One opening of a quotation: size, quantity, list price from the estimate and the discount given.",
  "doctype": "DocType",
  "engine": "InnoDB",
@@ -160,7 +160,7 @@
  "icon": "layout-grid",
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-12-10 08:00:00.000000",
+ "modified": "2026-12-10 08:30:00.000000",
  "modified_by": "Administrator",
  "module": "Aluworks Quotation",
  "name": "NXG Quotation Item",

@@ -201,8 +201,10 @@ class TestNXGEstimate(IntegrationTestCase):
 		frappe_html = frappe.db.get_value("Print Format", "NXG Estimate Sheet", "html")
 		est = self._estimate()
 		html = frappe.render_template(frappe_html, {"doc": est})
-		for label in ("NXG Colour Finish", "Finish Type", "Finish Rate", "Finish Rate Basis", "Finish Rate Source"):
+		for label in ("Finish Type", "Finish Rate"):
 			self.assertIn(label, html)
+		for label in ("NXG Colour Finish", "Finish Rate Basis", "Finish Rate Source"):
+			self.assertNotIn(label, html)
 
 	def test_reports_run(self):
 		from thinknxg_aluworks.aluworks_estimation.report.nxg_estimate_bill_of_materials.nxg_estimate_bill_of_materials import execute as bom
