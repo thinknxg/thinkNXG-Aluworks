@@ -47,6 +47,14 @@ class TestNXGProductConfiguration(IntegrationTestCase):
 		self.assertEqual(len(glass), 2)
 		self.assertTrue(cfg.geometry_json)
 
+	def test_title_follows_the_opening_number_and_components_carry_it(self):
+		cfg = self._config().insert()
+		number = frappe.db.get_value("NXG Project Opening", cfg.project_opening, "opening_ref")
+		self.assertEqual(cfg.title, f"{number} v1")
+		self.assertTrue(cfg.components)
+		self.assertEqual({c.configuration_title for c in cfg.components}, {cfg.title})
+		self.assertEqual(cfg.opening_ref, number)
+
 	def test_print_format_includes_elevation_and_checks(self):
 		cfg = self._config().insert()
 		self.assertIn("<svg", cfg.print_elevation())

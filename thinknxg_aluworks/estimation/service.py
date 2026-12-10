@@ -80,7 +80,7 @@ def load_inputs(enquiry):
 	)
 	cfg_rows = _by_name(
 		"NXG Product Configuration", [o.active_configuration for o in openings],
-		["status", "product_system", "colour_finish", "glass_specification", "width_mm", "height_mm", "version"],
+		["title", "status", "product_system", "colour_finish", "glass_specification", "width_mm", "height_mm", "version"],
 	)
 	for o in openings:
 		cfg = cfg_rows.get(o.active_configuration)
@@ -100,7 +100,7 @@ def load_inputs(enquiry):
 		system = systems.get(cfg["product_system"]) or {}
 		tech = system.get("material_technology")
 		configs[name] = {
-			"technology": tech, "colour_finish": cfg["colour_finish"], "glass_specification": cfg["glass_specification"],
+			"title": cfg["title"], "technology": tech, "colour_finish": cfg["colour_finish"], "glass_specification": cfg["glass_specification"],
 			"width_mm": cfg["width_mm"], "height_mm": cfg["height_mm"],
 			"profile_wastage": profile_wastage_for(system.get("default_wastage_percent"), tech, settings), "components": comps.get(name, []),
 		}

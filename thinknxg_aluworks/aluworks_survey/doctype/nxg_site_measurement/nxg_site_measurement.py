@@ -20,8 +20,9 @@ class NXGSiteMeasurement(Document):
 		building: DF.Data | None
 		floor: DF.Data
 		room: DF.Data | None
-		opening_ref: DF.Data
+		opening_series: DF.Data | None
 		product_category: Literal["Window", "Door", "Partition", "Curtain Wall", "Structural Glazing", "Shopfront", "Louver", "Railing", "Shower Enclosure", "Custom Fabrication"]
+		opening_ref: DF.Data | None
 		quantity: DF.Int
 		unit: Literal["mm", "cm", "in"]
 		width: DF.Float

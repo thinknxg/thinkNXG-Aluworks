@@ -32,7 +32,7 @@ def row_errors(row, idx):
 	if not str(row.get("floor") or "").strip():
 		errors.append(f"{p}: Floor is required")
 	if not str(row.get("opening_ref") or "").strip():
-		errors.append(f"{p}: Opening reference is required")
+		errors.append(f"{p}: Enter an Opening Series so the opening number can be generated (or type the opening reference)")
 	try:
 		derived = row_derived(row)
 	except UnitError as exc:
@@ -50,6 +50,53 @@ def row_errors(row, idx):
 	if lintel and lintel <= sill:
 		errors.append(f"{p}: Lintel level must be above the sill level")
 	return errors
+
+
+# The letter(s) a product category contributes to an opening number, for example Window -> W in MW01-W-01.
+CATEGORY_CODES = {
+	"Window": "W", "Door": "D", "Partition": "P", "Curtain Wall": "CW", "Structural Glazing": "SG", "Shopfront": "SF",
+	"Louver": "L", "Railing": "R", "Shower Enclosure": "SE", "Custom Fabrication": "CF",
+}
+
+
+def opening_prefix(series, category):
+	"""`MW01-W-` for series MW01 and category Window, or None when the series or the category is not known."""
+	series, code = str(series or "").strip(), CATEGORY_CODES.get(category)
+	return f"{series}-{code}-" if series and code else None
+
+
+def _sequence(ref, prefix):
+	tail = str(ref or "")[len(prefix):] if str(ref or "").startswith(prefix) else ""
+	return int(tail) if tail.isdigit() else None
+
+
+def assign_opening_refs(rows, taken=()):
+	"""Opening numbers `<series>-<category code>-<nn>` for the rows that need one: [(row index, number)].
+
+	The sequence restarts for every combination of series and category and continues after the numbers already `taken` (the openings of
+	the enquiry) and the numbers kept by other rows. A row that already has a number of its own series and category keeps it, so saving
+	again never renumbers an opening; a row whose series or category changed, or that repeats another row's number, gets a new one.
+	Rows without a series are left alone."""
+	last, kept, changes = {}, set(), []
+	prefixes = {opening_prefix(r.get("opening_series"), r.get("product_category")) for r in rows} - {None}
+	for ref in list(taken) + [r.get("opening_ref") for r in rows]:
+		for prefix in prefixes:
+			number = _sequence(ref, prefix)
+			if number is not None:
+				last[prefix] = max(last.get(prefix, 0), number)
+	for i, row in enumerate(rows):
+		prefix = opening_prefix(row.get("opening_series"), row.get("product_category"))
+		if not prefix:
+			continue
+		ref = row.get("opening_ref")
+		if _sequence(ref, prefix) is not None and ref not in kept:
+			kept.add(ref)
+			continue
+		last[prefix] = last.get(prefix, 0) + 1
+		number = f"{prefix}{last[prefix]:02d}"
+		kept.add(number)
+		changes.append((i, number))
+	return changes
 
 
 def opening_key(enquiry, row):

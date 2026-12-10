@@ -17,6 +17,7 @@ class NXGConfigurationComponent(Document):
 
 		from frappe.types import DF
 
+		configuration_title: DF.Data | None
 		element: DF.Data | None
 		panel_no: DF.Int
 		panel_type: DF.Data | None

@@ -6,3 +6,4 @@
 thinknxg_aluworks.patches.v1_0.reload_print_formats
 thinknxg_aluworks.patches.v1_0.backfill_company_on_children
 thinknxg_aluworks.patches.v1_1.estimate_sections_and_totals
+thinknxg_aluworks.patches.v1_8.configuration_component_titles

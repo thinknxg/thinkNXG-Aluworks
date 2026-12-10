@@ -1,10 +1,12 @@
 {
  "actions": [],
- "creation": "2026-12-10 08:30:00.000000",
- "description": "The bill of materials of an estimate: quantities summed over all openings, with wastage, rate and amount.",
+ "creation": "2026-12-10 11:00:00.000000",
+ "description": "The bill of materials of an estimate: the materials of each opening, in the order of its configuration's Components table, with wastage, rate and amount.",
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
+  "opening_ref",
+  "configuration_title",
   "material_kind",
   "description",
   "profile",
@@ -28,12 +30,25 @@
  ],
  "fields": [
   {
+   "fieldname": "opening_ref",
+   "fieldtype": "Data",
+   "label": "Opening",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "configuration_title",
+   "fieldtype": "Data",
+   "label": "NXG Product Configuration Title",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
    "fieldname": "material_kind",
    "fieldtype": "Select",
    "label": "Kind",
    "options": "Profile\nFinish\nGlass\nHardware\nAccessory\nOther",
-   "read_only": 1,
-   "in_list_view": 1
+   "read_only": 1
   },
   {
    "fieldname": "description",
@@ -174,7 +189,7 @@
  "icon": "package",
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-12-10 08:30:00.000000",
+ "modified": "2026-12-10 11:00:00.000000",
  "modified_by": "Administrator",
  "module": "Aluworks Estimation",
  "name": "NXG Estimate Material",

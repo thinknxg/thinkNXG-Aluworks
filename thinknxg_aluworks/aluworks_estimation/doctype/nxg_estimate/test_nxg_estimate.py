@@ -100,6 +100,26 @@ class TestNXGEstimate(IntegrationTestCase):
 		# the first opening has no finish: its profile rows carry none
 		self.assertTrue([m for m in est.materials if m.material_kind == "Profile" and not m.colour_finish])
 
+	def test_materials_name_their_opening_and_configuration_and_stay_grouped(self):
+		opening = self._opening("W2", 1500, 1000)
+		cfg = self._approved(opening)
+		est = self._estimate()
+		title = frappe.db.get_value("NXG Product Configuration", cfg, "title")
+		rows = [m for m in est.materials if m.configuration_title == title]
+		self.assertTrue(rows)
+		self.assertTrue(all(m.opening_ref == "W2" for m in rows))
+		owners = [m.opening_ref for m in est.materials]
+		collapsed = [o for i, o in enumerate(owners) if i == 0 or o != owners[i - 1]]
+		self.assertEqual(len(collapsed), len(set(owners)), "rows of one opening must be contiguous")
+		# the order inside a configuration is the order of its Components table
+		order = []
+		for c in frappe.get_doc("NXG Product Configuration", cfg).components:
+			ref = c.profile or c.hardware or c.item or ("glass" if c.component_kind == "Glass" else None)
+			if ref and ref not in order:
+				order.append(ref)
+		shown = [m.profile or m.hardware or m.item or ("glass" if m.material_kind == "Glass" else None) for m in rows if m.material_kind != "Finish"]
+		self.assertEqual([x for x in order if x in shown], [x for x in shown if x in order])
+
 	def test_opening_quantity_multiplies_totals(self):
 		one = self._estimate()
 		frappe.db.set_value("NXG Project Opening", self.opening, "quantity", 3)

@@ -46,6 +46,40 @@ class TestNXGSiteSurvey(IntegrationTestCase):
 		self.assertEqual(len(openings), 2)
 		self.assertEqual(frappe.db.get_value("NXG Enquiry", enq.name, "status"), "Survey Done")
 
+	def test_opening_series_numbers_the_openings_and_carries_to_project_openings(self):
+		enq = self._enquiry()
+		rows = [self._row(opening_series="MW01", opening_ref=None, room="A"), self._row(opening_series="MW01", opening_ref=None, room="B"),
+				self._row(opening_series="MW01", opening_ref=None, room="C", product_category="Door", height=2100)]
+		doc = self._survey(enq.name, rows).insert()
+		self.assertEqual([r.opening_ref for r in doc.measurements], ["MW01-W-01", "MW01-W-02", "MW01-D-01"])
+		doc.save()  # saving again does not renumber
+		self.assertEqual([r.opening_ref for r in doc.measurements], ["MW01-W-01", "MW01-W-02", "MW01-D-01"])
+		doc.submit()
+		openings = frappe.get_all("NXG Project Opening", {"enquiry": enq.name}, ["name", "opening_ref", "opening_series", "source_survey", "source_row"], order_by="opening_ref")
+		self.assertEqual([o.opening_ref for o in openings], ["MW01-D-01", "MW01-W-01", "MW01-W-02"])
+		self.assertEqual({o.opening_series for o in openings}, {"MW01"})
+		self.assertEqual({o.source_row for o in openings}, {r.name for r in doc.measurements})
+		self.assertEqual({o.source_survey for o in openings}, {doc.name})
+		opening = frappe.get_doc("NXG Project Opening", openings[0].name)
+		opening.opening_ref = "OTHER-1"
+		self.assertRaises(frappe.ValidationError, opening.save)
+
+	def test_amended_survey_keeps_the_numbers_and_a_second_survey_continues(self):
+		enq = self._enquiry()
+		original = self._survey(enq.name, [self._row(opening_series="MW01", opening_ref=None)]).insert()
+		original.submit()
+		original.cancel()
+		original.reload()
+		revised = frappe.copy_doc(original)
+		revised.docstatus = 0
+		revised.amended_from = original.name
+		revised.insert()
+		self.assertEqual(revised.measurements[0].opening_ref, "MW01-W-01")
+		revised.submit()
+		self.assertEqual(frappe.get_all("NXG Project Opening", {"enquiry": enq.name, "status": "Active"}, pluck="opening_ref"), ["MW01-W-01"])
+		second = self._survey(enq.name, [self._row(opening_series="MW01", opening_ref=None, room="Other")]).insert()
+		self.assertEqual(second.measurements[0].opening_ref, "MW01-W-02")
+
 	def test_amend_revises_opening_and_cancel_supersedes(self):
 		enq = self._enquiry()
 		first = self._survey(enq.name, [self._row()]).insert()

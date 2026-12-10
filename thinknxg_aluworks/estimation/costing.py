@@ -137,7 +137,7 @@ def pick_process(process, technology):
 def _line(kind, key, **kw):
 	base = {
 		"material_kind": kind, "key": (kind, key), "profile": None, "hardware": None, "glass_specification": None, "item": None,
-		"colour_finish": None, "finish_type": None, "finish_rate": None, "finish_basis": None, "finish_rate_source": None,
+		"seq": 0, "colour_finish": None, "finish_type": None, "finish_rate": None, "finish_basis": None, "finish_rate_source": None,
 		"description": "", "unit_basis": "", "net_quantity": 0.0, "wastage_percent": 0.0, "quantity": 0.0,
 		"gross_length_m": 0.0, "rate": 0.0, "amount": 0.0, "priced": 1, "note": "",
 	}
@@ -273,12 +273,14 @@ def opening_materials(components, cfg, catalog, rates, profile_wastage):
 	warnings = []
 	metres, roles = defaultdict(float), {}
 	glass_area, hardware, accessories, loose = 0.0, defaultdict(float), defaultdict(float), []
-	for c in components or []:
+	first = {}  # (kind, ref) -> position of the first Components row that uses it; the estimate lists materials in that order
+	for pos, c in enumerate(components or []):
 		kind, qty = c.get("component_kind"), _flt(c.get("qty"))
 		ref = {"Profile": c.get("profile"), "Hardware": c.get("hardware"), "Accessory": c.get("item"), "Glass": "glass"}.get(kind)
 		if not ref:
-			loose.append(c.get("description") or c.get("element") or kind or "component")
+			loose.append((c.get("description") or c.get("element") or kind or "component", pos))
 			continue
+		first.setdefault((kind, ref), pos)
 		if kind == "Profile":
 			metres[ref] += qty * _flt(c.get("length_mm")) / 1000.0
 			roles.setdefault(ref, c.get("profile_role"))
@@ -303,7 +305,7 @@ def opening_materials(components, cfg, catalog, rates, profile_wastage):
 		gross_m = net_m * (1 + profile_wastage / 100.0)
 		weight = _flt(rec.get("weight_per_metre_kg"))
 		rate = rates["rates"].get(("Profile", name))
-		line = _line("Profile", name, profile=name, description=desc, wastage_percent=profile_wastage, gross_length_m=gross_m)
+		line = _line("Profile", name, profile=name, description=desc, wastage_percent=profile_wastage, gross_length_m=gross_m, seq=first[("Profile", name)])
 		if rate is None:
 			line.update(priced=0, unit_basis="m", net_quantity=net_m, quantity=gross_m, note=f"No rate on the cost sheet for {desc}")
 		elif rate["basis"] == "Per Kg":
@@ -333,7 +335,8 @@ def opening_materials(components, cfg, catalog, rates, profile_wastage):
 			else:
 				g["missing"].append(desc)
 
-	for key in sorted(groups):
+	after_profiles = max([first[("Profile", n)] for n in metres] or [0]) + 0.5  # derived rows follow the profiles they coat
+	for n, key in enumerate(sorted(groups)):
 		g = groups[key]
 		if g["m"] <= 0:
 			continue
@@ -342,7 +345,7 @@ def opening_materials(components, cfg, catalog, rates, profile_wastage):
 		label = f"Finish {finish}" + (f" ({key})" if key else "")
 		line = _line("Finish", f"{finish}|{key}" if key else finish, colour_finish=finish, finish_type=finish_type, description=label,
 					 unit_basis="kg" if per_kg else "m", net_quantity=qty, quantity=qty, rate=g["rate"]["rate"], gross_length_m=g["m"],
-					 finish_rate=g["rate"]["rate"], finish_basis=g["rate"]["basis"],
+					 finish_rate=g["rate"]["rate"], finish_basis=g["rate"]["basis"], seq=after_profiles + n * 0.01,
 					 finish_rate_source=f"{rates.get('sheet') or 'the cost sheet'}: " + (key or "all profile types"))
 		if per_kg and g["missing"]:
 			line.update(priced=0, note="No weight per metre for " + ", ".join(sorted(set(g["missing"]))) + ", so the per kg finish rate is incomplete")
@@ -351,7 +354,7 @@ def opening_materials(components, cfg, catalog, rates, profile_wastage):
 	if unrated and finish_type != "Mill Finish":
 		note = f"No finish rate on the cost sheet for {finish}" if not has_finish_rates else f"No finish rate on the cost sheet for {finish} on " + ", ".join(sorted(set(unrated)))
 		lines.append(_line("Finish", finish, colour_finish=finish, finish_type=finish_type, description=f"Finish {finish}", priced=0, unit_basis="m", note=note,
-						   finish_rate_source=note))
+						   finish_rate_source=note, seq=after_profiles))
 
 	if glass_area > 0:
 		spec = cfg.get("glass_specification")
@@ -359,11 +362,11 @@ def opening_materials(components, cfg, catalog, rates, profile_wastage):
 		gross = glass_area * (1 + wastage / 100.0)
 		if not spec:
 			lines.append(_line("Glass", "none", description="Glass (no glass specification chosen)", unit_basis="m2", net_quantity=glass_area,
-							   wastage_percent=wastage, quantity=gross, priced=0, note="The configuration has no glass specification"))
+							   wastage_percent=wastage, quantity=gross, priced=0, note="The configuration has no glass specification", seq=first[("Glass", "glass")]))
 		else:
 			rate = rates["rates"].get(("Glass", spec))
 			line = _line("Glass", spec, glass_specification=spec, description=_describe((catalog.get("glass") or {}).get(spec), "spec_name", spec),
-						 unit_basis="m2", net_quantity=glass_area, wastage_percent=wastage, quantity=gross)
+						 unit_basis="m2", net_quantity=glass_area, wastage_percent=wastage, quantity=gross, seq=first[("Glass", "glass")])
 			if rate is None:
 				line.update(priced=0, note=f"No rate on the cost sheet for glass {spec}")
 			else:
@@ -374,7 +377,7 @@ def opening_materials(components, cfg, catalog, rates, profile_wastage):
 		for name, qty in sorted(table.items()):
 			rec = (catalog.get(cat) or {}).get(name)
 			desc = _describe(rec, "hardware_code" if kind == "Hardware" else "item_name", name)
-			line = _line(kind, name, description=desc, unit_basis="nos", net_quantity=qty, quantity=qty, **{field: name})
+			line = _line(kind, name, description=desc, unit_basis="nos", net_quantity=qty, quantity=qty, seq=first[(kind, name)], **{field: name})
 			rate = rates["rates"].get((kind, name))
 			if rate is None:
 				line.update(priced=0, note=f"No rate on the cost sheet for {desc}")
@@ -382,8 +385,8 @@ def opening_materials(components, cfg, catalog, rates, profile_wastage):
 				line.update(rate=rate["rate"], amount=qty * rate["rate"])
 			lines.append(line)
 
-	for text in loose:
-		lines.append(_line("Other", text, description=text, priced=0, note=f"Unresolved component: {text}"))
+	for text, pos in loose:
+		lines.append(_line("Other", text, description=text, priced=0, note=f"Unresolved component: {text}", seq=pos))
 	lines.sort(key=lambda l: (KIND_ORDER.index(l["material_kind"]), l["description"]))
 	return lines, warnings
 
@@ -456,8 +459,7 @@ def item_cost_lines(lines, area_sqm, process):
 
 
 # ---------------------------------------------------------------- bill of materials over all openings
-def aggregate_bom(per_opening):
-	"""`per_opening` is [(quantity, lines)]. Same material -> one line with quantities multiplied by the opening quantity."""
+def _merge_lines(per_opening):
 	merged = {}
 	for qty, lines in per_opening:
 		for l in lines:
@@ -474,11 +476,34 @@ def aggregate_bom(per_opening):
 	for m in merged.values():
 		m["amount"] = m["quantity"] * m["rate"] if m["priced"] else 0.0
 		out.append({
-			**{k: v for k, v in m.items() if k != "key"},
+			**{k: v for k, v in m.items() if k not in ("key", "seq")},
 			"net_quantity": round(m["net_quantity"], 3), "quantity": round(m["quantity"], 3), "gross_length_m": round(m["gross_length_m"], 3),
 			"rate": round(m["rate"], 4), "finish_rate": None if m["finish_rate"] is None else round(m["finish_rate"], 4), "amount": money(m["amount"]), "wastage_percent": round(m["wastage_percent"], 2),
+			"_seq": m["seq"],
 		})
+	return out
+
+
+def aggregate_bom(per_opening):
+	"""`per_opening` is [(quantity, lines)]. Same material -> one line with quantities multiplied by the opening quantity."""
+	out = _merge_lines(per_opening)
 	out.sort(key=lambda l: (KIND_ORDER.index(l["material_kind"]), l["description"]))
+	for l in out:
+		l.pop("_seq")
+	return out
+
+
+def bom_by_opening(per_opening):
+	"""`per_opening` is [(quantity, lines, {opening_ref, configuration_title})]. One group of rows per opening, each group in the order
+	of that configuration's Components table, and every row names its opening and configuration. Quantities are multiplied by the
+	opening quantity, so the amounts add up to the same total as a merged bill."""
+	out = []
+	for qty, lines, ident in per_opening:
+		rows = _merge_lines([(qty, lines)])
+		rows.sort(key=lambda l: l["_seq"])
+		for l in rows:
+			l.pop("_seq")
+			out.append({**l, "opening_ref": ident.get("opening_ref"), "configuration_title": ident.get("configuration_title")})
 	return out
 
 
@@ -550,15 +575,16 @@ def build_estimate(inp):
 				"project_opening": o.get("name"), "opening_ref": o.get("opening_ref"), "section": row["section"], "opening_quantity": qty,
 				**cl, "total_amount": money(cl["unit_amount"] * qty),
 			})
-		per_opening.append((qty, lines))
-	out["materials"] = aggregate_bom(per_opening)
+		per_opening.append((qty, lines, {"opening_ref": o.get("opening_ref"), "configuration_title": cfg.get("title") or o.get("opening_ref")}))
+	out["materials"] = bom_by_opening(per_opening)
 	for tech in sorted(missing_process):
 		out["warnings"].append(f"The cost sheet has no fabrication or installation rate for {tech} (and no row for All)")
 	for m in out["materials"]:
 		if not m["priced"]:
 			out["warnings"].append(m["note"])
 	out["warnings"] = list(dict.fromkeys(out["warnings"]))
-	out["unpriced_count"] = sum(1 for m in out["materials"] if not m["priced"]) + no_config + len(missing_process)
+	unpriced = {l["key"] for _qty, lines, _ident in per_opening for l in lines if not l["priced"]}  # one per material, not per opening
+	out["unpriced_count"] = len(unpriced) + no_config + len(missing_process)
 	out["totals"] = estimate_totals(out["items"], out["unpriced_count"], inp.get("tax_percent"))
 	out["sections"] = section_totals(out["items"])
 	problems = verify_estimate(out)

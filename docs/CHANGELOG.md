@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.8.0 - Opening Series and generated opening numbers
+- **Site Survey**: each measured opening has an **Opening Series** (for example MW01, not unique) beside its Category. The Opening number is generated as `<series>-<category code>-<nn>`, for example MW01-W-01, MW01-W-02, MW01-D-01, MW02-W-01. The sequence restarts for every combination of series and category and continues after the openings the enquiry already has. Category codes: Window W, Door D, Partition P, Curtain Wall CW, Structural Glazing SG, Shopfront SF, Louver L, Railing R, Shower Enclosure SE, Custom Fabrication CF. A number is never changed by saving again or by amending the survey; it is renumbered only when its series or category is changed, or when a copied row repeats a number. Without a series the opening reference can still be typed.
+- **Project Opening**: created from the survey with the Opening Series, the generated number and the survey row it came from (**Source Survey Row**). The number is read-only once the opening comes from a survey and later survey revisions keep it.
+- **Product Configuration**: the title continues to be the opening number plus the version (MW01-W-01 v1) and is always taken from the Project Opening.
+- **Components**: each row carries the **Configuration Title**. Existing configurations are filled in by a patch.
+- **Estimate materials**: new **Opening** and **NXG Product Configuration Title** columns. The materials of each opening are grouped together in the order of that configuration's Components table (profiles, then the finish rows that coat them, glass, hardware, accessories as the components list them), instead of one merged list. Quantities are still multiplied by the opening quantity and the totals do not change. The unpriced count still counts each material once.
+Run `bench --site <site> migrate` to update. Estimates made earlier keep their merged materials until they are recalculated.
+
 ## 1.7.3 - Estimate Sheet print: Finish Type and Finish Rate only
 - The Bill of Materials table of the **NXG Estimate Sheet** print format shows only Finish Type and Finish Rate; the colour finish, rate basis and rate source columns added in 1.7.2 are removed from the print (the estimate form and the report keep them).
 Run `bench --site <site> migrate` to update.

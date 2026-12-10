@@ -72,6 +72,8 @@ class NXGProductConfiguration(Document):
 			last = frappe.db.sql("select max(version) from `tabNXG Product Configuration` where project_opening = %s", self.project_opening)[0][0]
 			self.version = (last or 0) + 1
 		self.title = f"{self.opening_ref or self.project_opening} v{self.version}"
+		for row in self.components:
+			row.configuration_title = self.title
 
 	def onload(self):
 		"""An open draft shows today's finish rates; an approved or superseded configuration keeps the rates it was approved with."""
@@ -98,10 +100,11 @@ class NXGProductConfiguration(Document):
 			return
 		opening = frappe.db.get_value(
 			"NXG Project Opening", self.project_opening,
-			["width_mm", "height_mm", "product_system", "product_series", "status"], as_dict=True,
+			["opening_ref", "width_mm", "height_mm", "product_system", "product_series", "status"], as_dict=True,
 		)
 		if not opening:
 			return
+		self.opening_ref = opening.opening_ref  # the title below always follows the opening's own number
 		if opening.status != "Active" and self.is_new():
 			frappe.throw(_("Opening {0} is {1}; configure an active opening").format(self.project_opening, opening.status))
 		self.width_mm = self.width_mm or opening.width_mm

@@ -164,6 +164,41 @@ class TestFinish(unittest.TestCase):
 		self.assertEqual(len(lines), 1)
 
 
+class TestBomByOpening(unittest.TestCase):
+	COMPS = [
+		{"component_kind": "Glass", "qty": 1, "area_sqm": 1.0},
+		{"component_kind": "Hardware", "hardware": "H1", "qty": 2},
+		{"component_kind": "Profile", "profile": "P1", "profile_role": "Frame", "qty": 2, "length_mm": 1000},
+	]
+	RATES = [PROFILE_RATE, GLASS_RATE, HW_RATE]
+
+	def lines(self, comps=None):
+		return lines_for(comps or self.COMPS, self.RATES, cfg={"glass_specification": "G1"})
+
+	def test_rows_follow_the_components_table_and_stay_grouped_by_opening(self):
+		a, b = self.lines(), self.lines(self.COMPS[::-1])
+		rows = C.bom_by_opening([(2, a, {"opening_ref": "MW01-W-01", "configuration_title": "MW01-W-01 v1"}),
+								 (1, b, {"opening_ref": "MW01-D-01", "configuration_title": "MW01-D-01 v2"})])
+		self.assertEqual([(r["opening_ref"], r["material_kind"]) for r in rows],
+						 [("MW01-W-01", "Glass"), ("MW01-W-01", "Hardware"), ("MW01-W-01", "Profile"),
+						  ("MW01-D-01", "Profile"), ("MW01-D-01", "Hardware"), ("MW01-D-01", "Glass")])
+		self.assertEqual({r["configuration_title"] for r in rows[:3]}, {"MW01-W-01 v1"})
+
+	def test_the_same_material_in_two_openings_is_two_rows_with_the_same_total(self):
+		lines = self.lines()
+		by_opening = C.bom_by_opening([(2, lines, {"opening_ref": "A"}), (3, lines, {"opening_ref": "B"})])
+		merged = C.aggregate_bom([(2, lines), (3, lines)])
+		self.assertEqual(len(by_opening), 2 * len(merged))
+		self.assertAlmostEqual(sum(r["amount"] for r in by_opening), sum(r["amount"] for r in merged))
+
+	def test_finish_rows_follow_the_profiles(self):
+		comps = [{"component_kind": "Glass", "qty": 1, "area_sqm": 1.0}] + FRAME
+		lines = lines_for(comps, self.RATES, cfg={"colour_finish": "White", "glass_specification": "G1"},
+						  finish_rows=TestMaterialFinishColumns.ROWS)
+		kinds = [r["material_kind"] for r in C.bom_by_opening([(1, lines, {})])]
+		self.assertEqual(kinds, ["Glass", "Profile", "Finish"])
+
+
 class TestMaterialFinishColumns(unittest.TestCase):
 	ROWS = [{"colour_finish": "White", "rate_basis": "Per Kg", "rate": 2}, {"colour_finish": "White", "profile_role": "Frame", "rate_basis": "Per Metre", "rate": 0.5}]
 

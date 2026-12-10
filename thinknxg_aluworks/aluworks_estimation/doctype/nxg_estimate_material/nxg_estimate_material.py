@@ -17,6 +17,8 @@ class NXGEstimateMaterial(Document):
 
 		from frappe.types import DF
 
+		opening_ref: DF.Data | None
+		configuration_title: DF.Data | None
 		material_kind: Literal["Profile", "Finish", "Glass", "Hardware", "Accessory", "Other"] | None
 		description: DF.Data | None
 		profile: DF.Link | None

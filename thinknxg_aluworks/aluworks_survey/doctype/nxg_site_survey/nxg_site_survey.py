@@ -6,7 +6,7 @@ from frappe import _
 from frappe.model.document import Document
 
 from thinknxg_aluworks.utils.errors import throw_if_errors
-from thinknxg_aluworks.utils.survey import opening_key, row_derived, series_warnings, survey_errors, totals
+from thinknxg_aluworks.utils.survey import assign_opening_refs, opening_key, row_derived, series_warnings, survey_errors, totals
 
 
 class NXGSiteSurvey(Document):
@@ -39,6 +39,7 @@ class NXGSiteSurvey(Document):
 	# end: auto-generated types
 
 	def validate(self):
+		self.number_openings()
 		throw_if_errors(survey_errors(self.as_dict()))
 		for row in self.measurements:
 			row.update(row_derived(row.as_dict()))
@@ -47,6 +48,12 @@ class NXGSiteSurvey(Document):
 		enquiry = frappe.db.get_value("NXG Enquiry", self.enquiry, ["status"], as_dict=True)
 		if enquiry and enquiry.status in ("Won", "Lost"):
 			frappe.throw(_("Enquiry {0} is {1}; surveys can no longer be added").format(self.enquiry, enquiry.status))
+
+	def number_openings(self):
+		"""Opening numbers from the series and category, continuing after the openings the enquiry already has."""
+		taken = frappe.get_all("NXG Project Opening", {"enquiry": self.enquiry}, pluck="opening_ref") if self.enquiry else []
+		for index, number in assign_opening_refs([r.as_dict() for r in self.measurements], taken):
+			self.measurements[index].opening_ref = number
 
 	def _warn_series(self, row):
 		if not row.product_series:
@@ -71,10 +78,11 @@ class NXGSiteSurvey(Document):
 			existing = frappe.db.get_value("NXG Project Opening", {"opening_key": key}, "name")
 			doc = frappe.get_doc("NXG Project Opening", existing) if existing else frappe.new_doc("NXG Project Opening")
 			revision = (doc.revision or 0) + 1 if existing else 1
+			existing_ref = doc.opening_ref if existing else None  # an opening keeps the number it was given
 			doc.update(
 				{
-					"opening_key": key, "enquiry": self.enquiry, "opening_ref": row.opening_ref, "status": "Active",
-					"source_survey": self.name, "revision": revision, "building": row.building, "floor": row.floor,
+					"opening_key": key, "enquiry": self.enquiry, "opening_ref": existing_ref or row.opening_ref, "opening_series": row.opening_series,
+					"status": "Active", "source_survey": self.name, "source_row": row.name, "revision": revision, "building": row.building, "floor": row.floor,
 					"room": row.room, "product_category": row.product_category, "product_system": row.product_system,
 					"product_series": row.product_series, "quantity": row.quantity, "width_mm": row.width_mm,
 					"height_mm": row.height_mm, "wall_thickness_mm": row.wall_thickness_mm,

@@ -10,6 +10,34 @@ def row(**kw):
 
 
 class TestSurvey(unittest.TestCase):
+	def test_opening_numbers_restart_for_each_series_and_category(self):
+		rows = [
+			{"opening_series": "MW01", "product_category": "Window"}, {"opening_series": "MW01", "product_category": "Window"},
+			{"opening_series": "MW01", "product_category": "Door"}, {"opening_series": "MW02", "product_category": "Window"},
+			{"opening_series": "MW02", "product_category": "Door"},
+		]
+		for i, number in S.assign_opening_refs(rows):
+			rows[i]["opening_ref"] = number
+		self.assertEqual([r["opening_ref"] for r in rows], ["MW01-W-01", "MW01-W-02", "MW01-D-01", "MW02-W-01", "MW02-D-01"])
+
+	def test_numbers_are_stable_and_continue_after_existing_openings(self):
+		rows = [{"opening_series": "MW01", "product_category": "Window", "opening_ref": "MW01-W-01"},
+				{"opening_series": "MW01", "product_category": "Window"}]
+		self.assertEqual(S.assign_opening_refs(rows), [(1, "MW01-W-02")])
+		self.assertEqual(S.assign_opening_refs(rows[1:], taken=["MW01-W-01", "MW01-W-07"]), [(0, "MW01-W-08")])
+		self.assertEqual(S.assign_opening_refs(rows[:1]), [])
+
+	def test_changed_category_or_repeated_number_is_renumbered(self):
+		rows = [{"opening_series": "MW01", "product_category": "Door", "opening_ref": "MW01-W-01"},
+				{"opening_series": "MW01", "product_category": "Window", "opening_ref": "MW01-W-01"},
+				{"opening_series": "MW01", "product_category": "Window", "opening_ref": "MW01-W-01"}]
+		self.assertEqual(S.assign_opening_refs(rows), [(0, "MW01-D-01"), (2, "MW01-W-02")])
+
+	def test_rows_without_a_series_keep_their_typed_reference(self):
+		rows = [{"product_category": "Window", "opening_ref": "W1"}, {"opening_series": "", "product_category": "Window"}]
+		self.assertEqual(S.assign_opening_refs(rows), [])
+		self.assertTrue(S.row_errors({"floor": "1", "width": 1, "height": 1, "quantity": 1, "unit": "mm", "opening_ref": ""}, 1))
+
 	def test_units_normalised_to_mm(self):
 		self.assertEqual(S.row_derived(row())["area_sqm"], 1.8)
 		d = S.row_derived(row(unit="cm", width=120, height=150))

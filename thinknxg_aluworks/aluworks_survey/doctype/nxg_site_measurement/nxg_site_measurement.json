@@ -1,6 +1,6 @@
 {
  "actions": [],
- "creation": "2026-12-10 08:30:00.000000",
+ "creation": "2026-12-10 11:00:00.000000",
  "description": "One measured opening on a site survey. Entered in mm, cm or inches, stored in mm.",
  "doctype": "DocType",
  "engine": "InnoDB",
@@ -8,8 +8,9 @@
   "building",
   "floor",
   "room",
-  "opening_ref",
+  "opening_series",
   "product_category",
+  "opening_ref",
   "quantity",
   "unit",
   "width",
@@ -50,11 +51,11 @@
    "in_list_view": 1
   },
   {
-   "fieldname": "opening_ref",
+   "fieldname": "opening_series",
    "fieldtype": "Data",
-   "label": "Opening",
-   "reqd": 1,
-   "in_list_view": 1
+   "label": "Opening Series",
+   "in_list_view": 1,
+   "description": "For example MW01. Not unique: openings of every product category can share a series."
   },
   {
    "fieldname": "product_category",
@@ -63,6 +64,15 @@
    "options": "\nWindow\nDoor\nPartition\nCurtain Wall\nStructural Glazing\nShopfront\nLouver\nRailing\nShower Enclosure\nCustom Fabrication",
    "reqd": 1,
    "in_list_view": 1
+  },
+  {
+   "fieldname": "opening_ref",
+   "fieldtype": "Data",
+   "label": "Opening",
+   "in_list_view": 1,
+   "read_only_depends_on": "eval:doc.opening_series",
+   "mandatory_depends_on": "eval:!doc.opening_series",
+   "description": "Generated from the series and category, for example MW01-W-01. Without a series it can be typed."
   },
   {
    "fieldname": "quantity",
@@ -181,7 +191,7 @@
  "icon": "ruler",
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-12-10 08:30:00.000000",
+ "modified": "2026-12-10 11:00:00.000000",
  "modified_by": "Administrator",
  "module": "Aluworks Survey",
  "name": "NXG Site Measurement",
