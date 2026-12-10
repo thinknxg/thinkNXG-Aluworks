@@ -1,6 +1,6 @@
 {
  "actions": [],
- "creation": "2026-12-09 18:00:00.000000",
+ "creation": "2026-12-10 08:00:00.000000",
  "description": "Bars needed and waste for one profile and colour of a cutting plan.",
  "doctype": "DocType",
  "engine": "InnoDB",
@@ -92,7 +92,7 @@
  "icon": "list",
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-12-09 18:00:00.000000",
+ "modified": "2026-12-10 08:00:00.000000",
  "modified_by": "Administrator",
  "module": "Aluworks Production",
  "name": "NXG Cutting Summary",

@@ -1,6 +1,6 @@
 {
  "actions": [],
- "creation": "2026-12-09 18:00:00.000000",
+ "creation": "2026-12-10 08:00:00.000000",
  "description": "The detailed cost sheet of one opening of an estimate: each material and each conversion charge for ONE unit, and the total for the opening quantity.",
  "doctype": "DocType",
  "engine": "InnoDB",
@@ -114,7 +114,7 @@
  "icon": "list",
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-12-09 18:00:00.000000",
+ "modified": "2026-12-10 08:00:00.000000",
  "modified_by": "Administrator",
  "module": "Aluworks Estimation",
  "name": "NXG Estimate Item Cost",

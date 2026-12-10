@@ -197,6 +197,13 @@ class TestNXGEstimate(IntegrationTestCase):
 		copy.submit()
 		self.assertRaises(frappe.ValidationError, self._estimate, cost_sheet=copy.name)
 
+	def test_estimate_sheet_print_shows_the_finish_columns(self):
+		frappe_html = frappe.db.get_value("Print Format", "NXG Estimate Sheet", "html")
+		est = self._estimate()
+		html = frappe.render_template(frappe_html, {"doc": est})
+		for label in ("NXG Colour Finish", "Finish Type", "Finish Rate", "Finish Rate Basis", "Finish Rate Source"):
+			self.assertIn(label, html)
+
 	def test_reports_run(self):
 		from thinknxg_aluworks.aluworks_estimation.report.nxg_estimate_bill_of_materials.nxg_estimate_bill_of_materials import execute as bom
 		from thinknxg_aluworks.aluworks_estimation.report.nxg_estimate_versions.nxg_estimate_versions import execute as versions

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.7.2 - Finish columns on the printed Estimate Sheet
+- The Bill of Materials table of the **NXG Estimate Sheet** print format now has NXG Colour Finish, Finish Type, Finish Rate, Finish Rate Basis and Finish Rate Source columns, as in the Materials table and the Bill of Materials report.
+Run `bench --site <site> migrate` to update.
+
 ## 1.7.1 - Finish columns in the Estimate Bill of Materials report
 - **NXG Estimate Bill of Materials** now has NXG Colour Finish, Finish Type, Finish Rate, Finish Rate Basis and Finish Rate Source columns, matching the Materials table of the estimate.
 Run `bench --site <site> migrate` to update.
