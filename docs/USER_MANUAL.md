@@ -50,6 +50,16 @@ Exact rights per DocType: see `PERMISSIONS.md`.
 5. Create users and assign roles.
 6. Run **NXG Go-Live Check** until there are no Fails (read each Warn).
 
+## Newer features (1.1 to 1.8)
+
+**Opening numbers.** On the Site Survey give each opening an Opening Series (for example MW01) and a Category. The number is generated on save as series, category code and a two-digit sequence: MW01-W-01, MW01-W-02, MW01-D-01, MW02-W-01. The sequence restarts for each series and category, never changes when you save or amend the survey, and is carried to the Project Opening, the Product Configuration title (MW01-W-01 v1), the Components table (Configuration Title) and the Estimate materials. Category codes: W, D, P, CW, SG, SF, L, R, SE, CF.
+
+**Configuration.** Profile rows in Components show finish, finish type and finish rate from the newest submitted Cost Sheet. The **Template** menu loads, saves and updates NXG Configuration Templates; on a template use New Configuration, Duplicate and Rename. Rule formulas can use LM (linear metre) and PERIMETER, both in metres. The Configuration Sheet print has an Elevation and Checks block.
+
+**Cost Sheet and Estimate.** Colour Finishes carry a Default Rate and Basis. A new Cost Sheet starts with them, Load Default Finish Rates adds missing rows, and Bulk Change Finish Rates edits many at once, with optional rows per profile type. Estimates are built from sections, items and cost lines (material, fabrication, labour, installation, transport, contingency, overhead, margin, tax), with New Version and Compare. The Openings table shows an Elevation Diagram thumbnail (hover for a larger preview). The Materials table is grouped by opening in Components order and shows Colour Finish, Finish Type and Finish Rate; the same columns are in the NXG Estimate Bill of Materials report, and the printed Estimate Sheet shows Finish Type and Finish Rate.
+
+**Finished goods.** Set the Work in Progress and Finished Goods Warehouses on the Production Order. When every opening is Ready use Actions > Receive Finished Goods, submit the Manufacture entries, and dispatch from finished stock. The NXG Finished Goods Stock report shows produced, delivered and in stock per opening.
+
 ## Reports
 
 NXG Opening Trace, NXG Go-Live Check, NXG Warranty Expiry, NXG Service Requests, NXG E-Invoice Status, plus the reports of earlier phases listed on the workspace.
