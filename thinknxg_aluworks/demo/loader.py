@@ -98,7 +98,8 @@ class Runner:
 		for i, o in enumerate(p["openings"]):
 			ref, bld, floor, room, cat, sk, layout, w, h, qty, glass, fin, inst, direction, disc = o
 			rows.append({
-				"building": bld, "floor": floor, "room": room, "opening_ref": ref, "product_category": cat, "quantity": qty, "unit": "mm",
+				"opening_series": p.get("series") or f"GGA{pkey[1:].zfill(2)}",
+				"building": bld, "floor": floor, "room": room, "product_category": cat, "quantity": qty, "unit": "mm",
 				"width": w + (i % 3) * 5 - 5, "height": h, "product_system": self.sys_name(sk), "product_series": self.series(sk),
 				"wall_thickness_mm": 200, "sill_level_mm": 900 if cat == "Window" else 0, "lintel_level_mm": 2400 if cat == "Window" else h + 100,
 				"installation_type": inst, "opening_direction": direction, "frame_requirement": "Frame Required",
@@ -113,7 +114,10 @@ class Runner:
 		doc.insert()
 		doc.submit()
 		s["survey"] = doc.name
-		s["openings"] = {r.opening_ref: r.name for r in frappe.get_all("NXG Project Opening", {"enquiry": s["enquiry"]}, ["name", "opening_ref"])}
+		# the opening numbers are generated (series - category code - sequence); later steps use the short demo keys
+		numbers = {r.opening_ref: r.name for r in frappe.get_all("NXG Project Opening", {"enquiry": s["enquiry"]}, ["name", "opening_ref"])}
+		s["refmap"] = {o[0]: doc.measurements[i].opening_ref for i, o in enumerate(p["openings"])}
+		s["openings"] = {key: numbers[number] for key, number in s["refmap"].items()}
 
 	def configure(self, pkey, p):
 		from thinknxg_aluworks.api.configurator import approve_configuration
@@ -128,6 +132,11 @@ class Runner:
 			doc.insert()
 			approve_configuration(doc.name)
 			s["configs"][ref] = doc.name
+			if pkey == "P1" and ref == p["openings"][0][0]:
+				from thinknxg_aluworks.api.configurator import save_template
+
+				doc.reload()
+				save_template(doc.as_dict(), "GGA Sliding Window Standard", "Three-panel sliding window with the standard finish and low-E glass")
 
 	def estimate(self, pkey, p):
 		s = self.S(pkey)
@@ -333,7 +342,8 @@ class Runner:
 	def stage(self, pkey, p, ref, stage):
 		from thinknxg_aluworks.api import production as api
 
-		api.set_stage(self.S(pkey)["po_order"], ref, stage)
+		s = self.S(pkey)
+		api.set_stage(s["po_order"], s.get("refmap", {}).get(ref, ref), stage)
 
 	def inspect(self, pkey, p, ref, stage, fail_first=False):
 		from thinknxg_aluworks.api import quality as api
@@ -398,7 +408,8 @@ class Runner:
 	def install(self, pkey, p, ref, status):
 		from thinknxg_aluworks.api import delivery as api
 
-		api.set_install_status(self.S(pkey)["job"], ref, status)
+		s = self.S(pkey)
+		api.set_install_status(s["job"], s.get("refmap", {}).get(ref, ref), status)
 
 	def snag(self, pkey, p, ref, text, severity):
 		from thinknxg_aluworks.api import delivery as api
@@ -426,7 +437,7 @@ class Runner:
 
 		s = self.S(pkey)
 		comp, text, prio = p["service"]
-		ref = p["openings"][0][0]
+		ref = s.get("refmap", {}).get(p["openings"][0][0], p["openings"][0][0])
 		warranty = frappe.db.get_value("NXG Warranty", {"installation_job": s["job"], "opening_ref": ref})
 		s["request"] = api.create_service_request(warranty, comp, text, prio)
 

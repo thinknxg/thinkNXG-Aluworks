@@ -146,6 +146,8 @@ class TestEstimateMatch(unittest.TestCase):
 		self.assertEqual(R.estimate_differences(self.A, [{"material_kind": "Profile", "description": "P1", "quantity": 10.001}]), [])
 
 	def test_changed_quantity_missing_and_new_lines(self):
+		split = [{"material_kind": "Profile", "description": "P1", "quantity": 4.0}, {"material_kind": "Profile", "description": "P1", "quantity": 6.0}]
+		self.assertEqual(R.estimate_differences(self.A, split), [])
 		out = R.estimate_differences(self.A, [{"material_kind": "Profile", "description": "P1", "quantity": 12.0}, {"material_kind": "Glass", "description": "G", "quantity": 1}])
 		self.assertEqual(len(out), 2)
 		self.assertTrue(any("estimate 12.0, now 10.0" in x for x in out))

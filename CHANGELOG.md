@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.8.1 - Material requirement fix and demo data update
+- **Fix**: a Material Requirement could refuse a sales order with "The materials no longer match the approved estimate" when the estimate had the same material in several openings (estimates keep materials per opening since 1.8.0). The check now adds the rows of each material before comparing. Nothing else changes.
+- **UAE demo data**: the survey now uses an Opening Series per project (GGA01, GGA02 and so on) and the numbers are generated (for example GGA01-W-01, GGA01-D-01, GGA02-SF-01), so the project openings, configuration titles, components and estimate materials show the new numbering. Demo estimates carry the finish rates, and a configuration template, **GGA Sliding Window Standard**, is created from the first Al Reem Tower window. Remove Demo Data removes the template as well.
+Run `bench --site <site> migrate` to update.
+
 ## 1.8.0 - Opening Series and generated opening numbers
 - **Site Survey**: each measured opening has an **Opening Series** (for example MW01, not unique) beside its Category. The Opening number is generated as `<series>-<category code>-<nn>`, for example MW01-W-01, MW01-W-02, MW01-D-01, MW02-W-01. The sequence restarts for every combination of series and category and continues after the openings the enquiry already has. Category codes: Window W, Door D, Partition P, Curtain Wall CW, Structural Glazing SG, Shopfront SF, Louver L, Railing R, Shower Enclosure SE, Custom Fabrication CF. A number is never changed by saving again or by amending the survey; it is renumbered only when its series or category is changed, or when a copied row repeats a number. Without a series the opening reference can still be typed.
 - **Project Opening**: created from the survey with the Opening Series, the generated number and the survey row it came from (**Source Survey Row**). The number is read-only once the opening comes from a survey and later survey revisions keep it.

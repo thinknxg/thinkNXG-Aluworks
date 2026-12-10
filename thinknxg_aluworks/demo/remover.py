@@ -129,6 +129,8 @@ def _remove_masters():
 	for name, *_ in D.SUPPLIERS:
 		if frappe.db.exists("Supplier", name):
 			frappe.delete_doc("Supplier", name, force=True, ignore_permissions=True)
+	for tpl in frappe.get_all("NXG Configuration Template", {"template_name": "GGA Sliding Window Standard"}, pluck="name"):
+		frappe.delete_doc("NXG Configuration Template", tpl, force=True, ignore_permissions=True)
 	for sheet in frappe.get_all("NXG Cost Sheet", {"sheet_name": "GGA Rates 2026"}, pluck="name"):
 		_purge("NXG Cost Sheet", [sheet])
 	for dt, field, values in (

@@ -172,8 +172,11 @@ def estimate_differences(computed, stored, tolerance=0.0015):
 	def key(m):
 		return (m.get("material_kind"), m.get("description"))
 
-	mine = {key(m): _f(m.get("quantity")) for m in computed}
-	theirs = {key(m): _f(m.get("quantity")) for m in stored}
+	mine, theirs = {}, {}
+	for m in computed:
+		mine[key(m)] = mine.get(key(m), 0) + _f(m.get("quantity"))
+	for m in stored:  # an estimate lists each opening's materials apart, so the same material can appear on several rows
+		theirs[key(m)] = theirs.get(key(m), 0) + _f(m.get("quantity"))
 	out = []
 	for k in sorted(set(mine) | set(theirs), key=str):
 		a, b = mine.get(k), theirs.get(k)
