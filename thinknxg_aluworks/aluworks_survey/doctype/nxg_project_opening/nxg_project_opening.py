@@ -71,5 +71,7 @@ class NXGProjectOpening(Document):
 			self.opening_key = opening_key(self.enquiry, self.as_dict())
 		if not self.flags.from_survey and not self.is_new():
 			before = self.get_doc_before_save()
-			if before and (before.width_mm != self.width_mm or before.height_mm != self.height_mm):
+			if before and (before.width_mm != self.width_mm or before.height_mm != self.height_mm or before.quantity != self.quantity):
+				if before.source_survey:
+					frappe.throw(_("The size and quantity of opening {0} come from the site survey. Revise the survey to change them").format(before.opening_ref))
 				self.revision = (before.revision or 1) + 1

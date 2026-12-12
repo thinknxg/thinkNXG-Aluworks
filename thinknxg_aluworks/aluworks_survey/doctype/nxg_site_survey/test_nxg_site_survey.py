@@ -96,3 +96,22 @@ class TestNXGSiteSurvey(IntegrationTestCase):
 		amended.submit()
 		opening = frappe.get_doc("NXG Project Opening", name)
 		self.assertEqual((opening.status, opening.revision, opening.width_mm), ("Active", 2, 1250))
+
+	def test_revise_cancels_and_opens_an_amended_draft_and_openings_are_locked(self):
+		from thinknxg_aluworks.api.survey import revise_survey
+
+		enq = self._enquiry()
+		first = self._survey(enq.name, [self._row()]).insert()
+		first.submit()
+		opening = frappe.get_doc("NXG Project Opening", {"enquiry": enq.name})
+		opening.width_mm = 1300
+		self.assertRaises(frappe.ValidationError, opening.save)
+		name = revise_survey(first.name)
+		first.reload()
+		revised = frappe.get_doc("NXG Site Survey", name)
+		self.assertEqual((first.docstatus, revised.docstatus, revised.amended_from), (2, 0, first.name))
+		revised.measurements[0].width = 1250
+		revised.save()
+		revised.submit()
+		self.assertEqual(frappe.db.get_value("NXG Project Opening", opening.name, ["status", "width_mm"]), ("Active", 1250))
+		self.assertRaises(frappe.ValidationError, revise_survey, first.name)

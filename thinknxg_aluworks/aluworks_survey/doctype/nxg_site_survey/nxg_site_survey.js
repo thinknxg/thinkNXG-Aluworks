@@ -28,6 +28,17 @@ frappe.ui.form.on("NXG Site Survey", {
   refresh(frm) {
     if (frm.doc.docstatus === 1) {
       frm.add_custom_button(__("Project Openings"), () => frappe.set_route("List", "NXG Project Opening", { source_survey: frm.doc.name }));
+      if (frappe.model.can_cancel(frm.doctype)) {
+        frm.add_custom_button(__("Revise"), () =>
+          frappe.confirm(
+            __("To add or change measurements this survey is cancelled and a revised draft is opened. The project openings stay superseded until the revision is submitted. Continue?"),
+            () => frappe.call({
+              method: "thinknxg_aluworks.api.survey.revise_survey", args: { survey: frm.doc.name }, freeze: true,
+              callback: (r) => r.message && frappe.set_route("Form", "NXG Site Survey", r.message),
+            })
+          ), __("Actions"));
+        frm.dashboard.set_headline(__("Submitted measurements are locked. Use Actions > Revise to add or change openings."), "blue");
+      }
     }
   },
 });

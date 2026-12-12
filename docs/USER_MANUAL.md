@@ -50,6 +50,8 @@ Exact rights per DocType: see `PERMISSIONS.md`.
 5. Create users and assign roles.
 6. Run **NXG Go-Live Check** until there are no Fails (read each Warn).
 
+**Revising a survey.** A submitted survey is locked, and so are the size and quantity of the openings it created. To add or change measurements open the survey and choose Actions > Revise. The survey is cancelled and a revised draft opens with the same opening numbers; change it and submit it to update the project openings.
+
 ## Reports
 
 NXG Opening Trace, NXG Go-Live Check, NXG Warranty Expiry, NXG Service Requests, NXG E-Invoice Status, plus the reports of earlier phases listed on the workspace.
