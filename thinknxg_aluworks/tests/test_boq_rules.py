@@ -111,6 +111,11 @@ class TestProcurement(unittest.TestCase):
 		self.assertEqual(R.procurement_status(10, 10, 10, 4), "Partially Received")
 		self.assertEqual(R.procurement_status(10, 10, 10, 10), "Received")
 
+	def test_a_rounding_difference_on_the_order_does_not_stop_completion(self):
+		self.assertEqual(R.procurement_status(3.625, 3.625, 3.62, 3.62), "Received")
+		self.assertEqual(R.boq_status("Partially Procured", [{"boq_qty": 3.625, "requested_qty": 3.625, "received_qty": 3.62}]), "Completed")
+		self.assertEqual(R.procurement_status(3.625, 3.625, 3.6, 3.6), "Partially Received")
+
 	def test_boq_status_follows_the_rows(self):
 		rows = [{"boq_qty": 10, "requested_qty": 0, "received_qty": 0}]
 		self.assertEqual(R.boq_status("Approved", rows), "Approved")

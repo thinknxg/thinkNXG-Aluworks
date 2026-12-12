@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.15.1 - End-to-end test and BOQ/budget guide
+- New end-to-end test: requirement, BOQ, approval, Material Request, order, two receipts, budget cost monitoring and both reports, checked in one run.
+- New `docs/PHASE11_BOQ_BUDGET.md` (rules, roles, deployment, a staging check list, known limits) and a BOQ, purchasing and project budget section in the user manual.
+- **Fix** found by the end-to-end test: a Purchase Order rounds quantities to its own precision (3.625 became 3.62), so a BOQ row could never reach Received and the BOQ never reached Completed. A row now counts as received within 0.01 of its quantity.
+
 ## 1.15.0 - BOQ and budget reports, dashboard and print formats (phase 6)
 - **Reports**: **NXG BOQ Procurement Status** (every BOQ row with its requested, ordered, received, to-request and outstanding quantities, filterable by company, project, BOQ, item and status) and **NXG Budget vs Actual** (every budget line with budget, committed, actual, balance, % used and an OK / Warning / Over budget state, a totals summary and a chart by head; filter to only lines at or over the warning level). Both are under Procurement in the workspace.
 - **Dashboard**: new Number Cards (BOQs Awaiting Approval, BOQs Ready for Material Request, Budgets Awaiting Approval, Approved Budgets) and Charts (BOQs by Status, Budgets by Status) on the Aluworks workspace.

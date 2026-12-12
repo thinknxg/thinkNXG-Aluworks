@@ -749,3 +749,62 @@ class TestNXGProjectBOQ(IntegrationTestCase):
 		req, boq = self._approved()
 		card = frappe.get_doc("Number Card", "BOQs Ready for Material Request")
 		self.assertGreaterEqual(len(frappe.get_all(card.document_type, filters=frappe.parse_json(card.filters_json))), 1)
+
+	def _receive(self, po, boq, fraction):
+		"""Receipt of a share of every Purchase Order row, written as submitted rows (a real receipt needs the full stock accounting and commits)."""
+		pr = frappe.new_doc("Purchase Receipt")
+		pr.update({"supplier": po.supplier, "company": boq.company})
+		pr.db_insert()
+		for idx, item in enumerate(frappe.get_doc("Purchase Order", po.name).items, 1):
+			qty = item.qty * fraction
+			frappe.db.set_value("Purchase Order Item", item.name, "received_qty", item.received_qty + qty)
+			frappe.db.sql(
+				"""insert into `tabPurchase Receipt Item` (name, parent, parenttype, parentfield, docstatus, item_code, qty, base_net_amount, purchase_order_item, idx)
+				   values (%s, %s, 'Purchase Receipt', 'items', 1, %s, %s, %s, %s, %s)""", (frappe.generate_hash(length=10), pr.name, item.item_code, qty, qty * item.rate, item.name, idx))
+		frappe.db.set_value("Purchase Receipt", pr.name, "docstatus", 1)
+
+	def test_end_to_end_requirement_to_actual_cost(self):
+		"""Requirement, BOQ, approval, Material Request, order, two receipts, budget, cost monitoring, reports."""
+		from thinknxg_aluworks.aluworks_procurement.report.nxg_boq_procurement_status.nxg_boq_procurement_status import execute as boq_report
+		from thinknxg_aluworks.aluworks_procurement.report.nxg_budget_vs_actual.nxg_budget_vs_actual import execute as budget_report
+		from thinknxg_aluworks.boq import service as boq_service
+		from thinknxg_aluworks.budget import service as budget_service
+
+		budget, boq = self._approved_budget()
+		self.assertEqual(boq.status, "Approved")
+		self.assertEqual(budget.status, "Approved")
+		po, mr = self._submitted_po(boq, rate=10)
+		boq_service.sync_boq(boq.name)
+		boq.reload()
+		self.assertEqual(boq.status, "Material Request Created")
+		ordered = sum(i.qty * 10 for i in frappe.get_doc("Purchase Order", po.name).items)
+		budget_service.refresh_budget(budget.name)
+		budget.reload()
+		self.assertAlmostEqual(budget.total_committed, ordered, places=2)
+
+		self._receive(po, boq, 0.5)
+		boq_service.sync_boq(boq.name)
+		budget_service.refresh_budget(budget.name)
+		boq.reload()
+		budget.reload()
+		self.assertEqual(boq.status, "Partially Procured")
+		self.assertAlmostEqual(budget.total_actual, ordered / 2, places=2)
+		self.assertAlmostEqual(budget.total_committed, ordered / 2, places=2)
+
+		self._receive(po, boq, 0.5)
+		boq_service.sync_boq(boq.name)
+		budget_service.refresh_budget(budget.name)
+		boq.reload()
+		budget.reload()
+		self.assertEqual(boq.status, "Completed", [(r.item_code, r.boq_qty, r.requested_qty, r.ordered_qty, r.received_qty) for r in boq.items])
+		self.assertTrue(all(r.procurement_status == "Received" for r in boq.items))
+		self.assertAlmostEqual(budget.total_actual, ordered, places=2)
+		self.assertAlmostEqual(budget.total_committed, 0, places=2)
+		self.assertAlmostEqual(budget.total_balance, budget.total_budget - ordered, places=2)
+
+		rows = boq_report({"boq": boq.name})[1]
+		self.assertEqual({r["procurement_status"] for r in rows}, {"Received"})
+		self.assertEqual(boq_report({"boq": boq.name, "only_open": 1})[1], [])
+		summary = budget_report({"project": budget.project})[4]
+		self.assertAlmostEqual(summary[2]["value"], ordered, places=2)
+		self.assertAlmostEqual(summary[0]["value"] - summary[1]["value"] - summary[2]["value"], summary[3]["value"], places=2)

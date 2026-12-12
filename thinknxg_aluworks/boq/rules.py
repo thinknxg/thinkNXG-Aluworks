@@ -6,6 +6,7 @@ EPS = 1e-6
 RATE_ORDER = ("Last Purchase Rate", "Valuation Rate", "Item Price", "Cost Sheet")
 OPEN_STATES = ("Draft", "Pending Review", "Pending Approval", "Approved", "Material Request Created", "Partially Procured", "Completed")
 EDITABLE = ("Draft", "Pending Review")
+RECEIPT_TOL = 0.01  # a Purchase Order rounds quantities to its own precision, so 3.625 can become 3.62
 
 
 def _f(v):
@@ -122,7 +123,7 @@ def to_request(boq_qty, live_requested):
 
 
 def procurement_status(boq_qty, requested, ordered, received):
-	if _f(received) >= _f(boq_qty) - EPS and _f(boq_qty) > 0:
+	if _f(received) >= _f(boq_qty) - RECEIPT_TOL and _f(boq_qty) > 0:
 		return "Received"
 	if _f(received) > EPS:
 		return "Partially Received"
@@ -140,7 +141,7 @@ def boq_status(current, rows):
 	live = [r for r in rows if _f(r.get("boq_qty")) > EPS]
 	if not live:
 		return current
-	if all(_f(r.get("received_qty")) >= _f(r.get("boq_qty")) - EPS for r in live):
+	if all(_f(r.get("received_qty")) >= _f(r.get("boq_qty")) - RECEIPT_TOL for r in live):
 		return "Completed"
 	if any(_f(r.get("received_qty")) > EPS for r in live):
 		return "Partially Procured"
