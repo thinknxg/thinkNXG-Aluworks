@@ -72,3 +72,28 @@ class TestMerge(unittest.TestCase):
 		lines, changes = R.merge_lines(existing, {"Profiles": 100})
 		self.assertEqual(changes, [])
 		self.assertEqual(lines[0]["budget_amount"], 100)
+
+
+class TestCosts(unittest.TestCase):
+	def test_distribute_adds_up(self):
+		self.assertEqual(R.distribute(100, [1, 1, 1]), [33.33, 33.33, 33.34])
+		self.assertEqual(R.distribute(90, [60, 30]), [60.0, 30.0])
+		self.assertEqual(R.distribute(50, [0, 0]), [50.0, 0.0])
+		self.assertEqual(R.distribute(7, []), [])
+		self.assertAlmostEqual(sum(R.distribute(1234.57, [3, 5, 7, 11])), 1234.57, places=2)
+
+	def test_head_state(self):
+		self.assertEqual(R.head_state(50, 80), "ok")
+		self.assertEqual(R.head_state(80, 80), "warning")
+		self.assertEqual(R.head_state(100, 80), "warning")
+		self.assertEqual(R.head_state(100.5, 80), "over")
+		self.assertEqual(R.head_state(95, 0), "ok")
+
+	def test_purchase_check(self):
+		self.assertEqual(R.check_purchase(1000, 100, 100, 80, "Block", False)[0], "ok")
+		self.assertEqual(R.check_purchase(1000, 700, 150, 80, "Block", False)[0], "warn")
+		self.assertEqual(R.check_purchase(1000, 900, 200, 80, "Warn", False)[0], "warn")
+		self.assertEqual(R.check_purchase(1000, 900, 200, 80, "Block", False)[0], "block")
+		self.assertEqual(R.check_purchase(1000, 900, 200, 80, "Block", True)[0], "warn")
+		self.assertEqual(R.check_purchase(1000, 900, 0, 80, "Block", False)[0], "ok")
+		self.assertEqual(R.check_purchase(0, 0, 10, 80, "Block", False)[0], "block")

@@ -556,3 +556,143 @@ class TestNXGProjectBOQ(IntegrationTestCase):
 		budget.close_budget()
 		self.assertEqual(budget.status, "Closed")
 		self.assertTrue(create_budget_from_boq(boq.name))
+
+	def _approved_budget(self, action="Warn"):
+		budget, boq = self._budget()
+		budget.submit_review()
+		budget.send_approval()
+		budget.approve()
+		frappe.db.set_value("NXG Project Budget", budget.name, "over_budget_action", action)
+		budget.reload()
+		return budget, boq
+
+	def _supplier(self):
+		name = "_TST Budget Supplier"
+		if not frappe.db.exists("Supplier", name):
+			frappe.get_doc({"doctype": "Supplier", "supplier_name": name, "supplier_group": frappe.db.get_value("Supplier Group", {"is_group": 0}) or "All Supplier Groups"}).insert()
+		return name
+
+	def _submitted_po(self, boq, fraction=1.0, rate=10):
+		"""A Purchase Order against the BOQ's Material Request rows, forced to submitted (a real submit needs a full accounting setup and commits)."""
+		mr = frappe.get_doc("Material Request", boq.create_material_request())
+		warehouse = mr.items[0].warehouse or self._warehouse()
+		po = frappe.get_doc({
+			"doctype": "Purchase Order", "supplier": self._supplier(), "company": boq.company, "schedule_date": frappe.utils.add_days(frappe.utils.today(), 10),
+			"items": [{"item_code": i.item_code, "qty": i.qty * fraction, "rate": rate, "uom": i.uom, "stock_uom": i.uom, "conversion_factor": 1, "warehouse": warehouse,
+					   "schedule_date": frappe.utils.add_days(frappe.utils.today(), 10), "material_request": mr.name, "material_request_item": i.name, "project": boq.project}
+					  for i in mr.items],
+		})
+		po.insert()
+		frappe.db.set_value("Purchase Order", po.name, {"docstatus": 1, "status": "To Receive and Bill"})
+		frappe.db.sql("update `tabPurchase Order Item` set docstatus = 1, base_net_rate = rate, base_net_amount = amount where parent = %s", po.name)
+		return po, mr
+
+	def test_open_orders_are_committed_and_received_value_is_actual(self):
+		from thinknxg_aluworks.budget import service as budget_service
+
+		budget, boq = self._approved_budget()
+		po, mr = self._submitted_po(boq)
+		budget_service.refresh_budget(budget.name)
+		budget.reload()
+		lines = [l for l in budget.lines if l.source == "BOQ"]
+		ordered = sum(i.qty * 10 for i in frappe.get_doc("Purchase Order", po.name).items)
+		self.assertAlmostEqual(sum(l.committed_amount for l in lines), ordered, places=2)
+		self.assertEqual(sum(l.actual_amount for l in lines), 0)
+		self.assertAlmostEqual(budget.total_committed, ordered, places=2)
+		# half of the first item arrives: the received value becomes actual and leaves the commitment
+		item = frappe.get_doc("Purchase Order", po.name).items[0]
+		half = item.qty / 2
+		frappe.db.set_value("Purchase Order Item", item.name, "received_qty", half)
+		pr = frappe.new_doc("Purchase Receipt")
+		pr.update({"supplier": po.supplier, "company": boq.company})
+		pr.db_insert()
+		frappe.db.sql(
+			"""insert into `tabPurchase Receipt Item` (name, parent, parenttype, parentfield, docstatus, item_code, qty, base_net_amount, purchase_order_item, idx)
+			   values (%s, %s, 'Purchase Receipt', 'items', 1, %s, %s, %s, %s, 1)""", (frappe.generate_hash(length=10), pr.name, item.item_code, half, half * 10, item.name))
+		frappe.db.set_value("Purchase Receipt", pr.name, "docstatus", 1)
+		budget_service.refresh_budget(budget.name)
+		budget.reload()
+		self.assertAlmostEqual(sum(l.actual_amount for l in budget.lines), half * 10, places=2)
+		self.assertAlmostEqual(sum(l.committed_amount for l in budget.lines), ordered - half * 10, places=2)
+		self.assertAlmostEqual(budget.total_actual, half * 10, places=2)
+		self.assertAlmostEqual(budget.total_balance, budget.total_budget - ordered, places=2)
+
+	def test_a_cancelled_order_stops_counting(self):
+		from thinknxg_aluworks.budget import service as budget_service
+
+		budget, boq = self._approved_budget()
+		po, mr = self._submitted_po(boq)
+		budget_service.refresh_budget(budget.name)
+		frappe.db.set_value("Purchase Order", po.name, "docstatus", 2)
+		budget_service.refresh_budget(budget.name)
+		budget.reload()
+		self.assertEqual(budget.total_committed, 0)
+
+	def test_requested_material_is_never_a_cost(self):
+		from thinknxg_aluworks.budget import service as budget_service
+
+		budget, boq = self._approved_budget()
+		boq.create_material_request()
+		budget_service.refresh_budget(budget.name)
+		budget.reload()
+		self.assertEqual((budget.total_committed, budget.total_actual), (0, 0))
+
+	def test_costs_are_only_tracked_on_an_approved_budget(self):
+		from thinknxg_aluworks.budget import service as budget_service
+
+		budget, boq = self._budget()
+		self.assertFalse(budget_service.refresh_budget(budget.name))
+		self.assertRaises(frappe.ValidationError, budget.refresh_costs)
+
+	def test_service_cost_on_a_head_account_is_actual_and_open_orders_are_committed(self):
+		from thinknxg_aluworks.budget import service as budget_service
+
+		budget, boq = self._budget()
+		account = frappe.db.get_value("Account", {"company": boq.company, "root_type": "Expense", "is_group": 0, "account_type": ["in", ["", None]]}) or frappe.db.get_value(
+			"Account", {"company": boq.company, "root_type": "Expense", "is_group": 0})
+		budget_service.ensure_head("Installation", "Installation")
+		frappe.db.set_value("NXG Budget Head", "Installation", "expense_account", account)
+		if not [l for l in budget.lines if l.budget_head == "Installation"]:
+			budget.append("lines", {"budget_head": "Installation", "description": "Installation", "budget_amount": 1000, "source": "Manual"})
+			budget.save()
+		budget.submit_review()
+		budget.send_approval()
+		budget.approve()
+		gl = frappe.new_doc("GL Entry")
+		gl.update({"account": account, "debit": 250, "credit": 0, "project": budget.project, "company": boq.company, "posting_date": frappe.utils.today(), "is_cancelled": 0})
+		gl.db_insert()
+		other = frappe.new_doc("GL Entry")
+		other.update({"account": account, "debit": 999, "credit": 0, "project": None, "company": boq.company, "posting_date": frappe.utils.today(), "is_cancelled": 0})
+		other.db_insert()
+		budget_service.refresh_budget(budget.name)
+		budget.reload()
+		lines = [l for l in budget.lines if l.budget_head == "Installation"]
+		self.assertAlmostEqual(sum(l.actual_amount for l in lines), 250, places=2)  # another project's cost is not counted
+		self.assertTrue(all(l.percent_used >= 0 for l in lines))
+
+	def test_the_order_check_warns_or_blocks_and_a_manager_may_override(self):
+		from unittest import mock
+
+		from thinknxg_aluworks.budget import service as budget_service
+
+		budget, boq = self._approved_budget(action="Block")
+		po, mr = self._submitted_po(boq, fraction=1.0, rate=10)
+		# the order is already counted; check a second, bigger one against the same head
+		frappe.db.set_value("Purchase Order", po.name, "docstatus", 0)
+		doc = frappe.get_doc("Purchase Order", po.name)
+		for row in doc.items:
+			row.base_net_amount = row.qty * 10 ** 6
+		with mock.patch("thinknxg_aluworks.budget.service.user_roles", return_value=["Purchase Manager"]):
+			self.assertRaises(frappe.ValidationError, budget_service.check_purchase_order, doc)
+		with mock.patch("thinknxg_aluworks.budget.service.user_roles", return_value=["Management User"]):
+			budget_service.check_purchase_order(doc)
+		frappe.db.set_value("NXG Project Budget", budget.name, "over_budget_action", "Warn")
+		with mock.patch("thinknxg_aluworks.budget.service.user_roles", return_value=["Purchase Manager"]):
+			budget_service.check_purchase_order(doc)
+
+	def test_orders_with_no_budget_are_left_alone(self):
+		from thinknxg_aluworks.budget import service as budget_service
+
+		req, boq = self._approved()
+		po, mr = self._submitted_po(boq)
+		budget_service.check_purchase_order(frappe.get_doc("Purchase Order", po.name))

@@ -38,6 +38,7 @@ scheduler_events = {
 		"thinknxg_aluworks.quotation.expiry.expire_quotations",
 		"thinknxg_aluworks.procurement.service.refresh_planned",
 		"thinknxg_aluworks.aftersales.service.expire_warranties",
+		"thinknxg_aluworks.budget.service.refresh_all",
 	],
 }
 
@@ -56,12 +57,33 @@ doc_events = {
 		"after_delete": "thinknxg_aluworks.boq.service.material_request_changed",
 	},
 	"Purchase Order": {
-		"on_submit": "thinknxg_aluworks.boq.service.purchase_order_changed",
-		"on_cancel": "thinknxg_aluworks.boq.service.purchase_order_changed",
+		"before_submit": "thinknxg_aluworks.budget.service.check_purchase_order",
+		"on_submit": [
+			"thinknxg_aluworks.boq.service.purchase_order_changed",
+			"thinknxg_aluworks.budget.service.documents_changed",
+		],
+		"on_cancel": [
+			"thinknxg_aluworks.boq.service.purchase_order_changed",
+			"thinknxg_aluworks.budget.service.documents_changed",
+		],
 	},
 	"Purchase Receipt": {
-		"on_submit": "thinknxg_aluworks.boq.service.purchase_receipt_changed",
-		"on_cancel": "thinknxg_aluworks.boq.service.purchase_receipt_changed",
+		"on_submit": [
+			"thinknxg_aluworks.boq.service.purchase_receipt_changed",
+			"thinknxg_aluworks.budget.service.documents_changed",
+		],
+		"on_cancel": [
+			"thinknxg_aluworks.boq.service.purchase_receipt_changed",
+			"thinknxg_aluworks.budget.service.documents_changed",
+		],
+	},
+	"Purchase Invoice": {
+		"on_submit": "thinknxg_aluworks.budget.service.documents_changed",
+		"on_cancel": "thinknxg_aluworks.budget.service.documents_changed",
+	},
+	"Journal Entry": {
+		"on_submit": "thinknxg_aluworks.budget.service.documents_changed",
+		"on_cancel": "thinknxg_aluworks.budget.service.documents_changed",
 	},
 	"Stock Entry": {
 		"on_submit": "thinknxg_aluworks.production.service.stock_entry_submitted",

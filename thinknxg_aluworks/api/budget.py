@@ -33,3 +33,9 @@ def act(budget, action, reason=None):
 def update_from_boq(budget):
 	doc = _doc(budget, "write")
 	return doc.update_from_boq()
+
+
+@frappe.whitelist()
+def refresh_costs(budget):
+	doc = _doc(budget)
+	return doc.refresh_costs()

@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.14.0 - Budget cost monitoring (phase 5)
+- An **approved budget** now shows **Committed**, **Actual**, **Balance** and **% Used** on every line, and in the totals.
+  - **Materials**: committed is the part of open Purchase Orders not yet received; actual is the value received on Purchase Receipts (returns reduce it). Both are tied to the BOQ rows through their Material Requests, and shown on the line of the item group. A Material Request is never counted as cost.
+  - **Other heads** that have an Expense Account: actual is the cost posted to that account for the Project; committed is the unbilled value of open service Purchase Orders on the Project.
+  - A head with several lines shares its cost across them in proportion to their budgets.
+- Costs are recomputed (never added to) when a Purchase Order, Purchase Receipt, Purchase Invoice or Journal Entry is submitted or cancelled, and once a day, and with **Refresh Costs** on the budget.
+- **Warnings**: the budget form flags lines at or over the warning level (default 80%). Before a Purchase Order is submitted, it is checked against the head it spends on: **Warn** shows a message; **Block** stops the submit unless a Management User or Accounts Manager submits it. Orders for a project with no approved budget are left alone.
+- A fault while refreshing costs is logged and never stops a purchase.
+- Run `bench --site <site> migrate` to update. To track a service head, set its Expense Account on the Budget Head and tag the postings with the Project.
+
 ## 1.13.1 - Budget lines from the estimate cost breakdown
 - **Create Budget** now also adds Fabrication, Labour, Installation, Transport, Overhead and Contingency lines from the cost totals of the BOQ's estimate (amounts in company currency; a zero total adds no line). Each has its own budget head and is marked Source = Estimate.
 - **Update from BOQ** refreshes the Estimate lines as well as the BOQ lines, so a recalculated estimate flows into an editable budget. Manual lines are still never touched, and a line with cost already booked is set to zero rather than deleted.

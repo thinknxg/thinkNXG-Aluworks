@@ -39,3 +39,16 @@ frappe.ui.form.on("NXG Project Budget", {
     frm.add_custom_button(__("Project"), () => frappe.set_route("Form", "Project", frm.doc.project), __("View"));
   },
 });
+
+frappe.ui.form.on("NXG Project Budget", {
+  refresh(frm) {
+    if (frm.is_new() || frm.doc.status !== "Approved") return;
+    const hot = (frm.doc.lines || []).filter((l) => (l.percent_used || 0) >= (frm.doc.warning_percent || 0) && (frm.doc.warning_percent || 0) > 0);
+    if (hot.length) {
+      const over = hot.some((l) => l.percent_used > 100);
+      frm.set_intro(__("{0} line(s) have used {1}% or more of their budget.", [hot.length, frm.doc.warning_percent]), over ? "red" : "orange");
+    }
+    frm.add_custom_button(__("Refresh Costs"), () =>
+      frappe.call({ method: "thinknxg_aluworks.api.budget.refresh_costs", args: { budget: frm.doc.name }, freeze: true }).then(() => frm.reload_doc()), __("Actions"));
+  },
+});

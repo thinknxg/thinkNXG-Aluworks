@@ -34,6 +34,9 @@
   "total_balance",
   "pbg_alerts",
   "warning_percent",
+  "pbg_cb4",
+  "over_budget_action",
+  "last_refreshed",
   "pbg_revs",
   "revisions",
   "pbg_notes",
@@ -221,6 +224,26 @@
    "default": "80",
    "non_negative": 1,
    "description": "A head is flagged when committed plus actual reaches this share of its budget."
+  },
+  {
+   "fieldname": "pbg_cb4",
+   "fieldtype": "Column Break",
+   "label": ""
+  },
+  {
+   "fieldname": "over_budget_action",
+   "fieldtype": "Select",
+   "label": "When a Purchase Order Exceeds a Head",
+   "options": "Warn\nBlock",
+   "default": "Warn",
+   "description": "Warn shows a message. Block stops the Purchase Order from being submitted unless a Management User or Accounts Manager submits it."
+  },
+  {
+   "fieldname": "last_refreshed",
+   "fieldtype": "Datetime",
+   "label": "Costs Refreshed On",
+   "read_only": 1,
+   "no_copy": 1
   },
   {
    "fieldname": "pbg_revs",

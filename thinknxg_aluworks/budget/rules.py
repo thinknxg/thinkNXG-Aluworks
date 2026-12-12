@@ -126,3 +126,36 @@ def merge_lines(existing, generated, source="BOQ"):
 			changes.append((desc, 0.0, round(_f(amount), 2)))
 			out.append({"source": source, "description": desc, "budget_amount": round(_f(amount), 2)})
 	return out, changes
+
+
+def distribute(amount, weights):
+	"""Split an amount over lines in proportion to their weights (their budgets). All-zero weights put everything on the first line. The parts add up to the amount."""
+	n = len(weights)
+	if n == 0:
+		return []
+	total = sum(max(_f(w), 0.0) for w in weights)
+	if total <= EPS:
+		return [round(_f(amount), 2)] + [0.0] * (n - 1)
+	parts = [round(_f(amount) * max(_f(w), 0.0) / total, 2) for w in weights]
+	parts[-1] = round(_f(amount) - sum(parts[:-1]), 2)
+	return parts
+
+
+def head_state(percent, warn_percent):
+	if _f(percent) > 100.0 + EPS:
+		return "over"
+	if _f(percent) >= _f(warn_percent) - EPS and _f(warn_percent) > 0:
+		return "warning"
+	return "ok"
+
+
+def check_purchase(head_budget, head_used, new_amount, warn_percent, action, can_override):
+	"""What a Purchase Order of new_amount does to a head. Returns (outcome, percent_after) with outcome ok, warn or block."""
+	after = _f(head_used) + _f(new_amount)
+	percent = percent_used(head_budget, after, 0)
+	if _f(new_amount) <= EPS:
+		return "ok", percent
+	state = "over" if (_f(head_budget) <= EPS and after > EPS) else head_state(percent, warn_percent)
+	if state == "over":
+		return ("warn" if (action != "Block" or can_override) else "block"), percent
+	return ("warn" if state == "warning" else "ok"), percent

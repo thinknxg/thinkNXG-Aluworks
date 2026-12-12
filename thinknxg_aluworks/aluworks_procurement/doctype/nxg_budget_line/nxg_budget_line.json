@@ -13,6 +13,7 @@
   "committed_amount",
   "actual_amount",
   "balance_amount",
+  "percent_used",
   "remarks"
  ],
  "fields": [
@@ -79,6 +80,14 @@
    "fieldtype": "Currency",
    "label": "Balance",
    "options": "currency",
+   "read_only": 1,
+   "no_copy": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "percent_used",
+   "fieldtype": "Percent",
+   "label": "% Used",
    "read_only": 1,
    "no_copy": 1,
    "in_list_view": 1

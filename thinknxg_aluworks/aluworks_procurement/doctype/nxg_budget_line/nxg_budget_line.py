@@ -25,6 +25,7 @@ class NXGBudgetLine(Document):
 		committed_amount: DF.Currency
 		actual_amount: DF.Currency
 		balance_amount: DF.Currency
+		percent_used: DF.Percent
 		remarks: DF.SmallText | None
 	# end: auto-generated types
 

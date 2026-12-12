@@ -40,6 +40,8 @@ class NXGProjectBudget(Document):
 		total_actual: DF.Currency
 		total_balance: DF.Currency
 		warning_percent: DF.Percent
+		over_budget_action: Literal["Warn", "Block"] | None
+		last_refreshed: DF.Datetime | None
 		revisions: DF.Table[NXGBudgetRevision]
 		remarks: DF.SmallText | None
 		rejection_reason: DF.SmallText | None
@@ -137,3 +139,10 @@ class NXGProjectBudget(Document):
 		changes = service.update_from_boq(self)
 		self.save()
 		return [{"description": d, "old": o, "new": n} for d, o, n in changes]
+
+	def refresh_costs(self):
+		if self.status != "Approved":
+			frappe.throw(_("Costs are monitored on an approved budget"))
+		service.refresh_budget(self.name)
+		self.reload()
+		return service.alerts(self)
