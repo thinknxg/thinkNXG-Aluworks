@@ -70,3 +70,61 @@ class TestRefreshDiff(unittest.TestCase):
 	def test_a_row_that_vanished_is_removed(self):
 		got = R.refresh_diff({("R", "x"): 2}, {})
 		self.assertEqual(got[0]["status"], "removed")
+
+
+class TestWorkflow(unittest.TestCase):
+	def test_transitions(self):
+		self.assertEqual(R.next_status("Draft", "submit_review"), "Pending Review")
+		self.assertEqual(R.next_status("Pending Approval", "approve"), "Approved")
+		self.assertIsNone(R.next_status("Draft", "approve"))
+		self.assertIsNone(R.next_status("Approved", "reject"))
+		self.assertEqual(R.next_status("Approved", "revise"), "Draft")
+		self.assertIsNone(R.next_status("Material Request Created", "cancel"))
+
+	def test_roles(self):
+		self.assertTrue(R.may("submit_review", ["Design Engineer"]))
+		self.assertFalse(R.may("send_approval", ["Design Engineer"]))
+		self.assertTrue(R.may("send_approval", ["Project Manager"]))
+		self.assertFalse(R.may("approve", ["Project Manager"], 100, 1000))
+		self.assertTrue(R.may("approve", ["Management User"], 10 ** 9, 0))
+		self.assertTrue(R.may("create_mr", ["Purchase Manager"]))
+		self.assertFalse(R.may("create_mr", ["Design Engineer"]))
+		self.assertTrue(R.may("approve", ["System Manager"], 10 ** 9))
+
+	def test_purchase_manager_limit(self):
+		self.assertTrue(R.may("approve", ["Purchase Manager"], 900, 1000))
+		self.assertTrue(R.may("approve", ["Purchase Manager"], 1000, 1000))
+		self.assertFalse(R.may("approve", ["Purchase Manager"], 1000.01, 1000))
+		self.assertFalse(R.may("approve", ["Purchase Manager"], 1, 0))
+
+
+class TestProcurement(unittest.TestCase):
+	def test_to_request_counts_live_requests_only(self):
+		self.assertEqual(R.to_request(10, 4), 6)
+		self.assertEqual(R.to_request(10, 0), 10)
+		self.assertEqual(R.to_request(10, 12), 0)
+
+	def test_row_status(self):
+		self.assertEqual(R.procurement_status(10, 0, 0, 0), "Not Requested")
+		self.assertEqual(R.procurement_status(10, 10, 0, 0), "Requested")
+		self.assertEqual(R.procurement_status(10, 10, 10, 0), "Ordered")
+		self.assertEqual(R.procurement_status(10, 10, 10, 4), "Partially Received")
+		self.assertEqual(R.procurement_status(10, 10, 10, 10), "Received")
+
+	def test_boq_status_follows_the_rows(self):
+		rows = [{"boq_qty": 10, "requested_qty": 0, "received_qty": 0}]
+		self.assertEqual(R.boq_status("Approved", rows), "Approved")
+		rows[0]["requested_qty"] = 10
+		self.assertEqual(R.boq_status("Approved", rows), "Material Request Created")
+		rows[0]["received_qty"] = 3
+		self.assertEqual(R.boq_status("Material Request Created", rows), "Partially Procured")
+		rows[0]["received_qty"] = 10
+		self.assertEqual(R.boq_status("Partially Procured", rows), "Completed")
+		rows[0]["received_qty"] = 0
+		rows[0]["requested_qty"] = 0
+		self.assertEqual(R.boq_status("Material Request Created", rows), "Approved")
+
+	def test_workflow_states_are_not_touched_by_procurement(self):
+		rows = [{"boq_qty": 10, "requested_qty": 10, "received_qty": 10}]
+		for status in ("Draft", "Pending Review", "Rejected", "Cancelled"):
+			self.assertEqual(R.boq_status(status, rows), status)

@@ -7,7 +7,8 @@ Quotation -> Sales Order mapping, so the opening and its approved configuration 
 LINKS = {
 	"Quotation": [("nxg_quotation", "NXG Quotation", "NXG Quotation"), ("nxg_enquiry", "NXG Enquiry", "NXG Enquiry")],
 	"Sales Order": [("nxg_quotation", "NXG Quotation", "NXG Quotation"), ("nxg_enquiry", "NXG Enquiry", "NXG Enquiry")],
-	"Material Request": [("nxg_requirement", "NXG Requirement", "NXG Material Requirement")],
+	"Material Request": [("nxg_requirement", "NXG Requirement", "NXG Material Requirement"), ("nxg_boq", "NXG BOQ", "NXG Project BOQ")],
+	"Material Request Item": [("nxg_boq_item", "NXG BOQ Item", None, "Data")],
 	"Stock Entry": [("nxg_production_order", "NXG Production Order", "NXG Production Order")],
 	"Sales Invoice": [("nxg_service_request", "NXG Service Request", "NXG Service Request")],
 	"Quotation Item": [("nxg_project_opening", "NXG Opening", "NXG Project Opening"), ("nxg_configuration", "NXG Configuration", "NXG Product Configuration")],
@@ -18,8 +19,9 @@ LINKS = {
 def custom_field_spec():
 	return {
 		doctype: [
-			{"fieldname": name, "label": label, "fieldtype": "Link", "options": options, "read_only": 1, "no_copy": 0, "insert_after": "append", "print_hide": 1}
-			for name, label, options in rows
+			{"fieldname": name, "label": label, "fieldtype": rest[0] if rest else "Link", "read_only": 1, "no_copy": 0, "insert_after": "append", "print_hide": 1,
+			 **({"options": options} if options else {})}
+			for name, label, options, *rest in rows
 		]
 		for doctype, rows in LINKS.items()
 	}

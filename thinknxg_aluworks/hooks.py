@@ -48,6 +48,21 @@ doc_events = {
 		"thinknxg_aluworks.procurement.service.sales_order_cancelled",
 		"thinknxg_aluworks.production.service.sales_order_cancelled",
 	]},
+	"Material Request": {
+		"validate": "thinknxg_aluworks.boq.service.validate_material_request",
+		"on_update": "thinknxg_aluworks.boq.service.material_request_changed",
+		"on_submit": "thinknxg_aluworks.boq.service.material_request_changed",
+		"on_cancel": "thinknxg_aluworks.boq.service.material_request_changed",
+		"after_delete": "thinknxg_aluworks.boq.service.material_request_changed",
+	},
+	"Purchase Order": {
+		"on_submit": "thinknxg_aluworks.boq.service.purchase_order_changed",
+		"on_cancel": "thinknxg_aluworks.boq.service.purchase_order_changed",
+	},
+	"Purchase Receipt": {
+		"on_submit": "thinknxg_aluworks.boq.service.purchase_receipt_changed",
+		"on_cancel": "thinknxg_aluworks.boq.service.purchase_receipt_changed",
+	},
 	"Stock Entry": {
 		"on_submit": "thinknxg_aluworks.production.service.stock_entry_submitted",
 		"on_cancel": "thinknxg_aluworks.production.service.stock_entry_cancelled",

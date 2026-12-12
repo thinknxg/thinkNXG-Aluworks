@@ -181,7 +181,7 @@
   {
    "fieldname": "pending_qty",
    "fieldtype": "Float",
-   "label": "Pending",
+   "label": "To Request",
    "read_only": 1,
    "no_copy": 1
   },

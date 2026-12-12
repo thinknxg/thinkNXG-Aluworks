@@ -41,6 +41,7 @@ class NXGAluworksSettings(Document):
 		service_item: DF.Link | None
 		default_source_warehouse: DF.Link | None
 		procurement_lead_days: DF.Int
+		boq_purchase_approval_limit: DF.Currency
 		auto_create_prospects: DF.Check
 		quotation_validity_days: DF.Int
 		max_discount_percent: DF.Percent

@@ -216,3 +216,169 @@ def recalculate(doc, before=None):
 		row.pending_qty = max(flt(row.boq_qty) - flt(row.requested_qty), 0)
 	for k, v in rules.totals([r.as_dict() for r in doc.items]).items():
 		doc.set(k, v)
+
+
+# ---- phase 3: workflow, Material Requests, tracking
+LIVE_MR_FILTER = "mr.docstatus < 2 and mr.status != 'Stopped'"
+
+
+def user_roles(user=None):
+	return frappe.get_roles(user or frappe.session.user)
+
+
+def check_role(action, doc):
+	limit = flt(frappe.db.get_single_value("NXG Aluworks Settings", "boq_purchase_approval_limit"))
+	if not rules.may(action, user_roles(), doc.total_amount, limit):
+		if action == "approve" and "Purchase Manager" in user_roles():
+			frappe.throw(_("This BOQ totals more than a Purchase Manager may approve. A Management User must approve it."))
+		frappe.throw(_("You are not allowed to do this on a BOQ"))
+
+
+def live_requested(boq):
+	"""{BOQ row name: quantity on live Material Requests}. Cancelled and stopped requests no longer count."""
+	return {
+		r.nxg_boq_item: flt(r.qty)
+		for r in frappe.db.sql(
+			f"""select mri.nxg_boq_item, sum(mri.qty) qty from `tabMaterial Request Item` mri
+				join `tabMaterial Request` mr on mr.name = mri.parent
+				where mri.nxg_boq_item in %(rows)s and {LIVE_MR_FILTER} group by mri.nxg_boq_item""",
+			{"rows": [r.name for r in frappe.get_doc("NXG Project BOQ", boq).items] or [""]}, as_dict=True)
+	}
+
+
+def _sum_by(sql, rows):
+	return {r.key: flt(r.qty) for r in frappe.db.sql(sql, {"rows": rows or [""]}, as_dict=True)}
+
+
+def counters(boq_doc):
+	"""requested / ordered / received per BOQ row, counted from the Material Request, Purchase Order and Purchase Receipt rows."""
+	rows = [r.name for r in boq_doc.items]
+	requested = _sum_by(
+		f"""select mri.nxg_boq_item `key`, sum(mri.qty) qty from `tabMaterial Request Item` mri join `tabMaterial Request` mr on mr.name = mri.parent
+			where mri.nxg_boq_item in %(rows)s and {LIVE_MR_FILTER} group by mri.nxg_boq_item""", rows)
+	ordered = _sum_by(
+		"""select mri.nxg_boq_item `key`, sum(poi.qty) qty from `tabPurchase Order Item` poi
+			join `tabMaterial Request Item` mri on mri.name = poi.material_request_item
+			where mri.nxg_boq_item in %(rows)s and poi.docstatus = 1 group by mri.nxg_boq_item""", rows)
+	received = _sum_by(
+		"""select mri.nxg_boq_item `key`, sum(pri.qty) qty from `tabPurchase Receipt Item` pri
+			join `tabPurchase Order Item` poi on poi.name = pri.purchase_order_item
+			join `tabMaterial Request Item` mri on mri.name = poi.material_request_item
+			where mri.nxg_boq_item in %(rows)s and pri.docstatus = 1 group by mri.nxg_boq_item""", rows)
+	return requested, ordered, received
+
+
+def sync_boq(name):
+	"""Recompute the procurement counters of a BOQ from the documents, never by adding to what is stored."""
+	if not frappe.db.exists("NXG Project BOQ", name):
+		return
+	doc = frappe.get_doc("NXG Project BOQ", name)
+	requested, ordered, received = counters(doc)
+	snapshot = []
+	for row in doc.items:
+		values = {
+			"requested_qty": requested.get(row.name, 0.0), "ordered_qty": ordered.get(row.name, 0.0), "received_qty": received.get(row.name, 0.0),
+		}
+		values["pending_qty"] = rules.to_request(row.boq_qty, values["requested_qty"])
+		values["procurement_status"] = rules.procurement_status(row.boq_qty, values["requested_qty"], values["ordered_qty"], values["received_qty"])
+		frappe.db.set_value("NXG BOQ Item", row.name, values, update_modified=False)
+		snapshot.append({"boq_qty": row.boq_qty, **values})
+	status = rules.boq_status(doc.status, snapshot)
+	if status != doc.status:
+		frappe.db.set_value("NXG Project BOQ", name, "status", status, update_modified=False)
+	return status
+
+
+def boqs_of_material_requests(mr_item_names):
+	if not mr_item_names:
+		return []
+	return frappe.db.sql_list(
+		"""select distinct i.parent from `tabNXG BOQ Item` i join `tabMaterial Request Item` m on m.nxg_boq_item = i.name where m.name in %s""", (list(mr_item_names),))
+
+
+def material_request_changed(doc, method=None):
+	for boq in {doc.get("nxg_boq")} | set(boqs_of_material_requests([r.name for r in doc.items])):
+		if boq:
+			sync_boq(boq)
+
+
+def purchase_order_changed(doc, method=None):
+	items = [r.material_request_item for r in doc.items if r.get("material_request_item")]
+	for boq in boqs_of_material_requests(items):
+		sync_boq(boq)
+
+
+def purchase_receipt_changed(doc, method=None):
+	pos = [r.purchase_order_item for r in doc.items if r.get("purchase_order_item")]
+	if not pos:
+		return
+	items = frappe.get_all("Purchase Order Item", filters={"name": ["in", pos]}, pluck="material_request_item")
+	for boq in boqs_of_material_requests([i for i in items if i]):
+		sync_boq(boq)
+
+
+def validate_material_request(doc, method=None):
+	"""A Material Request that points at a BOQ row may not take more than the row's BOQ quantity, together with the other live requests."""
+	mine = [r for r in doc.items if r.get("nxg_boq_item")]
+	if not mine:
+		return
+	if not doc.get("nxg_boq"):
+		frappe.throw(_("A BOQ item is set on a row but not the BOQ"))
+	status = frappe.db.get_value("NXG Project BOQ", doc.nxg_boq, "status")
+	if status not in rules.MR_STATES:
+		frappe.throw(_("{0} is {1}. Material Requests can only be raised from an approved BOQ.").format(doc.nxg_boq, (status or "missing").lower()))
+	for row in mine:
+		boq_row = frappe.db.get_value("NXG BOQ Item", {"name": row.nxg_boq_item, "parent": doc.nxg_boq}, ["boq_qty", "item_code"], as_dict=True)
+		if not boq_row:
+			frappe.throw(_("Row {0}: the BOQ item does not belong to {1}").format(row.idx, doc.nxg_boq))
+		others = flt(frappe.db.sql(
+			f"""select sum(mri.qty) from `tabMaterial Request Item` mri join `tabMaterial Request` mr on mr.name = mri.parent
+				where mri.nxg_boq_item = %s and mri.parent != %s and {LIVE_MR_FILTER}""", (row.nxg_boq_item, doc.name or ""))[0][0])
+		mine_qty = sum(flt(r.qty) for r in mine if r.nxg_boq_item == row.nxg_boq_item)
+		if others + mine_qty > flt(boq_row.boq_qty) + rules.EPS:
+			frappe.throw(_("Row {0}: {1} has {2} on the BOQ and {3} already requested").format(row.idx, boq_row.item_code, boq_row.boq_qty, others))
+
+
+def create_material_request(doc):
+	"""One draft Material Request for the quantity of each row not yet on a live request. Returns its name, or None when nothing is left."""
+	check_role("create_mr", doc)
+	frappe.db.get_value("NXG Project BOQ", doc.name, "name", for_update=True)  # serialise two clicks on the same BOQ
+	doc.reload()
+	if doc.status not in rules.MR_STATES or doc.status == "Completed":
+		frappe.throw(_("Material Requests can only be raised from an approved BOQ"))
+	requested = live_requested(doc.name)
+	todo = []
+	for row in doc.items:
+		qty = rules.to_request(row.boq_qty, requested.get(row.name, 0.0))
+		if qty > rules.EPS:
+			todo.append((row, qty))
+	if not todo:
+		return None
+	default_warehouse = frappe.db.get_single_value("NXG Aluworks Settings", "default_source_warehouse")
+	mr = frappe.get_doc({
+		"doctype": "Material Request", "material_request_type": "Purchase", "company": doc.company, "transaction_date": frappe.utils.today(),
+		"schedule_date": doc.required_by or frappe.utils.today(), "nxg_boq": doc.name,
+		"items": [
+			{"item_code": r.item_code, "item_name": r.item_name, "description": r.description or r.item_name, "qty": qty, "uom": r.uom, "stock_uom": r.uom,
+			 "conversion_factor": 1, "warehouse": r.warehouse or default_warehouse, "schedule_date": r.required_date or doc.required_by or frappe.utils.today(),
+			 "sales_order": doc.sales_order, "project": doc.project, "nxg_boq_item": r.name}
+			for r, qty in todo
+		],
+	})
+	mr.flags.ignore_permissions = True
+	mr.insert()
+	for r, _qty in todo:
+		frappe.db.set_value("NXG BOQ Item", r.name, "last_material_request", mr.name, update_modified=False)
+	if doc.status == "Approved":
+		frappe.db.set_value("NXG Project BOQ", doc.name, "status", "Material Request Created", update_modified=False)
+	sync_boq(doc.name)
+	return mr.name
+
+
+def live_material_requests(boq):
+	return frappe.db.sql_list(
+		f"""select distinct mr.name from `tabMaterial Request` mr where mr.nxg_boq = %s and {LIVE_MR_FILTER}""", (boq,))
+
+
+def snapshot(doc):
+	return [(r.item_code, r.warehouse or "", flt(r.shortage_qty), flt(r.additional_qty), flt(r.rate), r.uom) for r in doc.items]

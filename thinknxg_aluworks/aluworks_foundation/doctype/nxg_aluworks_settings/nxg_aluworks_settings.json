@@ -47,6 +47,7 @@
   "default_source_warehouse",
   "procurement_cb1",
   "procurement_lead_days",
+  "boq_purchase_approval_limit",
   "prospecting_section",
   "auto_create_prospects",
   "quotation_section",
@@ -294,6 +295,13 @@
    "default": "14",
    "non_negative": 1,
    "description": "Materials are required this many days before the Sales Order's delivery date."
+  },
+  {
+   "fieldname": "boq_purchase_approval_limit",
+   "fieldtype": "Currency",
+   "label": "BOQ Amount a Purchase Manager May Approve",
+   "non_negative": 1,
+   "description": "A BOQ up to this total (company currency) can be approved by a Purchase Manager. 0 means only Management User approves."
   },
   {
    "fieldname": "prospecting_section",

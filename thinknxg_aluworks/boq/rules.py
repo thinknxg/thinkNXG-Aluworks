@@ -71,6 +71,84 @@ def totals(rows):
 	return {"total_items": len(rows), "total_qty": round(qty, 3), "total_amount": round(amount, 2), "unpriced_items": unpriced}
 
 
+PREPARE_ROLES = ("Design Engineer", "Project Manager", "Purchase Manager", "Management User")
+REVIEW_ROLES = ("Project Manager", "Management User")
+APPROVE_ROLES = ("Management User",)
+LIMITED_APPROVE_ROLES = ("Purchase Manager",)
+MR_ROLES = ("Purchase Manager", "Management User")
+ALWAYS = ("thinkNXG Administrator", "System Manager")
+
+TRANSITIONS = {
+	"submit_review": (("Draft",), "Pending Review"),
+	"send_approval": (("Pending Review",), "Pending Approval"),
+	"approve": (("Pending Approval",), "Approved"),
+	"reject": (("Pending Review", "Pending Approval"), "Rejected"),
+	"reopen": (("Rejected",), "Draft"),
+	"revise": (("Approved",), "Draft"),
+	"cancel": (("Draft", "Pending Review", "Pending Approval", "Approved", "Rejected"), "Cancelled"),
+}
+MR_STATES = ("Approved", "Material Request Created", "Partially Procured", "Completed")
+
+
+def next_status(status, action):
+	"""The status an action leads to, or None when the action is not allowed from here."""
+	allowed, target = TRANSITIONS.get(action, ((), None))
+	return target if status in allowed else None
+
+
+def may(action, roles, total=0.0, limit=0.0):
+	"""Whether a user holding `roles` may take the action. The Purchase Manager approves only up to the limit (0 means no limit is set)."""
+	roles = set(roles)
+	if roles & set(ALWAYS):
+		return True
+	if action in ("submit_review", "reopen", "revise", "cancel"):
+		return bool(roles & set(PREPARE_ROLES))
+	if action == "send_approval":
+		return bool(roles & set(REVIEW_ROLES))
+	if action in ("approve", "reject"):
+		if roles & set(APPROVE_ROLES):
+			return True
+		if action == "reject":
+			return bool(roles & set(REVIEW_ROLES))
+		return bool(roles & set(LIMITED_APPROVE_ROLES)) and _f(limit) > 0 and _f(total) <= _f(limit) + EPS
+	if action == "create_mr":
+		return bool(roles & set(MR_ROLES))
+	return False
+
+
+def to_request(boq_qty, live_requested):
+	"""Quantity a row may still put on a Material Request; cancelled requests no longer count."""
+	return round(max(_f(boq_qty) - _f(live_requested), 0.0), 3)
+
+
+def procurement_status(boq_qty, requested, ordered, received):
+	if _f(received) >= _f(boq_qty) - EPS and _f(boq_qty) > 0:
+		return "Received"
+	if _f(received) > EPS:
+		return "Partially Received"
+	if _f(ordered) > EPS:
+		return "Ordered"
+	if _f(requested) > EPS:
+		return "Requested"
+	return "Not Requested"
+
+
+def boq_status(current, rows):
+	"""Status of an approved BOQ from its rows' procurement; other statuses are set by the workflow, not by procurement."""
+	if current not in MR_STATES:
+		return current
+	live = [r for r in rows if _f(r.get("boq_qty")) > EPS]
+	if not live:
+		return current
+	if all(_f(r.get("received_qty")) >= _f(r.get("boq_qty")) - EPS for r in live):
+		return "Completed"
+	if any(_f(r.get("received_qty")) > EPS for r in live):
+		return "Partially Procured"
+	if any(_f(r.get("requested_qty")) > EPS for r in live):
+		return "Material Request Created"
+	return "Approved"
+
+
 def refresh_diff(sources, latest):
 	"""What a re-fetch would change.
 

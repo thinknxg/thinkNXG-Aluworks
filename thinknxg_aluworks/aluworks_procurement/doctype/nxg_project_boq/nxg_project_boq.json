@@ -38,6 +38,8 @@
   "unpriced_items",
   "pboq_sources",
   "sources",
+  "pboq_revs",
+  "revisions",
   "pboq_notes",
   "remarks",
   "rejection_reason"
@@ -244,6 +246,20 @@
    "fieldtype": "Table",
    "label": "Sources",
    "options": "NXG BOQ Source",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "pboq_revs",
+   "fieldtype": "Section Break",
+   "label": "Revisions",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "revisions",
+   "fieldtype": "Table",
+   "label": "Revisions",
+   "options": "NXG BOQ Revision",
    "read_only": 1,
    "no_copy": 1
   },

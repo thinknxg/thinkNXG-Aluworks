@@ -258,3 +258,161 @@ class TestNXGProjectBOQ(IntegrationTestCase):
 		again = frappe.get_doc({"doctype": "NXG Project BOQ", "sales_order": req.sales_order}).insert()
 		self.assertEqual(again.project, boq.project)
 		self.assertEqual(frappe.db.count("Project", {"sales_order": req.sales_order}), 1)
+
+	def _approved(self, stock=0):
+		req = self._planned(stock)
+		boq = self._boq(req)
+		for row in boq.items:
+			row.rate = 10
+		boq.save()
+		boq.submit_review()
+		boq.send_approval()
+		boq.approve()
+		boq.reload()
+		return req, boq
+
+	def _as(self, roles):
+		"""Act as someone holding exactly these roles (the role check reads service.user_roles)."""
+		from unittest import mock
+
+		patcher = mock.patch("thinknxg_aluworks.boq.service.user_roles", return_value=list(roles))
+		patcher.start()
+		self.addCleanup(patcher.stop)
+
+	def tearDown(self):
+		frappe.db.rollback()
+
+	def test_workflow_runs_in_order_and_records_people(self):
+		req = self._planned()
+		boq = self._boq(req)
+		self.assertRaises(frappe.ValidationError, boq.approve)
+		boq.submit_review()
+		self.assertEqual(boq.status, "Pending Review")
+		self.assertRaises(frappe.ValidationError, boq.send_approval)  # nothing is priced yet, unless the items carry a rate
+		for row in boq.items:
+			row.rate = 5
+		boq.save()
+		boq.send_approval()
+		boq.approve()
+		self.assertEqual(boq.status, "Approved")
+		self.assertEqual(boq.approved_by, "Administrator")
+
+	def test_approval_needs_every_item_priced(self):
+		req = self._planned()
+		boq = self._boq(req)
+		boq.items[0].rate = 0
+		frappe.db.set_value("Item", boq.items[0].item_code, {"last_purchase_rate": 0, "valuation_rate": 0})
+		boq.save()
+		boq.reload()
+		self.assertGreater(boq.unpriced_items, 0)
+		boq.submit_review()
+		self.assertRaises(frappe.ValidationError, boq.send_approval)
+
+	def test_rows_are_frozen_after_review_and_revise_reopens_them(self):
+		req, boq = self._approved()
+		boq.items[0].additional_qty = 5
+		self.assertRaises(frappe.ValidationError, boq.save)
+		boq.reload()
+		self.assertRaises(frappe.ValidationError, boq.revise)  # a reason is needed
+		boq.revise("Client added a window")
+		self.assertEqual(boq.status, "Draft")
+		self.assertEqual(boq.revision_no, 1)
+		self.assertEqual(len(boq.revisions), 1)
+		boq.items[0].additional_qty = 5
+		boq.save()
+
+	def test_reject_needs_a_reason_and_reopens(self):
+		req = self._planned()
+		boq = self._boq(req)
+		boq.submit_review()
+		self.assertRaises(frappe.ValidationError, boq.reject)
+		boq.reject("Quantities look high")
+		self.assertEqual(boq.status, "Rejected")
+		boq.reopen()
+		self.assertEqual(boq.status, "Draft")
+
+	def test_a_designer_cannot_approve_and_a_purchase_manager_is_limited(self):
+		req = self._planned()
+		boq = self._boq(req)
+		for row in boq.items:
+			row.rate = 10
+		boq.save()
+		boq.submit_review()
+		boq.send_approval()
+		boq.reload()
+		self._as(["Design Engineer"])
+		self.assertRaises(frappe.ValidationError, boq.approve)
+		self._as(["Purchase Manager"])
+		self.assertRaises(frappe.ValidationError, boq.approve)  # no limit set
+		frappe.db.set_single_value("NXG Aluworks Settings", "boq_purchase_approval_limit", boq.total_amount + 1)
+		boq.approve()
+		self.assertEqual(boq.status, "Approved")
+
+	def test_material_request_is_created_from_an_approved_boq_only(self):
+		req, boq = self._approved()
+		name = boq.create_material_request()
+		mr = frappe.get_doc("Material Request", name)
+		self.assertEqual(mr.docstatus, 0)
+		self.assertEqual(mr.nxg_boq, boq.name)
+		self.assertEqual(len(mr.items), len(boq.items))
+		self.assertTrue(all(i.nxg_boq_item and i.project == boq.project for i in mr.items))
+		boq.reload()
+		self.assertEqual(boq.status, "Material Request Created")
+		for row, item in zip(boq.items, mr.items):
+			self.assertAlmostEqual(row.requested_qty, row.boq_qty, places=3)
+			self.assertEqual(row.last_material_request, name)
+			self.assertEqual(row.procurement_status, "Requested")
+			self.assertAlmostEqual(item.qty, row.boq_qty, places=3)
+
+	def test_a_second_click_creates_nothing_and_a_cancelled_request_frees_the_quantity(self):
+		req, boq = self._approved()
+		first = boq.create_material_request()
+		self.assertIsNone(boq.create_material_request())
+		self.assertEqual(frappe.db.count("Material Request", {"nxg_boq": boq.name}), 1)
+		# a real submit and cancel commit inside ERPNext, which would leak into the other tests; the state it leaves is set directly
+		frappe.db.set_value("Material Request", first, "docstatus", 2)
+		from thinknxg_aluworks.boq import service
+
+		service.sync_boq(boq.name)
+		boq.reload()
+		self.assertTrue(all(r.requested_qty == 0 for r in boq.items))
+		self.assertTrue(boq.create_material_request())
+
+	def test_a_draft_boq_cannot_raise_material_requests(self):
+		boq = self._boq(self._planned())
+		self.assertRaises(frappe.ValidationError, boq.create_material_request)
+
+	def test_a_request_cannot_take_more_than_the_boq_quantity(self):
+		req, boq = self._approved()
+		mr = frappe.get_doc("Material Request", boq.create_material_request())
+		mr.items[0].qty = boq.items[0].boq_qty + 1
+		self.assertRaises(frappe.ValidationError, mr.save)
+
+	def test_partial_request_when_a_row_was_extended_by_other_requests(self):
+		req, boq = self._approved()
+		row = boq.items[0]
+		first = boq.create_material_request()
+		mr = frappe.get_doc("Material Request", first)
+		mr.items[0].qty = row.boq_qty / 2
+		mr.save()
+		boq.reload()
+		self.assertAlmostEqual(boq.items[0].requested_qty, row.boq_qty / 2, places=3)
+		again = boq.create_material_request()
+		second = frappe.get_doc("Material Request", again)
+		self.assertEqual(len(second.items), 1)
+		self.assertAlmostEqual(second.items[0].qty, row.boq_qty / 2, places=3)
+
+	def test_cancel_and_revise_are_blocked_while_requests_are_live(self):
+		req, boq = self._approved()
+		boq.create_material_request()
+		boq.reload()
+		self.assertRaises(frappe.ValidationError, boq.cancel_boq)
+		self.assertRaises(frappe.ValidationError, boq.revise, "why")
+
+	def test_cancelling_frees_the_requirement_for_another_boq(self):
+		req, boq = self._approved()
+		boq.cancel_boq()
+		self.assertEqual(boq.status, "Cancelled")
+		from thinknxg_aluworks.boq import service
+
+		self.assertNotIn(boq.name, service.active_boqs(req.name))

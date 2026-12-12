@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.12.0 - NXG Project BOQ (phase 3: approval, Material Requests, procurement tracking)
+- **Review and approval**: Draft, Send for Review, Send for Approval, Approve, with Reject (a reason is required) and Reopen. The Design Engineer, Project Manager or Purchase Manager prepares, the Project Manager sends for approval, and a Management User approves. A Purchase Manager may approve a BOQ up to the new setting **BOQ Amount a Purchase Manager May Approve** in NXG Aluworks Settings (0 = Management User only). Every item must have a rate before approval. Who prepared, checked and approved is recorded.
+- Rows are frozen once a BOQ leaves Review. **Revise** (reason required) reopens an approved BOQ as a Draft, raises the revision number and logs who revised it and the previous total. A BOQ with live Material Requests cannot be revised or cancelled.
+- **Create Material Request** on an approved BOQ makes one draft Purchase Material Request for the quantity of each row not already on a live request. A second click makes nothing; a cancelled or stopped request gives its quantity back. A Material Request tied to a BOQ cannot take more than the BOQ quantity, and only from an approved BOQ.
+- **Tracking**: each row shows Requested, Ordered (Purchase Orders) and Received (Purchase Receipts) quantities and a status, counted from the documents each time they change, never added up. The BOQ moves to Material Request Created, Partially Procured and Completed on its own.
+- New Custom Fields: Material Request `nxg_boq`, Material Request Item `nxg_boq_item`. thinkNXG ERP itself is not changed.
+- Run `bench --site <site> migrate` to update. Not in this release: email notice on approval.
+
 ## 1.11.0 - NXG Project BOQ (phase 2: shortage-driven bill of quantities)
 - New **NXG Project BOQ** (module Aluworks Procurement, numbered BOQ-YYYY-#####): the materials still to buy for a project. **Get Materials** (or **Create BOQ** on a planned Material Requirement) fetches only the shortage not yet requested, one row per item and warehouse, with a source row recording which requirement and quantity fed it.
 - Add items by hand and an **Additional Qty** (wastage, spares) on any row. The shortage itself is read from the Material Requirement and never typed. Row type shows Material Requirement, Mixed or Manual Addition.
