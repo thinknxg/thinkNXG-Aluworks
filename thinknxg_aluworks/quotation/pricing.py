@@ -95,13 +95,14 @@ def approval_reasons(totals, items, max_discount, min_margin):
 def sync_with_estimate(current_rows, estimate_rows):
 	"""Rebuild the opening rows from the estimate, keeping the discount already given to each opening."""
 	kept = {r.get("project_opening"): _f(r.get("discount_percent")) for r in current_rows or []}
+	typed = {r.get("project_opening"): r.get("description") for r in current_rows or [] if r.get("description")}
 	out = []
 	for e in estimate_rows:
 		out.append({
 			"project_opening": e["project_opening"], "opening_ref": e.get("opening_ref"), "location": e.get("location"),
 			"configuration": e.get("configuration"), "width_mm": e.get("width_mm"), "height_mm": e.get("height_mm"),
 			"quantity": e.get("quantity"), "list_rate": e.get("unit_selling"), "unit_cost": e.get("unit_cost"),
-			"discount_percent": kept.get(e["project_opening"], 0.0), "description": describe_opening(e),
+			"discount_percent": kept.get(e["project_opening"], 0.0), "description": typed.get(e["project_opening"]) or e.get("description") or describe_opening(e),
 		})
 	return out
 

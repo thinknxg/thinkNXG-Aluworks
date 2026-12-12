@@ -1,6 +1,6 @@
 {
  "actions": [],
- "creation": "2026-12-12 14:00:00.000000",
+ "creation": "2026-12-12 17:30:00.000000",
  "description": "One opening of an estimate: size, quantity and the cost build-up for one unit and in total.",
  "doctype": "DocType",
  "engine": "InnoDB",
@@ -8,6 +8,7 @@
   "project_opening",
   "opening_ref",
   "location",
+  "description",
   "section",
   "configuration",
   "elevation_diagram",
@@ -52,6 +53,13 @@
    "fieldtype": "Data",
    "label": "Location",
    "read_only": 1
+  },
+  {
+   "fieldname": "description",
+   "fieldtype": "Small Text",
+   "label": "Description",
+   "in_list_view": 1,
+   "description": "Optional text for this opening. It is kept when the estimate is recalculated and is used by the quotation and the Bill of Quantities."
   },
   {
    "fieldname": "section",
@@ -215,7 +223,7 @@
  "icon": "layout-grid",
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-12-12 14:00:00.000000",
+ "modified": "2026-12-12 17:30:00.000000",
  "modified_by": "Administrator",
  "module": "Aluworks Estimation",
  "name": "NXG Estimate Opening",

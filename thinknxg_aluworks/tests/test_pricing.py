@@ -77,3 +77,12 @@ class TestPricing(unittest.TestCase):
 		self.assertEqual([r["discount_percent"] for r in rows], [4.0, 0.0])
 		self.assertEqual(rows[0]["list_rate"], 90)
 		self.assertIn("1800 x 1200 mm", rows[0]["description"])
+
+	def test_sync_keeps_an_edited_description_and_prefers_the_estimate_text(self):
+		est = [
+			{"project_opening": "O1", "opening_ref": "W1", "quantity": 1, "unit_selling": 90, "unit_cost": 60, "description": "Sliding window, lounge"},
+			{"project_opening": "O2", "opening_ref": "W2", "quantity": 1, "unit_selling": 40, "unit_cost": 25, "width_mm": 900, "height_mm": 900},
+		]
+		rows = P.sync_with_estimate([{"project_opening": "O2", "description": "Fixed pane, stair"}], est)
+		self.assertEqual([r["description"] for r in rows], ["Sliding window, lounge", "Fixed pane, stair"])
+		self.assertEqual(P.sync_with_estimate([], est)[1]["description"], "W2 - 900 x 900 mm")

@@ -22,6 +22,26 @@ def create_quotation(enquiry):
 
 
 @frappe.whitelist()
+def create_quotation_from_estimate(estimate, another=0):
+	"""Details for a new (unsaved) quotation from an approved estimate. When quotations already exist for it, they are listed
+	first so the user decides on a further one on purpose; nothing is created or changed here."""
+	frappe.has_permission("NXG Quotation", "create", throw=True)
+	frappe.has_permission("NXG Estimate", "read", estimate, throw=True)
+	est = frappe.db.get_value("NXG Estimate", estimate, ["enquiry", "status", "company"], as_dict=True)
+	if not est:
+		frappe.throw(_("Estimate {0} was not found").format(estimate))
+	if est.status != "Approved":
+		frappe.throw(_("Estimate {0} is {1}. Only an approved estimate can be quoted.").format(estimate, est.status))
+	existing = frappe.get_all(
+		"NXG Quotation", {"estimate": estimate, "status": ["not in", ["Rejected", "Expired", "Superseded"]]}, ["name", "status"], order_by="creation"
+	)
+	if existing and not frappe.utils.cint(another):
+		return {"existing": existing}
+	enq = frappe.db.get_value("NXG Enquiry", est.enquiry, ["customer_name", "project_name"], as_dict=True) or {}
+	return {"values": {"enquiry": est.enquiry, "estimate": estimate, "company": est.company, "customer_name": enq.get("customer_name"), "project_name": enq.get("project_name")}}
+
+
+@frappe.whitelist()
 def request_approval(quotation):
 	doc = _doc(quotation)
 	doc.request_approval()

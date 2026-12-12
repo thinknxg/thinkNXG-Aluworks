@@ -97,7 +97,7 @@ class NXGEstimate(Document):
 	ITEM_KEYS = (
 		"project_opening", "opening_ref", "location", "section", "configuration", "technology", "width_mm", "height_mm", "area_sqm", "quantity",
 		"unit_material", "unit_fabrication", "unit_labour", "unit_installation", "unit_transport", "unit_contingency", "unit_overhead",
-		"unit_cost", "unit_margin", "unit_selling", "total_cost", "total_selling", "unpriced_count", "remarks",
+		"unit_cost", "unit_margin", "unit_selling", "total_cost", "total_selling", "unpriced_count", "remarks", "description",
 	)
 	SECTION_KEYS = (
 		"section", "openings", "units", "area_sqm", "total_material", "total_fabrication", "total_labour", "total_installation", "total_transport",
@@ -179,9 +179,10 @@ class NXGEstimate(Document):
 			self.enquiry, self.cost_sheet, self.conversion_rate, self.overhead_percent, self.margin_percent, self.contingency_percent, self.tax_percent
 		)
 		throw_if_errors(result["errors"], _("Estimate Error"))
+		typed = {r.project_opening: r.description for r in self.items if r.description}  # entered by the user, so kept
 		self.set("items", [])
 		for row in result["items"]:
-			self.append("items", {k: row.get(k) for k in self.ITEM_KEYS})
+			self.append("items", {k: row.get(k) for k in self.ITEM_KEYS} | {"description": typed.get(row.get("project_opening"))})
 		self.set("sections", [])
 		for row in result["sections"]:
 			self.append("sections", {k: row.get(k) for k in self.SECTION_KEYS})

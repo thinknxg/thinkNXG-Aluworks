@@ -130,7 +130,7 @@ class NXGQuotation(Document):
 			frappe.throw(_("Estimate {0} is {1}. Quote from the approved estimate of the enquiry.").format(self.estimate, est.status))
 
 	def sync_openings(self):
-		current = [{"project_opening": r.project_opening, "discount_percent": r.discount_percent} for r in self.items]
+		current = [{"project_opening": r.project_opening, "discount_percent": r.discount_percent, "description": r.description} for r in self.items]
 		rows = pricing.sync_with_estimate(current, service.estimate_rows(self.estimate))
 		self.set("items", [])
 		for row in rows:

@@ -1,6 +1,6 @@
 {
  "actions": [],
- "creation": "2026-12-12 14:00:00.000000",
+ "creation": "2026-12-12 17:30:00.000000",
  "description": "One opening of a quotation: size, quantity, list price from the estimate and the discount given.",
  "doctype": "DocType",
  "engine": "InnoDB",
@@ -57,7 +57,8 @@
    "fieldname": "description",
    "fieldtype": "Small Text",
    "label": "Description",
-   "read_only": 1
+   "in_list_view": 1,
+   "description": "Starts from the estimate. Edit it to change what the quotation prints for this opening; your text is kept when the quotation is saved again."
   },
   {
    "fieldname": "width_mm",
@@ -160,7 +161,7 @@
  "icon": "layout-grid",
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-12-12 14:00:00.000000",
+ "modified": "2026-12-12 17:30:00.000000",
  "modified_by": "Administrator",
  "module": "Aluworks Quotation",
  "name": "NXG Quotation Item",

@@ -7,6 +7,7 @@ from frappe.utils import flt, getdate
 OPENING_ITEM = "NXG-OPENING"
 ESTIMATE_FIELDS = [
 	"project_opening", "opening_ref", "location", "configuration", "technology", "width_mm", "height_mm", "quantity", "unit_selling", "unit_cost",
+	"description",
 ]
 
 

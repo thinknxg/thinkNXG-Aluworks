@@ -429,6 +429,18 @@ class TestNXGEstimate(IntegrationTestCase):
 		self.assertAlmostEqual(q.total_list, est.total_selling, delta=0.05)
 		self.assertAlmostEqual(q.total_cost, est.total_cost, delta=0.05)
 
+	def test_opening_description_is_kept_and_printed_on_the_boq(self):
+		est = self._estimate()
+		est.items[0].description = "Sliding window, lounge, fly screen"
+		est.save()
+		est.reload()
+		self.assertEqual(est.items[0].description, "Sliding window, lounge, fly screen")
+		est.save()  # a recalculation keeps what was typed
+		self.assertEqual(est.items[0].description, "Sliding window, lounge, fly screen")
+		html = frappe.render_template(frappe.db.get_value("Print Format", "NXG BOQ", "html"), {"doc": est})
+		self.assertIn("<th>Description</th>", html)
+		self.assertIn("Sliding window, lounge, fly screen", html)
+
 	def test_print_groups_the_materials_under_each_configuration_title(self):
 		est = self._estimate()
 		html = frappe.render_template(frappe.db.get_value("Print Format", "NXG Estimate Sheet", "html"), {"doc": est})

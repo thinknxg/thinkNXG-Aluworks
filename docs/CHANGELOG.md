@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.10.0 - Opening descriptions and Create Quotation
+- **NXG Estimate**: each opening has an editable Description. It is kept when the estimate is recalculated, printed under the opening on the Estimate Sheet and in a Description column on the NXG BOQ, and it is the starting text of the quotation line.
+- **NXG Quotation**: the Description of each opening is editable in the table. Your text is kept when the quotation is saved again, and it prints on the NXG Quotation.
+- **Create Quotation** on an approved estimate opens a new quotation for its enquiry and estimate (the estimate is not changed). If quotations for the estimate already exist, they are listed and a further one is created only after you confirm. Enquiry, Estimate and Quotation stay linked; the quotation keeps its number and workflow, and can be edited before it is submitted.
+- Existing records are unchanged. Run `bench --site <site> migrate` to update.
+
 ## 1.9.1 - Estimate materials grouped by configuration
 - The Materials table on the Estimate form shows a heading row for each NXG Product Configuration Title; rows without a configuration sit under "Materials without a configuration". The NXG Product Configuration Title column stays in the table view.
 - The printed NXG Estimate Sheet lists the Bill of Materials the same way: a heading per configuration (with its opening number), its materials under it, and a subtotal. Totals, tax and the grand total are unchanged.

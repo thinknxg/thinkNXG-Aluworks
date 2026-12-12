@@ -152,6 +152,21 @@ frappe.ui.form.on("NXG Estimate", {
       else if (frm.doc.unpriced_count) frm.set_intro(__("{0} lines have no rate, so this estimate stays in Draft and cannot be approved. See the warnings below.", [frm.doc.unpriced_count]), "orange");
       else if (frm.doc.status === "Costed") frm.set_intro(__("Every line is priced. Review the totals, then submit it for approval."), "green");
       const call = (method, args) => frappe.call({ method, args: Object.assign({ estimate: frm.doc.name }, args || {}), freeze: true }).then(() => frm.reload_doc());
+      if (frm.doc.status === "Approved" && !frm.is_dirty() && frappe.model.can_create("NXG Quotation")) {
+        const open_quotation = (another) => frappe.call({
+          method: "thinknxg_aluworks.api.quotation.create_quotation_from_estimate", args: { estimate: frm.doc.name, another: another ? 1 : 0 }, freeze: true,
+        }).then((r) => {
+          const out = r.message || {};
+          if (out.existing) {
+            const list = out.existing.map((q) => `${q.name} (${q.status})`).join(", ");
+            frappe.confirm(__("This estimate already has {0}. Create another quotation anyway?", [list]), () => open_quotation(true));
+          } else if (out.values) {
+            frappe.new_doc("NXG Quotation", out.values);
+          }
+        });
+        frm.add_custom_button(__("Create Quotation"), () => open_quotation(false)).addClass("btn-primary");
+        frm.add_custom_button(__("Quotations"), () => frappe.set_route("List", "NXG Quotation", { estimate: frm.doc.name }), __("View"));
+      }
       if (frm.doc.status === "Costed" && !frm.is_dirty()) {
         frm.add_custom_button(__("Submit for Approval"), () => call("thinknxg_aluworks.api.estimation.submit_estimate"));
         if (approver) frm.add_custom_button(__("Approve"), () => call("thinknxg_aluworks.api.estimation.approve_estimate")).addClass("btn-primary");

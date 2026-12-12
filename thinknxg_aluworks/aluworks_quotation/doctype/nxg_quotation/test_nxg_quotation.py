@@ -62,6 +62,28 @@ class TestNXGQuotation(IntegrationTestCase):
 		self.assertFalse(q.approval_required)
 		self.assertEqual(q.currency, self.currency)
 
+	def test_an_edited_opening_description_is_kept_and_printed(self):
+		q = self._quote()
+		self.assertIn("W1", q.items[0].description)
+		q.items[0].description = "Sliding window with fly screen, lounge"
+		q.save()
+		q.reload()
+		self.assertEqual(q.items[0].description, "Sliding window with fly screen, lounge")
+		html = frappe.render_template(frappe.db.get_value("Print Format", "NXG Quotation", "html"), {"doc": q})
+		self.assertIn("Sliding window with fly screen, lounge", html)
+
+	def test_create_quotation_from_the_estimate_lists_existing_ones_before_another(self):
+		from thinknxg_aluworks.api.quotation import create_quotation_from_estimate
+
+		first = create_quotation_from_estimate(self.estimate.name)
+		self.assertEqual(first["values"]["enquiry"], self.enquiry)
+		self.assertEqual(first["values"]["estimate"], self.estimate.name)
+		quote = self._quote()
+		again = create_quotation_from_estimate(self.estimate.name)
+		self.assertEqual([q["name"] for q in again["existing"]], [quote.name])
+		self.assertIn("values", create_quotation_from_estimate(self.estimate.name, another=1))
+		self.assertEqual(frappe.db.get_value("NXG Estimate", self.estimate.name, "status"), "Approved")
+
 	def test_discounts_are_applied_and_checked_against_limits(self):
 		q = self._quote(additional_discount_percent=2)
 		self.assertAlmostEqual(q.additional_discount_amount, q.net_total * 0.02, places=2)

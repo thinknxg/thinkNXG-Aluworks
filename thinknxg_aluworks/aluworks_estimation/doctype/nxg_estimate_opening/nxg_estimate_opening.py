@@ -20,6 +20,7 @@ class NXGEstimateOpening(Document):
 		project_opening: DF.Link | None
 		opening_ref: DF.Data | None
 		location: DF.Data | None
+		description: DF.SmallText | None
 		section: DF.Data | None
 		configuration: DF.Link | None
 		elevation_diagram: DF.Data | None
