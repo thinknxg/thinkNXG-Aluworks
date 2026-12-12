@@ -1,0 +1,107 @@
+"""Project budget rules (framework-free): workflow, line maths, grouping of BOQ rows, merging regenerated lines."""
+
+EPS = 1e-6
+EDITABLE = ("Draft", "Pending Review")
+ACTIVE = ("Draft", "Pending Review", "Pending Approval", "Approved")
+PREPARE_ROLES = ("Project Manager", "Costing Manager", "Accounts User", "Management User")
+REVIEW_ROLES = ("Accounts User", "Management User")
+APPROVE_ROLES = ("Management User",)
+ALWAYS = ("thinkNXG Administrator", "System Manager")
+OTHER_MATERIALS = "Other materials"
+
+TRANSITIONS = {
+	"submit_review": (("Draft",), "Pending Review"),
+	"send_approval": (("Pending Review",), "Pending Approval"),
+	"approve": (("Pending Approval",), "Approved"),
+	"reject": (("Pending Review", "Pending Approval"), "Rejected"),
+	"reopen": (("Rejected",), "Draft"),
+	"revise": (("Approved",), "Draft"),
+	"close": (("Approved",), "Closed"),
+	"cancel": (("Draft", "Pending Review", "Pending Approval", "Approved", "Rejected"), "Cancelled"),
+}
+
+
+def _f(v):
+	try:
+		return float(v or 0)
+	except (TypeError, ValueError):
+		return 0.0
+
+
+def next_status(status, action):
+	allowed, target = TRANSITIONS.get(action, ((), None))
+	return target if status in allowed else None
+
+
+def may(action, roles):
+	roles = set(roles)
+	if roles & set(ALWAYS):
+		return True
+	if action in ("submit_review", "reopen", "revise", "cancel", "close"):
+		return bool(roles & set(PREPARE_ROLES))
+	if action == "send_approval":
+		return bool(roles & set(REVIEW_ROLES))
+	if action == "approve":
+		return bool(roles & set(APPROVE_ROLES))
+	if action == "reject":
+		return bool(roles & set(REVIEW_ROLES))
+	return False
+
+
+def line_balance(budget, committed, actual):
+	return round(_f(budget) - _f(committed) - _f(actual), 2)
+
+
+def percent_used(budget, committed, actual):
+	"""Share of a budget already committed or spent; 0 when the budget is 0 and nothing is used, 100+ when something is used against no budget."""
+	used = _f(committed) + _f(actual)
+	if _f(budget) <= EPS:
+		return 0.0 if used <= EPS else 100.0
+	return round(used / _f(budget) * 100.0, 2)
+
+
+def totals(lines):
+	budget = sum(_f(l.get("budget_amount")) for l in lines)
+	committed = sum(_f(l.get("committed_amount")) for l in lines)
+	actual = sum(_f(l.get("actual_amount")) for l in lines)
+	return {"total_budget": round(budget, 2), "total_committed": round(committed, 2), "total_actual": round(actual, 2),
+			"total_balance": line_balance(budget, committed, actual)}
+
+
+def group_amounts(rows, key="item_group"):
+	"""{group: amount} of BOQ rows, in first-seen order; rows without a group go to 'Other materials'."""
+	out = {}
+	for r in rows:
+		g = (r.get(key) or "").strip() or OTHER_MATERIALS
+		out[g] = round(out.get(g, 0.0) + _f(r.get("amount")), 2)
+	return out
+
+
+def merge_lines(existing, generated):
+	"""Regenerated BOQ lines replace the BOQ-sourced lines of a budget; manual lines are never touched.
+
+	existing: list of dicts with source, description, budget_amount, committed_amount, actual_amount.
+	generated: {description: amount}. A BOQ line that vanished is dropped, or zeroed when cost is already booked on it.
+	Returns (lines, changes) where changes lists (description, old, new)."""
+	out, changes, seen = [], [], set()
+	for line in existing:
+		if line.get("source") != "BOQ":
+			out.append(dict(line))
+			continue
+		desc = line.get("description")
+		if desc in generated:
+			new = round(_f(generated[desc]), 2)
+			seen.add(desc)
+			if abs(new - _f(line.get("budget_amount"))) > EPS:
+				changes.append((desc, _f(line.get("budget_amount")), new))
+			out.append({**line, "budget_amount": new})
+		elif _f(line.get("committed_amount")) + _f(line.get("actual_amount")) > EPS:
+			changes.append((desc, _f(line.get("budget_amount")), 0.0))
+			out.append({**line, "budget_amount": 0.0})
+		else:
+			changes.append((desc, _f(line.get("budget_amount")), 0.0))
+	for desc, amount in generated.items():
+		if desc not in seen:
+			changes.append((desc, 0.0, round(_f(amount), 2)))
+			out.append({"source": "BOQ", "description": desc, "budget_amount": round(_f(amount), 2)})
+	return out, changes

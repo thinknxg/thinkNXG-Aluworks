@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.13.0 - NXG Project Budget (phase 4)
+- New **NXG Budget Head** (Materials, Labour, Subcontract, Installation, Transport, Overheads, Other; an optional expense account) and **NXG Project Budget** (numbered PBG-YYYY-#####), one open budget per Project.
+- **Create Budget** on an approved BOQ builds a Draft budget with one Materials line per item group, taken from the BOQ amounts. Add labour, installation, transport and other lines by hand. **Update from BOQ** refreshes only the BOQ lines (a line with cost already booked is set to zero, not deleted) and never touches manual lines.
+- Review and approval: Project Manager, Costing Manager or Accounts User prepares, Accounts User sends for approval, Management User approves; Reject needs a reason. Lines freeze after review; **Revise** reopens an approved budget as a Draft with a logged reason and the previous total. A budget can be Closed, which frees the project for a new one.
+- Each line has Committed, Actual and Balance columns and the budget a warning level (default 80%). They fill in when cost monitoring arrives in the next release; until then they stay at zero.
+- Run `bench --site <site> migrate` to update.
+
 ## 1.12.0 - NXG Project BOQ (phase 3: approval, Material Requests, procurement tracking)
 - **Review and approval**: Draft, Send for Review, Send for Approval, Approve, with Reject (a reason is required) and Reopen. The Design Engineer, Project Manager or Purchase Manager prepares, the Project Manager sends for approval, and a Management User approves. A Purchase Manager may approve a BOQ up to the new setting **BOQ Amount a Purchase Manager May Approve** in NXG Aluworks Settings (0 = Management User only). Every item must have a rate before approval. Who prepared, checked and approved is recorded.
 - Rows are frozen once a BOQ leaves Review. **Revise** (reason required) reopens an approved BOQ as a Draft, raises the revision number and logs who revised it and the previous total. A BOQ with live Material Requests cannot be revised or cancelled.

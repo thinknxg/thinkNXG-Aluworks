@@ -111,3 +111,13 @@ frappe.ui.form.on("NXG Project BOQ", {
     }
   },
 });
+
+frappe.ui.form.on("NXG Project BOQ", {
+  refresh(frm) {
+    if (frm.is_new() || !["Approved", "Material Request Created", "Partially Procured", "Completed"].includes(frm.doc.status)) return;
+    if (!frappe.model.can_create("NXG Project Budget")) return;
+    frm.add_custom_button(__("Create Budget"), () =>
+      frappe.call({ method: "thinknxg_aluworks.api.budget.create_budget_from_boq", args: { boq: frm.doc.name }, freeze: true })
+        .then((r) => frappe.set_route("Form", "NXG Project Budget", r.message)), __("Actions"));
+  },
+});

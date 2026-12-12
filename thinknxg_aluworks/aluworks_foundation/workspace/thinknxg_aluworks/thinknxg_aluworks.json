@@ -156,7 +156,7 @@
    "hidden": 0,
    "is_query_report": 0,
    "label": "Procurement",
-   "link_count": 4,
+   "link_count": 6,
    "onboard": 0,
    "type": "Card Break"
   },
@@ -176,6 +176,26 @@
    "label": "Project BOQs",
    "link_count": 0,
    "link_to": "NXG Project BOQ",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Project Budgets",
+   "link_count": 0,
+   "link_to": "NXG Project Budget",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Budget Heads",
+   "link_count": 0,
+   "link_to": "NXG Budget Head",
    "link_type": "DocType",
    "onboard": 0,
    "type": "Link"

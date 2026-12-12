@@ -416,3 +416,119 @@ class TestNXGProjectBOQ(IntegrationTestCase):
 		from thinknxg_aluworks.boq import service
 
 		self.assertNotIn(boq.name, service.active_boqs(req.name))
+
+	def _budget(self, boq=None):
+		from thinknxg_aluworks.api.budget import create_budget_from_boq
+
+		if boq is None:
+			_req, boq = self._approved()
+		return frappe.get_doc("NXG Project Budget", create_budget_from_boq(boq.name)), boq
+
+	def _budget_as(self, roles):
+		from unittest import mock
+
+		patcher = mock.patch("thinknxg_aluworks.budget.service.user_roles", return_value=list(roles))
+		patcher.start()
+		self.addCleanup(patcher.stop)
+
+	def test_budget_is_built_from_the_approved_boq(self):
+		budget, boq = self._budget()
+		self.assertEqual(budget.status, "Draft")
+		self.assertEqual((budget.project, budget.boq, budget.sales_order, budget.company), (boq.project, boq.name, boq.sales_order, boq.company))
+		self.assertTrue(budget.lines)
+		self.assertTrue(all(l.source == "BOQ" and l.budget_head == "Materials" for l in budget.lines))
+		self.assertAlmostEqual(budget.total_budget, boq.total_amount, places=2)
+		self.assertAlmostEqual(budget.total_balance, boq.total_amount, places=2)
+
+	def test_budget_needs_an_approved_boq(self):
+		from thinknxg_aluworks.api.budget import create_budget_from_boq
+
+		draft = self._boq(self._planned())
+		self.assertRaises(frappe.ValidationError, create_budget_from_boq, draft.name)
+
+	def test_one_open_budget_per_project(self):
+		from thinknxg_aluworks.api.budget import create_budget_from_boq
+
+		req, boq = self._approved()
+		create_budget_from_boq(boq.name)
+		self.assertRaises(frappe.ValidationError, create_budget_from_boq, boq.name)
+
+	def test_budget_workflow_roles(self):
+		budget, _boq = self._budget()
+		self._budget_as(["Project Manager"])
+		budget.submit_review()
+		self.assertRaises(frappe.ValidationError, budget.send_approval)  # a Project Manager does not send it on
+		self._budget_as(["Accounts User"])
+		budget.send_approval()
+		self.assertRaises(frappe.ValidationError, budget.approve)
+		self._budget_as(["Design Engineer"])
+		self.assertRaises(frappe.ValidationError, budget.approve)
+		self._budget_as(["Management User"])
+		budget.approve()
+		self.assertEqual(budget.status, "Approved")
+		self.assertEqual(budget.approved_by, "Administrator")
+
+	def test_budget_lines_freeze_and_revise_logs_the_change(self):
+		budget, _boq = self._budget()
+		budget.submit_review()
+		budget.send_approval()
+		budget.approve()
+		budget.lines[0].budget_amount = budget.lines[0].budget_amount + 1
+		self.assertRaises(frappe.ValidationError, budget.save)
+		budget.reload()
+		self.assertRaises(frappe.ValidationError, budget.revise)
+		before = budget.total_budget
+		budget.revise("Client added a window")
+		self.assertEqual((budget.status, budget.revision_no, len(budget.revisions)), ("Draft", 1, 1))
+		self.assertEqual(budget.revisions[0].total_before, before)
+		budget.lines[0].budget_amount = budget.lines[0].budget_amount + 1
+		budget.save()
+		self.assertAlmostEqual(budget.total_budget, before + 1, places=2)
+
+	def test_update_from_boq_keeps_manual_lines(self):
+		from thinknxg_aluworks.budget import service as budget_service
+
+		budget, boq = self._budget()
+		budget_service.ensure_head("Labour", "Labour")
+		budget.append("lines", {"budget_head": "Labour", "description": "Site labour", "budget_amount": 500, "source": "Manual"})
+		budget.save()
+		row = boq.items[0]
+		frappe.db.set_value("NXG BOQ Item", row.name, "amount", row.amount + 100)
+		changes = budget.update_from_boq()
+		budget.reload()
+		self.assertTrue(changes)
+		self.assertAlmostEqual(sum(l.budget_amount for l in budget.lines if l.source == "BOQ"), boq.total_amount + 100, places=2)
+		self.assertEqual([l.budget_amount for l in budget.lines if l.source == "Manual"], [500])
+		self.assertEqual(budget.update_from_boq(), [])
+
+	def test_balance_is_budget_less_committed_and_actual(self):
+		budget, _boq = self._budget()
+		line = budget.lines[0]
+		line.committed_amount, line.actual_amount = 30, 20
+		budget.save()
+		self.assertAlmostEqual(budget.lines[0].balance_amount, line.budget_amount - 50, places=2)
+		self.assertAlmostEqual(budget.total_committed, 30)
+		self.assertAlmostEqual(budget.total_actual, 20)
+
+	def test_negative_and_disabled_heads_are_refused(self):
+		from thinknxg_aluworks.budget import service as budget_service
+
+		budget, _boq = self._budget()
+		budget.lines[0].budget_amount = -1
+		self.assertRaises(frappe.ValidationError, budget.save)
+		budget.reload()
+		budget_service.ensure_head("Closed Head", "Other")
+		frappe.db.set_value("NXG Budget Head", "Closed Head", "disabled", 1)
+		budget.append("lines", {"budget_head": "Closed Head", "budget_amount": 1})
+		self.assertRaises(frappe.ValidationError, budget.save)
+
+	def test_a_closed_budget_frees_the_project_for_a_new_one(self):
+		from thinknxg_aluworks.api.budget import create_budget_from_boq
+
+		budget, boq = self._budget()
+		budget.submit_review()
+		budget.send_approval()
+		budget.approve()
+		budget.close_budget()
+		self.assertEqual(budget.status, "Closed")
+		self.assertTrue(create_budget_from_boq(boq.name))
