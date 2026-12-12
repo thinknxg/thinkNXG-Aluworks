@@ -91,7 +91,7 @@ def remove_demo(progress=None):
 	if reqs:
 		_purge("NXG Stock Reservation", _names("NXG Stock Reservation", {"requirement": ["in", reqs]}))
 	# the thinkNXG records that point at accounting documents come first
-	for dt in NXG_BY_COMPANY[:9]:
+	for dt in NXG_BY_COMPANY[:11]:
 		_purge(dt, _names(dt, {"company": company}))
 		tick(dt)
 	# accounting and stock documents of the demo company
@@ -99,7 +99,7 @@ def remove_demo(progress=None):
 		if frappe.get_meta(dt).has_field("company"):
 			_purge(dt, _names(dt, {"company": company}))
 		tick(dt)
-	for dt in NXG_BY_COMPANY[9:]:
+	for dt in NXG_BY_COMPANY[11:]:
 		_purge(dt, _names(dt, {"company": company}))
 		tick(dt)
 	for lead, prospect in [(x.get("lead"), x.get("prospect")) for x in leads]:

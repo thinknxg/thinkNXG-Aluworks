@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.15.2 - BOQ and budget in the demonstration data
+- The UAE demonstration dataset now takes its four main projects through the BOQ: the Material Requirement shortage goes into an NXG Project BOQ, which is reviewed and approved, raises the Material Request, and is followed through Purchase Order and Purchase Receipt to Completed. Each also has an approved NXG Project Budget created from the BOQ, refreshed after receipt. The fifth project still raises its Material Request directly, as before.
+- Removing the demonstration data also removes its BOQs and budgets.
+- Run `bench --site <site> migrate` to update. Existing demo data is unchanged; remove and reload it to get the BOQ and budget records.
+
 ## 1.15.1 - End-to-end test and BOQ/budget guide
 - New end-to-end test: requirement, BOQ, approval, Material Request, order, two receipts, budget cost monitoring and both reports, checked in one run.
 - New `docs/PHASE11_BOQ_BUDGET.md` (rules, roles, deployment, a staging check list, known limits) and a BOQ, purchasing and project budget section in the user manual.

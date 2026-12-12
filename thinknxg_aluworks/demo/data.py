@@ -186,7 +186,7 @@ FIN_WHITE, FIN_ANTH, FIN_BLACK, FIN_BRONZE = 0, 1, 2, 3
 
 PROJECTS = {
 	"P1": {
-		"customer": "reem", "name": "Al Reem Tower 3 - Apartment Fenestration", "location": "Al Reem Island, Abu Dhabi", "ptype": "Residential",
+		"boq": True, "customer": "reem", "name": "Al Reem Tower 3 - Apartment Fenestration", "location": "Al Reem Island, Abu Dhabi", "ptype": "Residential",
 		"consultant": "Khatib and Alami", "contractor": "Gulf Horizon Contracting LLC", "start": "2026-01-12", "scale": 1.0,
 		"until": "service", "discount": 4, "payment_terms": "30% advance, 60% on delivery, 10% on handover",
 		"survey_notes": "Typical floors 4-18 surveyed. Access by service lift. Blockwork reveals plastered.",
@@ -199,7 +199,7 @@ PROJECTS = {
 		"service": ("Glass", "Condensation noticed inside the sealed unit of the living room window on level 12", "Medium"),
 	},
 	"P2": {
-		"customer": "marina", "name": "Marina Heights Podium and Retail Units", "location": "Dubai Marina, Dubai", "ptype": "Commercial",
+		"boq": True, "customer": "marina", "name": "Marina Heights Podium and Retail Units", "location": "Dubai Marina, Dubai", "ptype": "Commercial",
 		"consultant": "Atkins Gulf Design", "contractor": "Marina Heights Real Estate LLC", "start": "2026-03-02", "scale": 1.1,
 		"until": "snagging", "discount": 5, "payment_terms": "30% advance, 60% on delivery, 10% on handover",
 		"survey_notes": "Podium level retail units. Hoarding in place, lift access restricted after 4 pm.",
@@ -211,7 +211,7 @@ PROJECTS = {
 		],
 	},
 	"P3": {
-		"customer": "horizon", "name": "JVC Townhouse Community Phase 2", "location": "Jumeirah Village Circle, Dubai", "ptype": "Builder Projects",
+		"boq": True, "customer": "horizon", "name": "JVC Townhouse Community Phase 2", "location": "Jumeirah Village Circle, Dubai", "ptype": "Builder Projects",
 		"consultant": "Dewan Architects", "contractor": "Gulf Horizon Contracting LLC", "start": "2026-04-06", "scale": 1.0,
 		"until": "handover", "discount": 6, "payment_terms": "30% advance, 60% on delivery, 10% on handover",
 		"survey_notes": "Twelve townhouses, identical type A. Openings measured on three sample units and verified on the rest.",
@@ -223,7 +223,7 @@ PROJECTS = {
 		],
 	},
 	"P4": {
-		"customer": "logistics", "name": "Sharjah Logistics Park Admin Building", "location": "Sajaa Industrial Area, Sharjah", "ptype": "Industrial",
+		"boq": True, "customer": "logistics", "name": "Sharjah Logistics Park Admin Building", "location": "Sajaa Industrial Area, Sharjah", "ptype": "Industrial",
 		"consultant": "Emirates Engineering Consultants", "contractor": "Sharjah Logistics Park FZE", "start": "2026-06-15", "scale": 0.9,
 		"until": "install", "discount": 3, "payment_terms": "30% advance, 60% on delivery, 10% on handover",
 		"survey_notes": "Two-storey administration block. Scaffolding provided by client.",

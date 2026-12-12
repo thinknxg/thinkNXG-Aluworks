@@ -249,8 +249,68 @@ class Runner:
 		s["req"] = api.create_requirement(s["so"])
 		out = api.plan_requirement(s["req"])
 		s["short"] = out.get("short_items", 0)
-		if s["short"]:
+		if s["short"] and not p.get("boq"):
 			s["mr"] = api.request_materials(s["req"]).get("material_request")
+
+	# ------------------------------------------------------------------ BOQ and budget
+	def boq_prepare(self, pkey, p):
+		from thinknxg_aluworks.api import boq as api
+
+		s = self.S(pkey)
+		if not s.get("short"):
+			return
+		s["boq"] = api.create_boq_from_requirement(s["req"])
+		api.act(s["boq"], "submit_review")
+
+	def boq_review(self, pkey, p):
+		from thinknxg_aluworks.api import boq as api
+
+		if self.S(pkey).get("boq"):
+			api.act(self.S(pkey)["boq"], "send_approval")
+
+	def boq_approve(self, pkey, p):
+		from thinknxg_aluworks.api import boq as api
+
+		if self.S(pkey).get("boq"):
+			api.act(self.S(pkey)["boq"], "approve")
+
+	def boq_request(self, pkey, p):
+		from thinknxg_aluworks.api import boq as api
+
+		s = self.S(pkey)
+		if s.get("boq"):
+			s["mr"] = api.create_material_request(s["boq"]).get("material_request")
+			mr = frappe.get_doc("Material Request", s["mr"])
+			mr.flags.ignore_permissions = True
+			mr.submit()
+
+	def budget_create(self, pkey, p):
+		from thinknxg_aluworks.api import budget as api
+
+		s = self.S(pkey)
+		if s.get("boq"):
+			s["budget"] = api.create_budget_from_boq(s["boq"])
+			if isinstance(s["budget"], dict):
+				s["budget"] = s["budget"].get("name") or s["budget"].get("budget")
+			api.act(s["budget"], "submit_review")
+
+	def budget_review(self, pkey, p):
+		from thinknxg_aluworks.api import budget as api
+
+		if self.S(pkey).get("budget"):
+			api.act(self.S(pkey)["budget"], "send_approval")
+
+	def budget_approve(self, pkey, p):
+		from thinknxg_aluworks.api import budget as api
+
+		if self.S(pkey).get("budget"):
+			api.act(self.S(pkey)["budget"], "approve")
+
+	def budget_refresh(self, pkey, p):
+		from thinknxg_aluworks.api import budget as api
+
+		if self.S(pkey).get("budget"):
+			api.refresh_costs(self.S(pkey)["budget"])
 
 	def purchase(self, pkey, p):
 		s = self.S(pkey)
@@ -267,7 +327,7 @@ class Runner:
 				"schedule_date": frappe.utils.add_days(frappe.utils.today(), 7), "currency": "AED",
 				"items": [{"item_code": i.item_code, "qty": i.qty, "uom": i.uom, "schedule_date": frappe.utils.add_days(frappe.utils.today(), 7),
 						   "warehouse": i.warehouse or f"Stores - {self.ab}", "rate": round(flt(frappe.db.get_value("Item", i.item_code, "valuation_rate")) * 1.04, 2),
-						   "material_request": mr.name, "material_request_item": i.name} for i in its],
+						   "material_request": mr.name, "material_request_item": i.name, "project": i.project or None} for i in its],
 			})
 			po.taxes_and_charges = frappe.db.get_value("Purchase Taxes and Charges Template", {"company": self.company}, "name")
 			po.flags.ignore_permissions = True
@@ -499,10 +559,20 @@ class Runner:
 		add(O["accept"], "sales_mgr", "submit_so", 12)
 		add(O["accept"] + 3, "accounts", "advance", 11)
 		add(O["requirement"], "purchase", "requirement", 10)
+		if p.get("boq"):
+			add(O["requirement"], "design", "boq_prepare", 12)
+			add(O["requirement"], "pm", "boq_review", 14)
+			add(O["requirement"], "mgmt", "boq_approve", 16)
+			add(O["requirement"] + 1, "purchase", "boq_request", 9)
+			add(O["requirement"] + 1, "accounts", "budget_create", 11)
+			add(O["requirement"] + 1, "accounts", "budget_review", 12)
+			add(O["requirement"] + 1, "mgmt", "budget_approve", 15)
 		add(O["po"], "purchase", "purchase", 11)
 		add(O["receipt"], "purchase", "receive", 10)
 		add(O["receipt"] + 2, "accounts", "bill", 11)
 		add(O["receipt"] + 12, "accounts", "pay_suppliers", 15)
+		if p.get("boq"):
+			add(O["receipt"] + 13, "accounts", "budget_refresh", 10)
 		add(O["production"], "planner", "production", 9)
 		add(O["release"], "planner", "release", 14)
 		add(O["issue_materials"] + 1, "store", "issue_materials", 9)
