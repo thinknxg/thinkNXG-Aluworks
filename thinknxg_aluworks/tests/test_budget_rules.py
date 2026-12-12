@@ -55,6 +55,18 @@ class TestMerge(unittest.TestCase):
 		self.assertEqual(by["Hardware"]["source"], "BOQ")
 		self.assertEqual({c[0] for c in changes}, {"Profiles", "Glass", "Sealant", "Hardware"})
 
+	def test_estimate_lines_merge_on_their_own(self):
+		existing = [{"source": "BOQ", "description": "Profiles", "budget_amount": 100}, {"source": "Estimate", "description": "Labour", "budget_amount": 50}]
+		lines, changes = R.merge_lines(existing, {"Labour": 60, "Transport": 5}, source="Estimate")
+		by = {l["description"]: l for l in lines}
+		self.assertEqual(by["Profiles"]["budget_amount"], 100)
+		self.assertEqual((by["Labour"]["budget_amount"], by["Transport"]["source"]), (60, "Estimate"))
+		self.assertEqual({c[0] for c in changes}, {"Labour", "Transport"})
+
+	def test_estimate_lines_skip_zero_totals(self):
+		got = R.estimate_lines({"total_fabrication": 10, "total_labour": 0, "total_installation": 5.554, "total_overhead": None})
+		self.assertEqual([(g[0], g[3]) for g in got], [("Fabrication", 10.0), ("Installation", 5.55)])
+
 	def test_nothing_changes_when_the_boq_is_unchanged(self):
 		existing = [{"source": "BOQ", "description": "Profiles", "budget_amount": 100}]
 		lines, changes = R.merge_lines(existing, {"Profiles": 100})

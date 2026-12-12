@@ -42,7 +42,7 @@
    "fieldname": "source",
    "fieldtype": "Select",
    "label": "Source",
-   "options": "Manual\nBOQ",
+   "options": "Manual\nBOQ\nEstimate",
    "default": "Manual",
    "read_only": 1,
    "in_list_view": 1

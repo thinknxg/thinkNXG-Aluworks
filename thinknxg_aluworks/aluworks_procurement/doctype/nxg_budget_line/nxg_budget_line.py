@@ -20,7 +20,7 @@ class NXGBudgetLine(Document):
 		budget_head: DF.Link
 		category: DF.Data | None
 		description: DF.Data | None
-		source: Literal["Manual", "BOQ"] | None
+		source: Literal["Manual", "BOQ", "Estimate"] | None
 		budget_amount: DF.Currency
 		committed_amount: DF.Currency
 		actual_amount: DF.Currency

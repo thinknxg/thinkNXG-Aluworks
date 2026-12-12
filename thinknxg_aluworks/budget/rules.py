@@ -68,6 +68,27 @@ def totals(lines):
 			"total_balance": line_balance(budget, committed, actual)}
 
 
+ESTIMATE_HEADS = (
+	# (estimate field, head, category, line description)
+	("total_fabrication", "Fabrication", "Labour", "Fabrication"),
+	("total_labour", "Labour", "Labour", "Labour"),
+	("total_installation", "Installation", "Installation", "Installation"),
+	("total_transport", "Transport", "Transport", "Transport"),
+	("total_overhead", "Overheads", "Overheads", "Overhead"),
+	("total_contingency", "Contingency", "Other", "Contingency"),
+)
+
+
+def estimate_lines(estimate):
+	"""[(head, category, description, amount)] from an estimate's cost totals; zero amounts are left out. Materials come from the BOQ, not from here."""
+	out = []
+	for field, head, category, description in ESTIMATE_HEADS:
+		amount = round(_f(estimate.get(field)), 2)
+		if amount > EPS:
+			out.append((head, category, description, amount))
+	return out
+
+
 def group_amounts(rows, key="item_group"):
 	"""{group: amount} of BOQ rows, in first-seen order; rows without a group go to 'Other materials'."""
 	out = {}
@@ -77,15 +98,15 @@ def group_amounts(rows, key="item_group"):
 	return out
 
 
-def merge_lines(existing, generated):
-	"""Regenerated BOQ lines replace the BOQ-sourced lines of a budget; manual lines are never touched.
+def merge_lines(existing, generated, source="BOQ"):
+	"""Regenerated lines replace the lines of a budget that came from the same source (BOQ or Estimate); lines of any other source are never touched.
 
 	existing: list of dicts with source, description, budget_amount, committed_amount, actual_amount.
 	generated: {description: amount}. A BOQ line that vanished is dropped, or zeroed when cost is already booked on it.
 	Returns (lines, changes) where changes lists (description, old, new)."""
 	out, changes, seen = [], [], set()
 	for line in existing:
-		if line.get("source") != "BOQ":
+		if line.get("source") != source:
 			out.append(dict(line))
 			continue
 		desc = line.get("description")
@@ -103,5 +124,5 @@ def merge_lines(existing, generated):
 	for desc, amount in generated.items():
 		if desc not in seen:
 			changes.append((desc, 0.0, round(_f(amount), 2)))
-			out.append({"source": "BOQ", "description": desc, "budget_amount": round(_f(amount), 2)})
+			out.append({"source": source, "description": desc, "budget_amount": round(_f(amount), 2)})
 	return out, changes

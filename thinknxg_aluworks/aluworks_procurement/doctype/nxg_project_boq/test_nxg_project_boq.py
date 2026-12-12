@@ -436,9 +436,33 @@ class TestNXGProjectBOQ(IntegrationTestCase):
 		self.assertEqual(budget.status, "Draft")
 		self.assertEqual((budget.project, budget.boq, budget.sales_order, budget.company), (boq.project, boq.name, boq.sales_order, boq.company))
 		self.assertTrue(budget.lines)
-		self.assertTrue(all(l.source == "BOQ" and l.budget_head == "Materials" for l in budget.lines))
-		self.assertAlmostEqual(budget.total_budget, boq.total_amount, places=2)
-		self.assertAlmostEqual(budget.total_balance, boq.total_amount, places=2)
+		boq_lines = [l for l in budget.lines if l.source == "BOQ"]
+		self.assertTrue(boq_lines and all(l.budget_head == "Materials" for l in boq_lines))
+		self.assertAlmostEqual(sum(l.budget_amount for l in boq_lines), boq.total_amount, places=2)
+		est = [l for l in budget.lines if l.source == "Estimate"]
+		self.assertAlmostEqual(budget.total_budget, boq.total_amount + sum(l.budget_amount for l in est), places=2)
+		self.assertAlmostEqual(budget.total_balance, budget.total_budget, places=2)
+
+	def test_budget_takes_labour_installation_and_transport_from_the_estimate(self):
+		budget, boq = self._budget()
+		estimate = frappe.get_doc("NXG Estimate", boq.estimate)
+		by_desc = {l.description: l for l in budget.lines if l.source == "Estimate"}
+		expected = {"Fabrication": estimate.total_fabrication, "Labour": estimate.total_labour, "Installation": estimate.total_installation,
+					"Transport": estimate.total_transport, "Overhead": estimate.total_overhead, "Contingency": estimate.total_contingency}
+		for description, amount in expected.items():
+			if round(amount or 0, 2) > 0:
+				self.assertAlmostEqual(by_desc[description].budget_amount, amount, places=2)
+			else:
+				self.assertNotIn(description, by_desc)
+		self.assertTrue(by_desc)
+		self.assertEqual(by_desc[next(iter(by_desc))].budget_head in ("Fabrication", "Labour", "Installation", "Transport", "Overheads", "Contingency"), True)
+
+	def test_update_follows_a_changed_estimate(self):
+		budget, boq = self._budget()
+		frappe.db.set_value("NXG Estimate", boq.estimate, "total_installation", 1234.5)
+		budget.update_from_boq()
+		budget.reload()
+		self.assertEqual([l.budget_amount for l in budget.lines if l.description == "Installation"], [1234.5])
 
 	def test_budget_needs_an_approved_boq(self):
 		from thinknxg_aluworks.api.budget import create_budget_from_boq
@@ -499,7 +523,7 @@ class TestNXGProjectBOQ(IntegrationTestCase):
 		self.assertTrue(changes)
 		self.assertAlmostEqual(sum(l.budget_amount for l in budget.lines if l.source == "BOQ"), boq.total_amount + 100, places=2)
 		self.assertEqual([l.budget_amount for l in budget.lines if l.source == "Manual"], [500])
-		self.assertEqual(budget.update_from_boq(), [])
+		self.assertEqual(budget.update_from_boq(), [])  # nothing else changed
 
 	def test_balance_is_budget_less_committed_and_actual(self):
 		budget, _boq = self._budget()

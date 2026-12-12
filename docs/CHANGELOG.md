@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.13.1 - Budget lines from the estimate cost breakdown
+- **Create Budget** now also adds Fabrication, Labour, Installation, Transport, Overhead and Contingency lines from the cost totals of the BOQ's estimate (amounts in company currency; a zero total adds no line). Each has its own budget head and is marked Source = Estimate.
+- **Update from BOQ** refreshes the Estimate lines as well as the BOQ lines, so a recalculated estimate flows into an editable budget. Manual lines are still never touched, and a line with cost already booked is set to zero rather than deleted.
+- Materials still come from the BOQ (what is left to buy), not from the estimate's full material cost.
+- Run `bench --site <site> migrate` to update.
+
 ## 1.13.0 - NXG Project Budget (phase 4)
 - New **NXG Budget Head** (Materials, Labour, Subcontract, Installation, Transport, Overheads, Other; an optional expense account) and **NXG Project Budget** (numbered PBG-YYYY-#####), one open budget per Project.
 - **Create Budget** on an approved BOQ builds a Draft budget with one Materials line per item group, taken from the BOQ amounts. Add labour, installation, transport and other lines by hand. **Update from BOQ** refreshes only the BOQ lines (a line with cost already booked is set to zero, not deleted) and never touches manual lines.

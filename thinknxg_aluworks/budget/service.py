@@ -33,6 +33,32 @@ def generated_lines(boq):
 	return rules.group_amounts(rows)
 
 
+def estimate_of(boq):
+	return frappe.db.get_value("NXG Project BOQ", boq, "estimate")
+
+
+def generated_estimate_lines(boq):
+	"""{description: amount} and {description: head} from the cost totals of the BOQ's estimate (empty when it has none)."""
+	estimate = estimate_of(boq)
+	if not estimate:
+		return {}, {}, {}
+	totals = frappe.db.get_value("NXG Estimate", estimate, [f for f, *_ in rules.ESTIMATE_HEADS], as_dict=True) or {}
+	amounts, heads, categories = {}, {}, {}
+	for head, category, description, amount in rules.estimate_lines(totals):
+		amounts[description] = amount
+		heads[description] = head
+		categories[description] = category
+	return amounts, heads, categories
+
+
+def _estimate_rows(boq):
+	amounts, heads, categories = generated_estimate_lines(boq)
+	rows = []
+	for description, amount in amounts.items():
+		rows.append({"budget_head": ensure_head(heads[description], categories[description]), "description": description, "source": "Estimate", "budget_amount": amount})
+	return rows
+
+
 def create_from_boq(boq):
 	"""A Draft budget for the project of an approved BOQ, one Materials line per item group."""
 	check_role("submit_review")
@@ -47,7 +73,7 @@ def create_from_boq(boq):
 	head = ensure_head("Materials", "Materials")
 	budget = frappe.get_doc({
 		"doctype": "NXG Project Budget", "project": doc.project, "sales_order": doc.sales_order, "company": doc.company, "boq": doc.name,
-		"lines": [{"budget_head": head, "description": desc, "source": "BOQ", "budget_amount": amount} for desc, amount in generated_lines(doc.name).items()],
+		"lines": [{"budget_head": head, "description": desc, "source": "BOQ", "budget_amount": amount} for desc, amount in generated_lines(doc.name).items()] + _estimate_rows(doc.name),
 	})
 	budget.flags.ignore_permissions = True
 	budget.insert()
@@ -66,11 +92,14 @@ def update_from_boq(doc):
 	existing = [{"source": l.source, "description": l.description, "budget_amount": l.budget_amount, "committed_amount": l.committed_amount,
 				 "actual_amount": l.actual_amount, "budget_head": l.budget_head, "remarks": l.remarks} for l in doc.lines]
 	lines, changes = rules.merge_lines(existing, generated_lines(doc.boq))
+	amounts, heads, categories = generated_estimate_lines(doc.boq)
+	lines, more = rules.merge_lines(lines, amounts, source="Estimate")
 	doc.set("lines", [])
 	for l in lines:
-		l.setdefault("budget_head", head)
+		if not l.get("budget_head"):
+			l["budget_head"] = ensure_head(heads[l["description"]], categories[l["description"]]) if l.get("source") == "Estimate" else head
 		doc.append("lines", l)
-	return changes
+	return changes + more
 
 
 def recalculate(doc):
