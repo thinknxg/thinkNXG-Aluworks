@@ -696,3 +696,56 @@ class TestNXGProjectBOQ(IntegrationTestCase):
 		req, boq = self._approved()
 		po, mr = self._submitted_po(boq)
 		budget_service.check_purchase_order(frappe.get_doc("Purchase Order", po.name))
+
+	def test_boq_procurement_report_lists_the_rows_with_their_progress(self):
+		from thinknxg_aluworks.aluworks_procurement.report.nxg_boq_procurement_status.nxg_boq_procurement_status import execute
+
+		req, boq = self._approved()
+		boq.create_material_request()
+		columns, rows, _msg, _chart, summary = execute({"boq": boq.name})
+		self.assertEqual({r["item_code"] for r in rows}, {r.item_code for r in boq.items})
+		self.assertTrue(all(r["procurement_status"] == "Requested" for r in rows))
+		self.assertEqual(summary[0]["value"], len(boq.items))
+		self.assertEqual(execute({"boq": boq.name, "only_open": 1})[1], rows)
+		self.assertEqual(execute({"boq": boq.name, "status": "Completed"})[1], [])
+
+	def test_boq_report_leaves_out_unapproved_boqs(self):
+		from thinknxg_aluworks.aluworks_procurement.report.nxg_boq_procurement_status.nxg_boq_procurement_status import execute
+
+		boq = self._boq(self._planned())
+		self.assertEqual(execute({"boq": boq.name})[1], [])
+
+	def test_budget_report_shows_lines_totals_and_alerts(self):
+		from thinknxg_aluworks.aluworks_procurement.report.nxg_budget_vs_actual.nxg_budget_vs_actual import execute
+
+		budget, boq = self._approved_budget()
+		line = budget.lines[0]
+		frappe.db.set_value("NXG Budget Line", line.name, {"committed_amount": line.budget_amount * 0.9, "percent_used": 90})
+		columns, rows, _msg, chart, summary = execute({"project": budget.project})
+		self.assertEqual(len(rows), len(budget.lines))
+		self.assertEqual(summary[0]["value"], budget.total_budget)
+		first = next(r for r in rows if r["description"] == line.description)
+		self.assertEqual(first["state"], "Warning")
+		self.assertEqual([r["description"] for r in execute({"project": budget.project, "only_alerts": 1})[1]], [line.description])
+		self.assertTrue(chart["data"]["labels"])
+		self.assertEqual(execute({"project": budget.project, "status": "Closed"})[1], [])
+
+	def test_print_formats_show_the_numbers(self):
+		req, boq = self._approved()
+		html = frappe.render_template(frappe.db.get_value("Print Format", "NXG Project BOQ", "html"), {"doc": boq})
+		self.assertIn(boq.name, html)
+		self.assertIn(boq.items[0].item_code, html)
+		self.assertIn("%.2f" % boq.total_amount, html)
+		budget, _ = self._budget(boq)
+		html = frappe.render_template(frappe.db.get_value("Print Format", "NXG Project Budget", "html"), {"doc": budget})
+		self.assertIn(budget.name, html)
+		self.assertIn("%.2f" % budget.total_budget, html)
+
+	def test_dashboard_cards_count_the_right_documents(self):
+		for name in ("BOQs Awaiting Approval", "BOQs Ready for Material Request", "Budgets Awaiting Approval", "Approved Budgets"):
+			self.assertTrue(frappe.db.exists("Number Card", name), name)
+		for name in ("BOQs by Status", "Budgets by Status"):
+			self.assertTrue(frappe.db.exists("Dashboard Chart", name), name)
+		req, boq = self._approved()
+		card = frappe.get_doc("Number Card", "BOQs Ready for Material Request")
+		self.assertGreaterEqual(len(frappe.get_all(card.document_type, filters=frappe.parse_json(card.filters_json))), 1)

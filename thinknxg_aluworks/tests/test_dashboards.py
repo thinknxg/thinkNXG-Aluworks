@@ -15,7 +15,7 @@ class TestDashboardFiles(unittest.TestCase):
 
 	def test_cards_and_charts_exist_and_parse(self):
 		cards, charts = self.files("number_card"), self.files("dashboard_chart")
-		self.assertEqual((len(cards), len(charts)), (9, 6))
+		self.assertEqual((len(cards), len(charts)), (13, 8))
 		for p in cards + charts:
 			json.load(open(p))
 

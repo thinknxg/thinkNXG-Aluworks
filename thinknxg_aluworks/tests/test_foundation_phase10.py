@@ -11,8 +11,8 @@ class TestPhase10Install(IntegrationTestCase):
 
 	def test_workspace_shows_the_dashboard(self):
 		ws = frappe.get_doc("Workspace", "thinkNXG Aluworks")
-		self.assertEqual(len(ws.number_cards), 9)
-		self.assertEqual(len(ws.charts), 6)
+		self.assertEqual(len(ws.number_cards), 13)
+		self.assertEqual(len(ws.charts), 8)
 
 	def test_reports_exist(self):
 		for name in ("NXG Opening Trace", "NXG Go-Live Check"):

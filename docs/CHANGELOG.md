@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.15.0 - BOQ and budget reports, dashboard and print formats (phase 6)
+- **Reports**: **NXG BOQ Procurement Status** (every BOQ row with its requested, ordered, received, to-request and outstanding quantities, filterable by company, project, BOQ, item and status) and **NXG Budget vs Actual** (every budget line with budget, committed, actual, balance, % used and an OK / Warning / Over budget state, a totals summary and a chart by head; filter to only lines at or over the warning level). Both are under Procurement in the workspace.
+- **Dashboard**: new Number Cards (BOQs Awaiting Approval, BOQs Ready for Material Request, Budgets Awaiting Approval, Approved Budgets) and Charts (BOQs by Status, Budgets by Status) on the Aluworks workspace.
+- **Print formats**: **NXG Project BOQ** (items with source, quantities, rate and amount, a procurement table, and prepared / checked / approved signatures) and **NXG Project Budget** (lines by head with committed, actual, balance and % used, revisions and signatures).
+- Run `bench --site <site> migrate` to update.
+
 ## 1.14.0 - Budget cost monitoring (phase 5)
 - An **approved budget** now shows **Committed**, **Actual**, **Balance** and **% Used** on every line, and in the totals.
   - **Materials**: committed is the part of open Purchase Orders not yet received; actual is the value received on Purchase Receipts (returns reduce it). Both are tied to the BOQ rows through their Material Requests, and shown on the line of the item group. A Material Request is never counted as cost.
