@@ -31,3 +31,12 @@ frappe.ui.form.on("NXG Material Requirement", {
     frm.add_custom_button(__("Reservations"), () => frappe.set_route("List", "NXG Stock Reservation", { requirement: frm.doc.name }), __("View"));
   },
 });
+
+frappe.ui.form.on("NXG Material Requirement", {
+  refresh(frm) {
+    if (frm.is_new() || frm.doc.status !== "Planned" || !frappe.model.can_create("NXG Project BOQ")) return;
+    frm.add_custom_button(__("Create BOQ"), () =>
+      frappe.call({ method: "thinknxg_aluworks.api.boq.create_boq_from_requirement", args: { requirement: frm.doc.name }, freeze: true })
+        .then((r) => frappe.set_route("Form", "NXG Project BOQ", r.message)), __("Actions"));
+  },
+});

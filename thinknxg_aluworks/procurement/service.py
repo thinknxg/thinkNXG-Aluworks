@@ -192,6 +192,9 @@ def release(requirement):
 
 def request_materials(doc):
 	"""One draft Material Request for the shortage not yet requested. Returns its name, or None when nothing is short."""
+	from thinknxg_aluworks.boq import service as boq_service
+
+	boq_service.assert_not_in_boq(doc.name)
 	todo = []
 	for r in doc.items:
 		to_request = max(flt(r.shortage_qty) - flt(r.requested_qty), 0.0)

@@ -31,6 +31,7 @@ Generated from the shipped DocType JSON. R read, W write, C create, D delete, S 
 | NXG Estimate | Aluworks Estimation | R |
 | NXG Aluworks Settings | Aluworks Foundation | R |
 | NXG Material Requirement | Aluworks Procurement | R |
+| NXG Project BOQ | Aluworks Procurement | R |
 | NXG Stock Reservation | Aluworks Procurement | R |
 | NXG Calculation Rule | Aluworks Product Engineering | R |
 | NXG Colour Finish | Aluworks Product Engineering | R |
@@ -66,6 +67,7 @@ Generated from the shipped DocType JSON. R read, W write, C create, D delete, S 
 | NXG Estimate | Aluworks Estimation | RWCD |
 | NXG Aluworks Settings | Aluworks Foundation | R |
 | NXG Material Requirement | Aluworks Procurement | R |
+| NXG Project BOQ | Aluworks Procurement | R |
 | NXG Stock Reservation | Aluworks Procurement | R |
 | NXG Calculation Rule | Aluworks Product Engineering | R |
 | NXG Colour Finish | Aluworks Product Engineering | R |
@@ -97,6 +99,7 @@ Generated from the shipped DocType JSON. R read, W write, C create, D delete, S 
 | NXG Product Configuration | Aluworks Configurator | RWCD |
 | NXG Enquiry | Aluworks CRM | R |
 | NXG Aluworks Settings | Aluworks Foundation | R |
+| NXG Project BOQ | Aluworks Procurement | RWC |
 | NXG Calculation Rule | Aluworks Product Engineering | RWC |
 | NXG Colour Finish | Aluworks Product Engineering | RWC |
 | NXG Glass Specification | Aluworks Product Engineering | RWC |
@@ -204,6 +207,7 @@ Generated from the shipped DocType JSON. R read, W write, C create, D delete, S 
 | NXG Estimate | Aluworks Estimation | R |
 | NXG Aluworks Settings | Aluworks Foundation | R |
 | NXG Material Requirement | Aluworks Procurement | R |
+| NXG Project BOQ | Aluworks Procurement | RWC |
 | NXG Stock Reservation | Aluworks Procurement | R |
 | NXG Calculation Rule | Aluworks Product Engineering | R |
 | NXG Colour Finish | Aluworks Product Engineering | R |
@@ -238,6 +242,7 @@ Generated from the shipped DocType JSON. R read, W write, C create, D delete, S 
 | NXG Snag | Aluworks Delivery | R |
 | NXG Aluworks Settings | Aluworks Foundation | R |
 | NXG Material Requirement | Aluworks Procurement | RWC |
+| NXG Project BOQ | Aluworks Procurement | R |
 | NXG Stock Reservation | Aluworks Procurement | R |
 | NXG Calculation Rule | Aluworks Product Engineering | R |
 | NXG Colour Finish | Aluworks Product Engineering | R |
@@ -271,6 +276,7 @@ Generated from the shipped DocType JSON. R read, W write, C create, D delete, S 
 | NXG Snag | Aluworks Delivery | R |
 | NXG Aluworks Settings | Aluworks Foundation | R |
 | NXG Material Requirement | Aluworks Procurement | R |
+| NXG Project BOQ | Aluworks Procurement | R |
 | NXG Stock Reservation | Aluworks Procurement | R |
 | NXG Calculation Rule | Aluworks Product Engineering | R |
 | NXG Colour Finish | Aluworks Product Engineering | R |
@@ -305,6 +311,7 @@ Generated from the shipped DocType JSON. R read, W write, C create, D delete, S 
 | NXG Snag | Aluworks Delivery | RWC |
 | NXG Aluworks Settings | Aluworks Foundation | R |
 | NXG Material Requirement | Aluworks Procurement | R |
+| NXG Project BOQ | Aluworks Procurement | RWC |
 | NXG Stock Reservation | Aluworks Procurement | R |
 | NXG Calculation Rule | Aluworks Product Engineering | R |
 | NXG Colour Finish | Aluworks Product Engineering | R |
@@ -338,6 +345,7 @@ Generated from the shipped DocType JSON. R read, W write, C create, D delete, S 
 | NXG Estimate | Aluworks Estimation | R |
 | NXG Aluworks Settings | Aluworks Foundation | R |
 | NXG Material Requirement | Aluworks Procurement | RWC |
+| NXG Project BOQ | Aluworks Procurement | RWC |
 | NXG Stock Reservation | Aluworks Procurement | R |
 | NXG Calculation Rule | Aluworks Product Engineering | R |
 | NXG Colour Finish | Aluworks Product Engineering | RWC |
@@ -394,6 +402,7 @@ Generated from the shipped DocType JSON. R read, W write, C create, D delete, S 
 | NXG Snag | Aluworks Delivery | R |
 | NXG Aluworks Settings | Aluworks Foundation | R |
 | NXG Material Requirement | Aluworks Procurement | R |
+| NXG Project BOQ | Aluworks Procurement | R |
 | NXG Stock Reservation | Aluworks Procurement | R |
 | NXG Calculation Rule | Aluworks Product Engineering | R |
 | NXG Colour Finish | Aluworks Product Engineering | R |
@@ -430,6 +439,7 @@ Generated from the shipped DocType JSON. R read, W write, C create, D delete, S 
 | NXG Estimate | Aluworks Estimation | R |
 | NXG Aluworks Settings | Aluworks Foundation | R |
 | NXG Material Requirement | Aluworks Procurement | R |
+| NXG Project BOQ | Aluworks Procurement | R |
 | NXG Stock Reservation | Aluworks Procurement | R |
 | NXG Calculation Rule | Aluworks Product Engineering | R |
 | NXG Colour Finish | Aluworks Product Engineering | R |
@@ -490,6 +500,7 @@ Generated from the shipped DocType JSON. R read, W write, C create, D delete, S 
 | NXG Snag | Aluworks Delivery | R |
 | NXG Aluworks Settings | Aluworks Foundation | R |
 | NXG Material Requirement | Aluworks Procurement | RWC |
+| NXG Project BOQ | Aluworks Procurement | R |
 | NXG Stock Reservation | Aluworks Procurement | R |
 | NXG Calculation Rule | Aluworks Product Engineering | R |
 | NXG Colour Finish | Aluworks Product Engineering | R |
@@ -543,6 +554,7 @@ Generated from the shipped DocType JSON. R read, W write, C create, D delete, S 
 | NXG Estimate | Aluworks Estimation | RWCD |
 | NXG Aluworks Settings | Aluworks Foundation | RWCD |
 | NXG Material Requirement | Aluworks Procurement | RWCD |
+| NXG Project BOQ | Aluworks Procurement | RWCD |
 | NXG Stock Reservation | Aluworks Procurement | RWCD |
 | NXG Calculation Rule | Aluworks Product Engineering | RWCD |
 | NXG Colour Finish | Aluworks Product Engineering | RWCD |
@@ -580,6 +592,7 @@ Generated from the shipped DocType JSON. R read, W write, C create, D delete, S 
 | NXG Estimate | Aluworks Estimation | RWCD |
 | NXG Aluworks Settings | Aluworks Foundation | RWCD |
 | NXG Material Requirement | Aluworks Procurement | RWCD |
+| NXG Project BOQ | Aluworks Procurement | RWCD |
 | NXG Stock Reservation | Aluworks Procurement | RWCD |
 | NXG Calculation Rule | Aluworks Product Engineering | RWCD |
 | NXG Colour Finish | Aluworks Product Engineering | RWCD |

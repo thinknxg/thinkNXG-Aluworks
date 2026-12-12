@@ -1,0 +1,100 @@
+{
+ "actions": [],
+ "creation": "2026-12-12 17:30:00.000000",
+ "description": "Where a quantity on a BOQ row came from: the shortage of one item on one Material Requirement.",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "item_code",
+  "warehouse",
+  "requirement",
+  "requirement_item",
+  "required_qty",
+  "shortage_qty",
+  "requested_qty",
+  "fetched_qty",
+  "fetched_on"
+ ],
+ "fields": [
+  {
+   "fieldname": "item_code",
+   "fieldtype": "Link",
+   "label": "Item",
+   "options": "Item",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "warehouse",
+   "fieldtype": "Link",
+   "label": "Warehouse",
+   "options": "Warehouse",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "requirement",
+   "fieldtype": "Link",
+   "label": "Material Requirement",
+   "options": "NXG Material Requirement",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "requirement_item",
+   "fieldtype": "Data",
+   "label": "Requirement Row",
+   "read_only": 1,
+   "hidden": 1
+  },
+  {
+   "fieldname": "required_qty",
+   "fieldtype": "Float",
+   "label": "Required",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "shortage_qty",
+   "fieldtype": "Float",
+   "label": "Shortage",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "requested_qty",
+   "fieldtype": "Float",
+   "label": "Already Requested",
+   "read_only": 1
+  },
+  {
+   "fieldname": "fetched_qty",
+   "fieldtype": "Float",
+   "label": "Fetched into BOQ",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "fetched_on",
+   "fieldtype": "Datetime",
+   "label": "Fetched On",
+   "read_only": 1
+  }
+ ],
+ "icon": "link",
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-12 17:30:00.000000",
+ "modified_by": "Administrator",
+ "module": "Aluworks Procurement",
+ "name": "NXG BOQ Source",
+ "owner": "Administrator",
+ "permissions": [],
+ "row_format": "Dynamic",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 0,
+ "istable": 1,
+ "editable_grid": 1
+}

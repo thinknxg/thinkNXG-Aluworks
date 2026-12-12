@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.11.0 - NXG Project BOQ (phase 2: shortage-driven bill of quantities)
+- New **NXG Project BOQ** (module Aluworks Procurement, numbered BOQ-YYYY-#####): the materials still to buy for a project. **Get Materials** (or **Create BOQ** on a planned Material Requirement) fetches only the shortage not yet requested, one row per item and warehouse, with a source row recording which requirement and quantity fed it.
+- Add items by hand and an **Additional Qty** (wastage, spares) on any row. The shortage itself is read from the Material Requirement and never typed. Row type shows Material Requirement, Mixed or Manual Addition.
+- Rates come from the Item: last purchase rate, then valuation rate, then the buying Item Price, then the Cost Sheet accessory rate. A rate you type is kept and marked Manual. Rows without a rate are counted on the BOQ.
+- **Refresh Shortage** lists what changed in the requirements (new, changed, no longer needed) and applies only the lines you tick. Manual rows and additional quantities are never changed.
+- A Material Requirement can sit in one open BOQ only, and once it does its own Request Shortage is blocked: Material Requests for it come from the BOQ.
+- The thinkNXG ERP Project of the Sales Order is linked to the BOQ and created from the order when it has none.
+- Roles: Design Engineer, Project Manager, Purchase Manager and Management User edit; others read.
+- Run `bench --site <site> migrate` to update. Review, approval, Material Request creation, budgets and reports follow in the next releases.
+
 ## 1.10.0 - Opening descriptions and Create Quotation
 - **NXG Estimate**: each opening has an editable Description. It is kept when the estimate is recalculated, printed under the opening on the Estimate Sheet and in a Description column on the NXG BOQ, and it is the starting text of the quotation line.
 - **NXG Quotation**: the Description of each opening is editable in the table. Your text is kept when the quotation is saved again, and it prints on the NXG Quotation.

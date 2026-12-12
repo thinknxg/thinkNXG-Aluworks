@@ -1,0 +1,222 @@
+{
+ "actions": [],
+ "creation": "2026-12-12 17:30:00.000000",
+ "description": "One material to buy for the project, with the quantity from the shortage plus any additional quantity, its rate and its procurement progress.",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "item_code",
+  "item_name",
+  "description",
+  "item_group",
+  "uom",
+  "source_type",
+  "required_qty",
+  "available_stock",
+  "allocated_qty",
+  "shortage_qty",
+  "additional_qty",
+  "boq_qty",
+  "rate",
+  "rate_source",
+  "amount",
+  "warehouse",
+  "required_date",
+  "remarks",
+  "requested_qty",
+  "ordered_qty",
+  "received_qty",
+  "pending_qty",
+  "procurement_status",
+  "last_material_request"
+ ],
+ "fields": [
+  {
+   "fieldname": "item_code",
+   "fieldtype": "Link",
+   "label": "Item",
+   "options": "Item",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "item_name",
+   "fieldtype": "Data",
+   "label": "Item Name",
+   "fetch_from": "item_code.item_name",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "description",
+   "fieldtype": "Small Text",
+   "label": "Description"
+  },
+  {
+   "fieldname": "item_group",
+   "fieldtype": "Link",
+   "label": "Item Group",
+   "options": "Item Group",
+   "fetch_from": "item_code.item_group",
+   "read_only": 1
+  },
+  {
+   "fieldname": "uom",
+   "fieldtype": "Link",
+   "label": "UOM",
+   "options": "UOM",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "source_type",
+   "fieldtype": "Select",
+   "label": "Source",
+   "options": "Material Requirement\nManual Addition\nMixed",
+   "default": "Manual Addition",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "required_qty",
+   "fieldtype": "Float",
+   "label": "Required",
+   "read_only": 1
+  },
+  {
+   "fieldname": "available_stock",
+   "fieldtype": "Float",
+   "label": "On Hand",
+   "read_only": 1
+  },
+  {
+   "fieldname": "allocated_qty",
+   "fieldtype": "Float",
+   "label": "Reserved",
+   "read_only": 1
+  },
+  {
+   "fieldname": "shortage_qty",
+   "fieldtype": "Float",
+   "label": "Shortage",
+   "read_only": 1,
+   "in_list_view": 1,
+   "description": "From the Material Requirement. Never typed here."
+  },
+  {
+   "fieldname": "additional_qty",
+   "fieldtype": "Float",
+   "label": "Additional Qty",
+   "non_negative": 1,
+   "in_list_view": 1,
+   "description": "Wastage, spares or a manual item. Added to the shortage."
+  },
+  {
+   "fieldname": "boq_qty",
+   "fieldtype": "Float",
+   "label": "BOQ Qty",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "rate",
+   "fieldtype": "Currency",
+   "label": "Rate",
+   "options": "currency",
+   "non_negative": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "rate_source",
+   "fieldtype": "Select",
+   "label": "Rate Source",
+   "options": "\nLast Purchase Rate\nValuation Rate\nItem Price\nCost Sheet\nManual",
+   "read_only": 1
+  },
+  {
+   "fieldname": "amount",
+   "fieldtype": "Currency",
+   "label": "Amount",
+   "options": "currency",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "warehouse",
+   "fieldtype": "Link",
+   "label": "Warehouse",
+   "options": "Warehouse"
+  },
+  {
+   "fieldname": "required_date",
+   "fieldtype": "Date",
+   "label": "Required By"
+  },
+  {
+   "fieldname": "remarks",
+   "fieldtype": "Small Text",
+   "label": "Remarks"
+  },
+  {
+   "fieldname": "requested_qty",
+   "fieldtype": "Float",
+   "label": "Requested",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "ordered_qty",
+   "fieldtype": "Float",
+   "label": "Ordered",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "received_qty",
+   "fieldtype": "Float",
+   "label": "Received",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "pending_qty",
+   "fieldtype": "Float",
+   "label": "Pending",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "procurement_status",
+   "fieldtype": "Select",
+   "label": "Procurement",
+   "options": "Not Requested\nRequested\nOrdered\nPartially Received\nReceived",
+   "default": "Not Requested",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "last_material_request",
+   "fieldtype": "Link",
+   "label": "Last Material Request",
+   "options": "Material Request",
+   "read_only": 1,
+   "no_copy": 1
+  }
+ ],
+ "icon": "package",
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-12 17:30:00.000000",
+ "modified_by": "Administrator",
+ "module": "Aluworks Procurement",
+ "name": "NXG BOQ Item",
+ "owner": "Administrator",
+ "permissions": [],
+ "row_format": "Dynamic",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 0,
+ "istable": 1,
+ "editable_grid": 1
+}

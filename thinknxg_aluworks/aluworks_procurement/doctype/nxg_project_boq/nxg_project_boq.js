@@ -1,0 +1,83 @@
+function nxg_b_call(frm, method, args) {
+  return frappe.call({ method: `thinknxg_aluworks.api.boq.${method}`, args: Object.assign({ boq: frm.doc.name }, args || {}), freeze: true })
+    .then((r) => { frm.reload_doc(); return r; });
+}
+
+function nxg_b_fetch(frm) {
+  frappe.call({ method: "thinknxg_aluworks.api.boq.requirement_candidates", args: { boq: frm.doc.name }, freeze: true }).then((r) => {
+    const list = r.message || [];
+    if (!list.length) return frappe.msgprint(__("This Sales Order has no planned Material Requirement. Plan one first."));
+    const d = new frappe.ui.Dialog({
+      title: __("Get Materials from Material Requirements"),
+      fields: [{ fieldtype: "HTML", fieldname: "info" }].concat(list.map((c) => ({
+        fieldtype: "Check", fieldname: c.name, label: `${c.name} - ${__("{0} item(s) to buy", [c.items])}${c.imported_in ? " - " + __("already in {0}", [c.imported_in]) : ""}`,
+        default: c.items && !c.imported_in ? 1 : 0, read_only: c.imported_in ? 1 : 0,
+      }))),
+      primary_action_label: __("Get Materials"),
+      primary_action(values) {
+        const picked = list.filter((c) => values[c.name] && !c.imported_in).map((c) => c.name);
+        if (!picked.length) return frappe.msgprint(__("Choose a requirement."));
+        d.hide();
+        nxg_b_call(frm, "fetch_requirements", { requirements: JSON.stringify(picked) }).then((res) => {
+          const m = res.message || {};
+          frappe.show_alert({ message: __("{0} item(s) added, {1} skipped (nothing left to request).", [m.added || 0, m.skipped || 0]), indicator: "green" });
+        });
+      },
+    });
+    d.fields_dict.info.$wrapper.html(`<p class="text-muted">${__("Only the shortage not yet requested is fetched. Items already on the BOQ keep their additional quantity and rate.")}</p>`);
+    d.show();
+  });
+}
+
+function nxg_b_refresh(frm) {
+  frappe.call({ method: "thinknxg_aluworks.api.boq.refresh_preview", args: { boq: frm.doc.name }, freeze: true }).then((r) => {
+    const diffs = r.message || [];
+    if (!diffs.length) return frappe.show_alert({ message: __("The BOQ matches its Material Requirements."), indicator: "green" });
+    const rows = diffs.map((x, i) => `<tr><td><input type="checkbox" class="nxg-b-pick" data-i="${i}" checked></td><td>${frappe.utils.escape_html(x.requirement)}</td><td>${frappe.utils.escape_html(x.item_code || "")}</td><td>${__(x.status)}</td><td class="text-right">${x.old}</td><td class="text-right">${x.new}</td></tr>`).join("");
+    const d = new frappe.ui.Dialog({
+      title: __("Review Shortage Changes"),
+      fields: [{ fieldtype: "HTML", fieldname: "tbl" }],
+      primary_action_label: __("Apply Selected"),
+      primary_action() {
+        const keys = [];
+        d.$wrapper.find(".nxg-b-pick:checked").each(function () { keys.push(diffs[$(this).data("i")]); });
+        d.hide();
+        if (keys.length) nxg_b_call(frm, "apply_refresh", { keys: JSON.stringify(keys) });
+      },
+    });
+    d.fields_dict.tbl.$wrapper.html(`<table class="table table-bordered"><thead><tr><th></th><th>${__("Requirement")}</th><th>${__("Item")}</th><th>${__("Change")}</th><th>${__("Fetched")}</th><th>${__("Now")}</th></tr></thead><tbody>${rows}</tbody></table><p class="text-muted">${__("Manual rows and additional quantities are never changed.")}</p>`);
+    d.show();
+  });
+}
+
+frappe.ui.form.on("NXG Project BOQ", {
+  setup(frm) {
+    frm.set_query("sales_order", () => ({ filters: { docstatus: ["!=", 2] } }));
+    frm.set_query("warehouse", "items", () => ({ filters: { company: frm.doc.company || undefined, is_group: 0 } }));
+  },
+  refresh(frm) {
+    frm.set_intro("");
+    if (frm.is_new()) return;
+    const editable = ["Draft", "Pending Review"].includes(frm.doc.status);
+    if (frm.doc.unpriced_items) frm.set_intro(__("{0} item(s) have no rate yet. Enter a rate or add an Item Price before approval.", [frm.doc.unpriced_items]), "orange");
+    if (!editable) frm.set_intro(__("This BOQ is {0}.", [frm.doc.status.toLowerCase()]), "blue");
+    if (editable && !frm.is_dirty()) {
+      frm.add_custom_button(__("Get Materials"), () => nxg_b_fetch(frm), __("Actions")).addClass("btn-primary");
+      if ((frm.doc.sources || []).length) frm.add_custom_button(__("Refresh Shortage"), () => nxg_b_refresh(frm), __("Actions"));
+    }
+    frm.add_custom_button(__("Sales Order"), () => frappe.set_route("Form", "Sales Order", frm.doc.sales_order), __("View"));
+    if (frm.doc.project) frm.add_custom_button(__("Project"), () => frappe.set_route("Form", "Project", frm.doc.project), __("View"));
+    frm.add_custom_button(__("Material Requests"), () => frappe.set_route("List", "Material Request", { nxg_boq: frm.doc.name }), __("View"));
+  },
+});
+
+frappe.ui.form.on("NXG BOQ Item", {
+  item_code(frm, cdt, cdn) {
+    const row = locals[cdt][cdn];
+    if (!row.item_code) return;
+    frappe.db.get_value("Item", row.item_code, ["item_name", "stock_uom", "description"]).then((r) => {
+      const v = r.message || {};
+      frappe.model.set_value(cdt, cdn, { item_name: v.item_name, uom: row.uom || v.stock_uom, description: row.description || (v.description || "").slice(0, 500) });
+    });
+  },
+});

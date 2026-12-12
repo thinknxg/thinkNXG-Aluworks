@@ -50,8 +50,6 @@ Exact rights per DocType: see `PERMISSIONS.md`.
 5. Create users and assign roles.
 6. Run **NXG Go-Live Check** until there are no Fails (read each Warn).
 
-**Descriptions and Create Quotation.** Type a Description for each opening on the Estimate; it prints on the Estimate Sheet and the BOQ and starts the quotation line. Edit it in the quotation's Openings table if the customer text should differ. On an approved estimate choose Create Quotation; if one already exists you are asked before another is made.
-
 ## Reports
 
 NXG Opening Trace, NXG Go-Live Check, NXG Warranty Expiry, NXG Service Requests, NXG E-Invoice Status, plus the reports of earlier phases listed on the workspace.
