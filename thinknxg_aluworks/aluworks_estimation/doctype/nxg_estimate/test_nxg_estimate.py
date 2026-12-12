@@ -429,6 +429,22 @@ class TestNXGEstimate(IntegrationTestCase):
 		self.assertAlmostEqual(q.total_list, est.total_selling, delta=0.05)
 		self.assertAlmostEqual(q.total_cost, est.total_cost, delta=0.05)
 
+	def test_print_groups_the_materials_under_each_configuration_title(self):
+		est = self._estimate()
+		html = frappe.render_template(frappe.db.get_value("Print Format", "NXG Estimate Sheet", "html"), {"doc": est})
+		titles = []
+		for m in est.materials:
+			if m.configuration_title not in titles:
+				titles.append(m.configuration_title)
+		self.assertTrue(titles and all(titles))
+		positions = [html.index(f"<b>{t}</b>") for t in titles]
+		self.assertEqual(positions, sorted(positions))
+		self.assertEqual(html.count('class="grp"'), len(titles))
+		self.assertEqual(html.count('class="sub"'), len(titles))
+		est.materials[0].configuration_title = ""
+		loose = frappe.render_template(frappe.db.get_value("Print Format", "NXG Estimate Sheet", "html"), {"doc": est})
+		self.assertIn("Materials without a configuration", loose)
+
 	def test_print_format_renders_the_totals(self):
 		est = self._estimate()
 		html = frappe.render_template(frappe.db.get_value("Print Format", "NXG Estimate Sheet", "html"), {"doc": est})

@@ -103,9 +103,45 @@ function nxg_elev_setup(frm) {
   }
 }
 
+
+function nxg_mat_heads(frm) {
+  const grid = frm.fields_dict.materials && frm.fields_dict.materials.grid;
+  if (!grid) return;
+  const $rows = grid.wrapper.find(".grid-body .rows");
+  if (!$rows.length) return;
+  const wanted = [];
+  let last = null;
+  $rows.children(".grid-row").each(function () {
+    const name = $(this).attr("data-name");
+    const row = name && locals["NXG Estimate Material"] && locals["NXG Estimate Material"][name];
+    if (!row) return;
+    const title = row.configuration_title || "";
+    if (last === null || title !== last) wanted.push([this, title]);
+    last = title;
+  });
+  const have = $rows.children(".nxg-mat-head").map(function () { return $(this).data("title") + "|" + ($(this).next().attr("data-name") || ""); }).get().join(",");
+  const need = wanted.map(([el, t]) => t + "|" + $(el).attr("data-name")).join(",");
+  if (have === need) return;
+  $rows.children(".nxg-mat-head").remove();
+  wanted.forEach(([el, title]) => {
+    $(`<div class="nxg-mat-head" style="padding:6px 12px;background:var(--bg-gray, #f3f3f3);font-weight:600;border-bottom:1px solid var(--border-color, #d1d8dd)"></div>`)
+      .text(title || __("Materials without a configuration")).data("title", title).insertBefore(el);
+  });
+}
+
+function nxg_mat_setup(frm) {
+  const grid = frm.fields_dict.materials && frm.fields_dict.materials.grid;
+  if (!grid) return;
+  nxg_mat_heads(frm);
+  if (frm.nxg_mat_observer) frm.nxg_mat_observer.disconnect();
+  frm.nxg_mat_observer = new MutationObserver(() => nxg_mat_heads(frm));
+  frm.nxg_mat_observer.observe(grid.wrapper[0], { childList: true, subtree: true });
+}
+
 frappe.ui.form.on("NXG Estimate", {
   refresh(frm) {
     nxg_elev_setup(frm);
+    nxg_mat_setup(frm);
     const locked = ["Submitted", "Approved", "Rejected", "Superseded"].includes(frm.doc.status);
     const approver = frappe.user.has_role(["Costing Manager", "thinkNXG Administrator", "System Manager"]);
     frm.set_intro("");

@@ -1,6 +1,6 @@
 {
  "actions": [],
- "creation": "2026-12-10 11:00:00.000000",
+ "creation": "2026-12-12 14:00:00.000000",
  "description": "One pane to cut, and where it sits on its sheet.",
  "doctype": "DocType",
  "engine": "InnoDB",
@@ -85,7 +85,7 @@
  "icon": "square",
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-12-10 11:00:00.000000",
+ "modified": "2026-12-12 14:00:00.000000",
  "modified_by": "Administrator",
  "module": "Aluworks Production",
  "name": "NXG Glass Piece",

@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.9.1 - Estimate materials grouped by configuration
+- The Materials table on the Estimate form shows a heading row for each NXG Product Configuration Title; rows without a configuration sit under "Materials without a configuration". The NXG Product Configuration Title column stays in the table view.
+- The printed NXG Estimate Sheet lists the Bill of Materials the same way: a heading per configuration (with its opening number), its materials under it, and a subtotal. Totals, tax and the grand total are unchanged.
+- Run `bench --site <site> migrate` to update.
+
 ## 1.9.0 - Site Survey revisions
 - A submitted NXG Site Survey stays locked. To add or change measurements use **Actions > Revise**: the survey is cancelled and a revised draft (amended from it) is opened in one step. Its opening numbers are kept, and the project openings stay Superseded until the revision is submitted, when they update (revision number +1).
 - The size and quantity of a Project Opening that came from a survey can no longer be edited on the opening itself; revise the survey instead. Openings created by hand are unchanged.

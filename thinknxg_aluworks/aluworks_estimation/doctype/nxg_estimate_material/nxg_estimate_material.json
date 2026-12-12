@@ -1,6 +1,6 @@
 {
  "actions": [],
- "creation": "2026-12-10 11:00:00.000000",
+ "creation": "2026-12-12 14:00:00.000000",
  "description": "The bill of materials of an estimate: the materials of each opening, in the order of its configuration's Components table, with wastage, rate and amount.",
  "doctype": "DocType",
  "engine": "InnoDB",
@@ -189,7 +189,7 @@
  "icon": "package",
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-12-10 11:00:00.000000",
+ "modified": "2026-12-12 14:00:00.000000",
  "modified_by": "Administrator",
  "module": "Aluworks Estimation",
  "name": "NXG Estimate Material",
