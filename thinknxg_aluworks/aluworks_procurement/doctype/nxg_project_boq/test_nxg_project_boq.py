@@ -1345,3 +1345,26 @@ class TestNXGProjectBOQ(IntegrationTestCase):
 		refresh_budget(budget.name)
 		line = frappe.get_all("NXG Budget Line", filters={"parent": budget.name, "budget_head": "Labour"}, fields=["actual_amount", "balance_amount"])[0]
 		self.assertEqual((line.actual_amount, line.balance_amount), (120, 380))
+
+	def test_the_revision_reports_run_and_reconcile(self):
+		from thinknxg_aluworks.aluworks_procurement.report.nxg_project_pnl import nxg_project_pnl as pnl
+		from thinknxg_aluworks.aluworks_procurement.report.nxg_boq_revision_analysis import nxg_boq_revision_analysis as boqrep
+		from thinknxg_aluworks.aluworks_procurement.report.nxg_budget_revision_analysis import nxg_budget_revision_analysis as budrep
+
+		budget, boq = self._approved_budget()
+		rev = self._bev(budget)
+		rev.lines[0].revised_amount = rev.lines[0].current_amount + 250
+		rev.save()
+		self._bev_apply(rev)
+		columns, rows, message, chart, summary = budrep.execute({"budget": budget.name})
+		line = next(r for r in rows if r.get("budget") == budget.name and r["budget_head"] == rev.lines[0].budget_head)
+		self.assertAlmostEqual(line["revision_change"] if "revision_change" in line else line["revision_variance"], 250, places=2)
+		self.assertAlmostEqual(line["revised"] - line["original"], 250, places=2)
+		self.assertAlmostEqual(line["available"], line["revised"] - line["committed"] - line["actual"], places=2)
+		self.assertEqual(rows[-1]["budget_head"], "Total")
+		columns, rows, *_rest = boqrep.execute({"project": budget.project})
+		self.assertIsInstance(rows, list)
+		for group in ("Project", "Project Revision", "Budget Head", "Cost Center", "Account"):
+			columns, rows, *_rest = pnl.execute({"company": budget.company, "group_by": group})
+			self.assertEqual(rows[-1]["group"], "Total")
+			self.assertAlmostEqual(sum(r["profit"] for r in rows[:-1]), rows[-1]["profit"], places=2)

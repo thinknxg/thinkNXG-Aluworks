@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.22.0
+
+Revision reports (revision phase 5).
+
+- NXG Project PnL: income, expense, profit and margin from the General Ledger, grouped by Project, Project Revision, Budget Head, Cost Center, Branch or Account, with filters for company, dates, project, revision, head, cost center and account. Entries without the chosen dimension are listed as Unattributed, so the groups always add up to the total and nothing is counted twice. Cancelled entries and period closing vouchers are excluded.
+- NXG BOQ Revision Analysis: every BOQ revision with previous and revised totals, increase, decrease, row counts, approval and the budget revision that took it.
+- NXG Budget Revision Analysis: per budget line, original, revised, revision change, committed, actual, available and percent used. The original comes from the first applied revision that touched the line.
+
 ## 1.21.0
 
 Budget Revision and the Budget Head dimension (revision phase 4).
