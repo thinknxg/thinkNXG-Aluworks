@@ -10,7 +10,7 @@ import frappe
 from . import data as D
 
 NXG_BY_COMPANY = [
-	"NXG Service Request", "NXG Warranty", "NXG Installation Job", "NXG Dispatch Note", "NXG QC Inspection", "NXG Offcut",
+	"NXG Project Budget", "NXG Project BOQ", "NXG Service Request", "NXG Warranty", "NXG Installation Job", "NXG Dispatch Note", "NXG QC Inspection", "NXG Offcut",
 	"NXG Cutting Plan", "NXG Production Order", "NXG Material Requirement", "NXG Quotation", "NXG Estimate",
 	"NXG Product Configuration", "NXG Site Survey", "NXG Project Opening", "NXG Enquiry", "NXG EInvoice Record",
 ]

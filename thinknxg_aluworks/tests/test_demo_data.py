@@ -6,6 +6,22 @@ from thinknxg_aluworks.setup.layouts import LAYOUTS
 
 
 class TestDemoData(unittest.TestCase):
+	def test_removal_covers_the_boq_and_budget_records_the_load_creates(self):
+		import ast
+		import os
+
+		path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "demo", "remover.py")
+		with open(path, encoding="utf-8") as fh:
+			tree = ast.parse(fh.read())
+		names = next(ast.literal_eval(n.value) for n in tree.body if isinstance(n, ast.Assign) and n.targets[0].id == "NXG_BY_COMPANY")
+		self.assertEqual(len(names), len(set(names)))
+		for dt_name in ("NXG Project Budget", "NXG Project BOQ"):
+			self.assertIn(dt_name, names)
+			self.assertLess(names.index(dt_name), names.index("NXG Material Requirement"))
+		# the first group is removed before the accounting documents, the second after them
+		self.assertIn("NXG Material Requirement", names[:11])
+		self.assertIn("NXG Enquiry", names[11:])
+
 	def test_openings_are_consistent_with_the_masters(self):
 		layouts = {l[0] for l in LAYOUTS} | {l[0] for l in D.LAYOUT_EXTRA}
 		glass = {g[0] for g in D.GLASS}

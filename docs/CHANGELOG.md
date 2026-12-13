@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.16.1 - Removing the demonstration data also removes its BOQs and budgets
+- **Fix**: the 1.15.2 change that makes the demonstration data remove its NXG Project BOQ and NXG Project Budget records had not taken effect, so a removal left them behind and shifted the order in which other records were removed. Removal now deletes the budgets and BOQs first.
+- Run `bench --site <site> migrate` to update. To get the BOQ and budget demo records on a site that already has the demo data, remove the demo data in Aluworks Settings and load it again.
+
 ## 1.16.0 - Opening Series on the estimate and BOQ
 - **NXG Estimate**: the Openings table has an **Opening Series** column and the Materials table carries the series of each opening. The value comes from the project opening, which takes it from the NXG Site Survey opening, so it follows a survey revision when the estimate is recalculated. The heading of each group of materials shows it in brackets after the opening, for example "(MW01-W-01, Series MW01)".
 - **NXG Estimate Sheet** prints a Series column in the Openings table and the series in brackets in each Materials heading. **NXG BOQ** prints a Series column.
