@@ -20,3 +20,15 @@ def act(request, action, reason=None):
 	doc.flags.ignore_permissions = True
 	method = getattr(doc, action)
 	return method(reason) if action == "reject" else method()
+
+
+@frappe.whitelist()
+def reconcile(boq=None, request=None):
+	"""Reconciliation rows of a BOQ, or the preview of a revision request."""
+	from thinknxg_aluworks.boq import reconcile_service as S
+
+	if request:
+		frappe.get_doc("NXG BOQ Revision Request", request).check_permission("read")
+		return S.preview(request)
+	frappe.get_doc("NXG Project BOQ", boq).check_permission("read")
+	return S.reconcile_boq(boq)

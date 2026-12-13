@@ -1091,3 +1091,97 @@ class TestNXGProjectBOQ(IntegrationTestCase):
 		self.assertEqual(boq.items[0].project_revision, project_revision.name)
 		self.assertAlmostEqual(frappe.db.get_value("NXG Project Revision", project_revision.name, "material_impact"), rev.net_variation, places=2)
 		self.assertFalse(boq.project_revision)  # the BOQ header keeps its own scope
+
+	def _reconcile_row(self, boq, row_name):
+		from thinknxg_aluworks.boq import reconcile_service
+
+		return next(r for r in reconcile_service.reconcile_boq(boq.name) if r["boq_row"] == row_name)
+
+	def test_an_increase_shows_as_additional_and_a_request_can_be_raised_for_it(self):
+		req, boq = self._approved()
+		rev = self._brev(boq)
+		row = rev.items[0]
+		name, old = row.boq_row, row.old_qty
+		row.new_qty = old + 4
+		rev.save()
+		self._brev_apply(rev)
+		boq.reload()
+		fig = self._reconcile_row(boq, name)
+		self.assertEqual((fig["status"], fig["revision_change"]), ("Additional to Request", 4.0))
+		self.assertAlmostEqual(fig["to_request"], old + 4, places=2)  # nothing was requested yet
+		self.assertAlmostEqual(next(r for r in boq.items if r.name == name).pending_qty, old + 4, places=2)
+
+	def test_a_reduction_below_what_is_requested_is_reported_and_history_is_untouched(self):
+		from unittest import mock
+
+		req, boq = self._approved()
+		row = boq.items[0]
+		name, qty, rate = row.name, row.boq_qty, row.rate
+		rev = self._brev(boq)
+		rev.items[0].new_qty = round(qty / 2, 3)
+		rev.save()
+		self._brev_apply(rev)
+		with mock.patch("thinknxg_aluworks.boq.service.counters", return_value=({name: qty}, {name: qty}, {name: 0.0})):
+			fig = self._reconcile_row(boq, name)
+		self.assertEqual(fig["status"], "Over Ordered")
+		self.assertAlmostEqual(fig["over_requested"], qty - round(qty / 2, 3), places=2)
+		self.assertAlmostEqual(fig["value_at_risk"], round((qty - round(qty / 2, 3)) * rate, 2), places=2)
+		self.assertEqual((fig["requested"], fig["ordered"]), (qty, qty))
+
+	def test_a_removed_item_stays_visible_as_removed(self):
+		req, boq = self._approved()
+		if len(boq.items) < 2:
+			self.skipTest("needs two rows")
+		rev = self._brev(boq)
+		gone = rev.items[0]
+		name, code = gone.boq_row, gone.item_code
+		gone.remove = 1
+		rev.save()
+		self._brev_apply(rev)
+		from thinknxg_aluworks.boq import reconcile_service
+
+		rows = [r for r in reconcile_service.reconcile_boq(boq.name) if r["boq_row"] == name]
+		self.assertEqual((len(rows), rows[0]["status"], rows[0]["item_code"]), (1, "Removed", code))
+		self.assertLess(rows[0]["revision_change"], 0)
+
+	def test_the_preview_shows_the_effect_before_approval_and_changes_nothing(self):
+		from unittest import mock
+
+		from thinknxg_aluworks.boq import reconcile_service
+
+		req, boq = self._approved()
+		row = boq.items[0]
+		name, qty = row.name, row.boq_qty
+		rev = self._brev(boq)
+		rev.items[0].new_qty = round(qty / 2, 3)
+		rev.save()
+		with mock.patch("thinknxg_aluworks.boq.service.counters", return_value=({name: qty}, {name: 0.0}, {name: 0.0})):
+			fig = next(r for r in reconcile_service.preview(rev.name) if r["boq_row"] == name)
+		self.assertEqual(fig["status"], "Over Requested")
+		self.assertAlmostEqual(frappe.db.get_value("NXG BOQ Item", name, "boq_qty"), qty, places=3)
+		self.assertEqual(frappe.db.get_value("NXG BOQ Revision Request", rev.name, "status"), "Draft")
+
+	def test_consumption_comes_from_issues_to_the_project(self):
+		from unittest import mock
+
+		from thinknxg_aluworks.boq import reconcile_service
+
+		req, boq = self._approved()
+		code = boq.items[0].item_code
+		with mock.patch.object(reconcile_service, "consumed_by_item", return_value={code: 2.0}):
+			fig = next(r for r in reconcile_service.reconcile_boq(boq.name) if r["item_code"] == code)
+		self.assertEqual(fig["consumed"], 2.0)
+
+	def test_the_variation_report_runs_and_lists_the_revision(self):
+		from thinknxg_aluworks.aluworks_procurement.report.nxg_material_requirement_variation.nxg_material_requirement_variation import execute
+
+		req, boq = self._approved()
+		rev = self._brev(boq)
+		rev.items[0].new_qty = rev.items[0].old_qty + 3
+		rev.save()
+		self._brev_apply(rev)
+		columns, data, _m, _c, summary = execute({"boq": boq.name})
+		self.assertEqual(len(data), len(boq.items))
+		self.assertEqual(data[0]["status"], "Additional to Request")
+		self.assertEqual(execute({"boq": boq.name, "only_exceptions": 1})[1][0]["boq"], boq.name)
+		self.assertTrue(summary)

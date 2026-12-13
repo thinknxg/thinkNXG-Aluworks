@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.20.0
+
+Material reconciliation (revision phase 3).
+
+- New report NXG Material Requirement Variation: per BOQ row, the revised quantity against what is requested, ordered, received and consumed, with To Request, Over Requested, Over Ordered, Surplus Received, Remaining to Receive, Received-Not-Consumed, the value at risk, and a status (Additional to Request, Over Requested, Over Ordered, Surplus Received, Covered, Removed). Items a revision removed stay listed as Removed. Quantities are counted from the Material Request, Purchase Order, Purchase Receipt and Stock Entry rows, not from stored counters.
+- A reduction below what is already requested, ordered or received is reported with its value. No Material Request, Purchase Order, Purchase Receipt or Stock Entry is changed. The extra quantity of an increase is raised with the existing Create Material Request button, which asks only for the part not yet requested.
+- BOQ form: View, Reconciliation. Revision Request form: View, Procurement Impact shows the effect of a pending revision before it is approved.
+- Consumption means stock issued to the project: submitted Stock Entries of type Material Issue or Material Consumption for Manufacture that take stock from a warehouse and put it in none.
+
 ## 1.19.0
 
 BOQ Revision Request (revision phase 2).

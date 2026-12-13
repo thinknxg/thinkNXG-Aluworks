@@ -46,3 +46,18 @@ function nxg_br_row(frm, cdt, cdn) {
   frappe.model.set_value(cdt, cdn, "new_amount", amount);
   frappe.model.set_value(cdt, cdn, "amount_variance", amount - flt(r.old_amount));
 }
+
+function nxg_show_reconciliation(rows, title) {
+  const css = { "Surplus Received": "red", "Over Ordered": "red", "Over Requested": "orange", "Additional to Request": "blue", Covered: "green", Removed: "gray" };
+  const body = rows.map((r) => `<tr><td>${frappe.utils.escape_html(r.item_code)}</td><td class="text-right">${flt(r.boq_qty)}</td><td class="text-right">${flt(r.requested)}</td><td class="text-right">${flt(r.ordered)}</td><td class="text-right">${flt(r.received)}</td><td class="text-right">${flt(r.consumed)}</td><td class="text-right">${flt(r.to_request)}</td><td class="text-right">${flt(r.over_requested) + flt(r.over_ordered) + flt(r.surplus_received)}</td><td><span class="indicator-pill ${css[r.status] || "gray"}">${r.status}</span></td></tr>`).join("");
+  const d = new frappe.ui.Dialog({ title, size: "extra-large", fields: [{ fieldtype: "HTML", fieldname: "t" }] });
+  d.fields_dict.t.$wrapper.html(`<table class="table table-bordered"><thead><tr><th>${__("Item")}</th><th>${__("Qty")}</th><th>${__("Requested")}</th><th>${__("Ordered")}</th><th>${__("Received")}</th><th>${__("Consumed")}</th><th>${__("To Request")}</th><th>${__("Excess")}</th><th>${__("Status")}</th></tr></thead><tbody>${body}</tbody></table>`);
+  d.show();
+}
+
+frappe.ui.form.on("NXG BOQ Revision Request", {
+  refresh(frm) {
+    if (frm.is_new()) return;
+    frm.add_custom_button(__("Procurement Impact"), () => frappe.call({ method: "thinknxg_aluworks.api.boq_revision.reconcile", args: { request: frm.doc.name }, freeze: true }).then((r) => nxg_show_reconciliation(r.message || [], __("Procurement impact of {0}", [frm.doc.name]))), __("View"));
+  },
+});
