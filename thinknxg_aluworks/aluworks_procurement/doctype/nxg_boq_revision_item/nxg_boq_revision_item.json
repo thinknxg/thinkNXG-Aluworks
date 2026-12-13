@@ -1,0 +1,170 @@
+{
+ "actions": [],
+ "creation": "2026-12-13 18:30:00.000000",
+ "description": "One BOQ row in a revision: what it holds now, what it should hold, and the difference.",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "boq_row",
+  "item_code",
+  "item_name",
+  "uom",
+  "warehouse",
+  "change_type",
+  "remove",
+  "old_qty",
+  "new_qty",
+  "old_rate",
+  "new_rate",
+  "old_amount",
+  "new_amount",
+  "qty_variance",
+  "rate_variance",
+  "amount_variance",
+  "requested_qty",
+  "remarks"
+ ],
+ "fields": [
+  {
+   "fieldname": "boq_row",
+   "fieldtype": "Data",
+   "label": "BOQ Row",
+   "read_only": 1,
+   "no_copy": 1,
+   "hidden": 1
+  },
+  {
+   "fieldname": "item_code",
+   "fieldtype": "Link",
+   "label": "Item",
+   "options": "Item",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "item_name",
+   "fieldtype": "Data",
+   "label": "Item Name",
+   "read_only": 1
+  },
+  {
+   "fieldname": "uom",
+   "fieldtype": "Link",
+   "label": "UOM",
+   "options": "UOM",
+   "read_only": 1
+  },
+  {
+   "fieldname": "warehouse",
+   "fieldtype": "Link",
+   "label": "Warehouse",
+   "options": "Warehouse"
+  },
+  {
+   "fieldname": "change_type",
+   "fieldtype": "Select",
+   "label": "Change",
+   "options": "Unchanged\nAdded\nModified\nRemoved",
+   "default": "Unchanged",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "remove",
+   "fieldtype": "Check",
+   "label": "Remove",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "old_qty",
+   "fieldtype": "Float",
+   "label": "Previous Qty",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "new_qty",
+   "fieldtype": "Float",
+   "label": "Revised Qty",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "old_rate",
+   "fieldtype": "Currency",
+   "label": "Previous Rate",
+   "options": "currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "new_rate",
+   "fieldtype": "Currency",
+   "label": "Revised Rate",
+   "options": "currency",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "old_amount",
+   "fieldtype": "Currency",
+   "label": "Previous Amount",
+   "options": "currency",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "new_amount",
+   "fieldtype": "Currency",
+   "label": "Revised Amount",
+   "options": "currency",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "qty_variance",
+   "fieldtype": "Float",
+   "label": "Qty Difference",
+   "read_only": 1
+  },
+  {
+   "fieldname": "rate_variance",
+   "fieldtype": "Currency",
+   "label": "Rate Difference",
+   "options": "currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "amount_variance",
+   "fieldtype": "Currency",
+   "label": "Amount Difference",
+   "options": "currency",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "requested_qty",
+   "fieldtype": "Float",
+   "label": "Already Requested",
+   "read_only": 1
+  },
+  {
+   "fieldname": "remarks",
+   "fieldtype": "Small Text",
+   "label": "Remarks"
+  }
+ ],
+ "icon": "list",
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-13 18:30:00.000000",
+ "modified_by": "Administrator",
+ "module": "Aluworks Procurement",
+ "name": "NXG BOQ Revision Item",
+ "owner": "Administrator",
+ "permissions": [],
+ "row_format": "Dynamic",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 0,
+ "istable": 1,
+ "editable_grid": 1
+}

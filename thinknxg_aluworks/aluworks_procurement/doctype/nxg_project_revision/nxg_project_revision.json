@@ -2,7 +2,7 @@
  "actions": [],
  "allow_import": 1,
  "allow_rename": 1,
- "creation": "2026-12-13 17:00:00.000000",
+ "creation": "2026-12-13 18:30:00.000000",
  "description": "A numbered, approved change of scope under a project. BOQs, budgets and ledger entries can be booked to it, so each revision is costed on its own and the original project is never overwritten.",
  "doctype": "DocType",
  "document_type": "Document",
@@ -175,7 +175,9 @@
    "fieldname": "material_impact",
    "fieldtype": "Currency",
    "label": "Material Impact",
-   "options": "currency"
+   "options": "currency",
+   "read_only": 1,
+   "description": "Filled from the BOQ revisions applied under this Project Revision."
   },
   {
    "fieldname": "prv_cb3",
@@ -231,7 +233,7 @@
  "icon": "git-branch",
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-12-13 17:00:00.000000",
+ "modified": "2026-12-13 18:30:00.000000",
  "modified_by": "Administrator",
  "module": "Aluworks Procurement",
  "name": "NXG Project Revision",

@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.19.0
+
+BOQ Revision Request (revision phase 2).
+
+- New NXG BOQ Revision Request: a reviewed change to an approved BOQ. It lists every BOQ row with previous and revised quantity, rate and amount, and the difference. Rows are matched on the BOQ row, never on position. Each row is classed Added, Modified, Removed or Unchanged. All figures are worked out on the server.
+- Summary: previous and revised BOQ total, net variation, increase, decrease, variation percent and a count of each change type.
+- Workflow: Draft, Pending Approval, Applied, Rejected, Cancelled. Project Manager, Purchase Manager, Design Engineer or Management User prepares; Management User or Purchase Manager approves. Only one open revision per BOQ. An applied revision is part of the history and cannot be cancelled or deleted; a further revision corrects it.
+- Approving applies the change to the BOQ inside one transaction under a lock, adds a history row that links to the revision, and raises the BOQ revision number. The BOQ stays Approved and its Material Requests, Purchase Orders and Receipts are not touched. The BOQ is not reopened to Draft.
+- A BOQ that changed after the revision was prepared is not overwritten. A row that already has Material Requests cannot be removed; its quantity can be reduced.
+- A revision can be booked to an approved Project Revision. The changed rows carry it, and the Project Revision's material impact becomes the net variation of its applied BOQ revisions.
+- Project Revision and BOQ Revision Request buttons now appear on their forms (the Project Revision form script was missing in 1.18.0).
+
 ## 1.18.0
 
 Project Revision (revision phase 1).

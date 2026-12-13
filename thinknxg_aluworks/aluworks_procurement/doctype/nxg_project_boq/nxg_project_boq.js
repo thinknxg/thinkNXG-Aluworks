@@ -121,3 +121,15 @@ frappe.ui.form.on("NXG Project BOQ", {
         .then((r) => frappe.set_route("Form", "NXG Project Budget", r.message)), __("Actions"));
   },
 });
+
+frappe.ui.form.on("NXG Project BOQ", {
+  refresh(frm) {
+    if (frm.is_new() || !["Approved", "Material Request Created", "Partially Procured", "Completed"].includes(frm.doc.status)) return;
+    frm.add_custom_button(__("Revision Request"), () => frappe.prompt({ fieldname: "reason", fieldtype: "Small Text", label: __("Reason for the change"), reqd: 1 }, (v) =>
+      frappe.call({ method: "thinknxg_aluworks.api.boq_revision.create", args: { boq: frm.doc.name, reason: v.reason }, freeze: true }).then((r) => frappe.set_route("Form", "NXG BOQ Revision Request", r.message)),
+      __("Revise BOQ"), __("Create")), __("Actions"));
+    frappe.db.get_list("NXG BOQ Revision Request", { filters: { boq: frm.doc.name }, fields: ["name", "status"], limit: 20 }).then((rows) => {
+      rows.forEach((r) => frm.add_custom_button(r.name + " (" + r.status + ")", () => frappe.set_route("Form", "NXG BOQ Revision Request", r.name), __("Revisions")));
+    });
+  },
+});

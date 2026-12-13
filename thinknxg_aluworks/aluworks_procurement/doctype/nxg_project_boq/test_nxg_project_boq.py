@@ -885,3 +885,209 @@ class TestNXGProjectBOQ(IntegrationTestCase):
 		self.assertEqual(rows[0]["month"], frappe.utils.today()[:7])
 		self.assertEqual(execute({"project": budget.project, "from_month": "2999-01"})[1], [])
 		self.assertTrue(chart["data"]["labels"])
+
+	def _brev_as(self, roles):
+		from unittest import mock
+
+		patcher = mock.patch("thinknxg_aluworks.boq.revision_service.user_roles", return_value=list(roles))
+		patcher.start()
+		self.addCleanup(patcher.stop)
+
+	def _brev(self, boq, reason="Client changed the glazing"):
+		return frappe.get_doc({"doctype": "NXG BOQ Revision Request", "boq": boq.name, "reason": reason}).insert(ignore_permissions=True)
+
+	def _brev_apply(self, rev):
+		self._brev_as(["Management User"])
+		rev.submit_approval()
+		rev.approve()
+		return rev
+
+	def test_a_new_revision_lists_every_boq_row_unchanged(self):
+		req, boq = self._approved()
+		rev = self._brev(boq)
+		self.assertEqual((rev.status, rev.revision_no, rev.boq, rev.project), ("Draft", boq.revision_no + 1, boq.name, boq.project))
+		self.assertEqual([r.boq_row for r in rev.items], [r.name for r in boq.items])
+		self.assertTrue(all(r.change_type == "Unchanged" for r in rev.items))
+		self.assertAlmostEqual(rev.previous_total, boq.total_amount, places=2)
+		self.assertEqual(rev.net_variation, 0)
+		with self.assertRaises(frappe.ValidationError):
+			rev.submit_approval()  # nothing changed
+
+	def test_changes_are_classified_and_priced_on_the_server(self):
+		req, boq = self._approved()
+		rev = self._brev(boq)
+		first = rev.items[0]
+		old_qty, old_rate = first.old_qty, first.old_rate
+		first.new_qty = old_qty + 4
+		first.new_rate = old_rate + 2
+		first.new_amount = 1  # a figure typed by the client is ignored
+		rev.save()
+		row = rev.items[0]
+		self.assertEqual(row.change_type, "Modified")
+		self.assertAlmostEqual(row.new_amount, round((old_qty + 4) * (old_rate + 2), 2), places=2)
+		self.assertAlmostEqual(row.amount_variance, row.new_amount - row.old_amount, places=2)
+		self.assertEqual((rev.modified_count, rev.added_count, rev.removed_count), (1, 0, 0))
+		self.assertAlmostEqual(rev.revised_total - rev.previous_total, rev.net_variation, places=2)
+		self.assertAlmostEqual(rev.variation_percent, round(rev.net_variation / rev.previous_total * 100, 2), places=2)
+
+	def test_applying_a_revision_changes_the_boq_and_keeps_history(self):
+		req, boq = self._approved()
+		rev = self._brev(boq)
+		row = rev.items[0]
+		name, old_qty = row.boq_row, row.old_qty
+		row.new_qty = old_qty + 5
+		row.new_rate = row.old_rate + 1
+		rev.save()
+		before_total, before_no = boq.total_amount, boq.revision_no
+		self._brev_apply(rev)
+		boq.reload()
+		item = next(r for r in boq.items if r.name == name)
+		self.assertEqual((rev.status, boq.status), ("Applied", "Approved"))
+		self.assertAlmostEqual(item.boq_qty, old_qty + 5, places=3)
+		self.assertAlmostEqual(item.rate, row.old_rate + 1, places=3)
+		self.assertEqual((item.revision_request, boq.revision_no), (rev.name, before_no + 1))
+		self.assertAlmostEqual(boq.total_amount, rev.revised_total, places=2)
+		history = boq.revisions[-1]
+		self.assertEqual((history.revision_request, round(history.total_before, 2)), (rev.name, round(before_total, 2)))
+		self.assertEqual(rev.revision_no, boq.revision_no)
+
+	def test_an_item_can_be_added_and_the_boq_total_follows(self):
+		req, boq = self._approved()
+		used = {r.item_code for r in boq.items}
+		item = next(i for i in frappe.get_all("Item", filters={"disabled": 0, "is_stock_item": 1}, pluck="name") if i not in used)
+		rev = self._brev(boq)
+		rev.append("items", {"item_code": item, "new_qty": 3, "new_rate": 7})
+		rev.save()
+		added = rev.items[-1]
+		self.assertEqual((added.change_type, added.old_qty, added.new_amount), ("Added", 0, 21.0))
+		self._brev_apply(rev)
+		boq.reload()
+		row = next(r for r in boq.items if r.item_code == item)
+		self.assertEqual((row.boq_qty, row.rate, row.source_type, row.revision_request), (3, 7, "Manual Addition", rev.name))
+		self.assertAlmostEqual(boq.total_amount, rev.revised_total, places=2)
+
+	def test_an_item_can_be_removed_when_nothing_is_requested(self):
+		req, boq = self._approved()
+		if len(boq.items) < 2:
+			self.skipTest("needs two rows")
+		rev = self._brev(boq)
+		gone = rev.items[0]
+		name, item = gone.boq_row, gone.item_code
+		gone.remove = 1
+		rev.save()
+		self.assertEqual((rev.items[0].change_type, rev.items[0].new_amount, rev.removed_count), ("Removed", 0, 1))
+		self.assertLess(rev.net_variation, 0)
+		self._brev_apply(rev)
+		boq.reload()
+		self.assertNotIn(name, [r.name for r in boq.items])
+		self.assertAlmostEqual(boq.total_amount, rev.revised_total, places=2)
+
+	def test_a_row_with_material_requests_cannot_be_removed_but_can_be_reduced(self):
+		req, boq = self._approved()
+		rev = self._brev(boq)
+		row = boq.items[0]
+		frappe.db.set_value("NXG BOQ Item", row.name, "requested_qty", 1)
+		rev.reload()
+		rev.items[0].remove = 1
+		with self.assertRaises(frappe.ValidationError):
+			rev.save()
+		rev.reload()
+		rev.items[0].new_qty = max(row.boq_qty / 2, 0.5)
+		rev.save()
+		self.assertEqual(rev.items[0].change_type, "Modified")
+		self.assertLess(rev.items[0].qty_variance, 0)
+
+	def test_reducing_below_the_shortage_lowers_the_shortage_part(self):
+		req, boq = self._approved()
+		rev = self._brev(boq)
+		row = rev.items[0]
+		name, target = row.boq_row, round(row.old_qty / 2, 3)
+		row.new_qty = target
+		rev.save()
+		self._brev_apply(rev)
+		boq.reload()
+		item = next(r for r in boq.items if r.name == name)
+		self.assertAlmostEqual(item.boq_qty, target, places=2)
+		self.assertEqual(item.additional_qty, 0)
+
+	def test_only_one_revision_is_open_per_boq(self):
+		req, boq = self._approved()
+		self._brev(boq)
+		with self.assertRaises(frappe.ValidationError):
+			self._brev(boq)
+
+	def test_a_boq_that_is_not_approved_cannot_be_revised(self):
+		req = self._planned()
+		boq = self._boq(req)
+		with self.assertRaises(frappe.ValidationError):
+			self._brev(boq)
+
+	def test_only_management_or_purchase_approve(self):
+		req, boq = self._approved()
+		rev = self._brev(boq)
+		rev.items[0].new_qty = rev.items[0].old_qty + 1
+		rev.save()
+		self._brev_as(["Project Manager"])
+		rev.submit_approval()
+		with self.assertRaises(frappe.ValidationError):
+			rev.approve()
+		self.assertEqual(rev.status, "Pending Approval")
+
+	def test_a_pending_revision_cannot_be_edited_and_a_rejected_one_can_be_reopened(self):
+		req, boq = self._approved()
+		rev = self._brev(boq)
+		rev.items[0].new_qty = rev.items[0].old_qty + 1
+		rev.save()
+		self._brev_as(["Management User"])
+		rev.submit_approval()
+		rev.items[0].new_qty = rev.items[0].old_qty + 9
+		with self.assertRaises(frappe.ValidationError):
+			rev.save()
+		rev.reload()
+		with self.assertRaises(frappe.ValidationError):
+			rev.reject(" ")
+		rev.reject("Not agreed")
+		rev.reopen()
+		self.assertEqual(rev.status, "Draft")
+
+	def test_a_boq_that_changed_after_preparation_is_not_overwritten(self):
+		req, boq = self._approved()
+		rev = self._brev(boq)
+		rev.items[0].new_qty = rev.items[0].old_qty + 1
+		rev.save()
+		self._brev_as(["Management User"])
+		rev.submit_approval()
+		frappe.db.set_value("NXG BOQ Item", rev.items[0].boq_row, "rate", rev.items[0].old_rate + 50)
+		with self.assertRaises(frappe.ValidationError):
+			rev.approve()
+		self.assertEqual(frappe.db.get_value("NXG BOQ Revision Request", rev.name, "status"), "Pending Approval")
+
+	def test_an_applied_revision_is_part_of_the_history(self):
+		req, boq = self._approved()
+		rev = self._brev(boq)
+		rev.items[0].new_qty = rev.items[0].old_qty + 1
+		rev.save()
+		self._brev_apply(rev)
+		with self.assertRaises(frappe.ValidationError):
+			rev.delete()
+		with self.assertRaises(frappe.ValidationError):
+			rev.cancel_request()
+
+	def test_a_revision_books_its_changes_to_an_approved_project_revision(self):
+		req, boq = self._approved()
+		project_revision = frappe.get_doc({"doctype": "NXG Project Revision", "project": boq.project, "reason": "Balcony door", "revision_type": "Scope Addition"}).insert(ignore_permissions=True)
+		rev = self._brev(boq)
+		rev.project_revision = project_revision.name
+		rev.items[0].new_qty = rev.items[0].old_qty + 2
+		with self.assertRaises(frappe.ValidationError):
+			rev.save()  # not approved yet
+		frappe.db.set_value("NXG Project Revision", project_revision.name, "status", "Approved")
+		rev.reload()
+		rev.project_revision = project_revision.name
+		rev.items[0].new_qty = rev.items[0].old_qty + 2
+		rev.save()
+		self._brev_apply(rev)
+		boq.reload()
+		self.assertEqual(boq.items[0].project_revision, project_revision.name)
+		self.assertAlmostEqual(frappe.db.get_value("NXG Project Revision", project_revision.name, "material_impact"), rev.net_variation, places=2)
+		self.assertFalse(boq.project_revision)  # the BOQ header keeps its own scope

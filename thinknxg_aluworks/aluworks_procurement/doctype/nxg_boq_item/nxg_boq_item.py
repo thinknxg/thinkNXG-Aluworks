@@ -41,6 +41,8 @@ class NXGBOQItem(Document):
 		pending_qty: DF.Float
 		procurement_status: Literal["Not Requested", "Requested", "Ordered", "Partially Received", "Received"] | None
 		last_material_request: DF.Link | None
+		revision_request: DF.Link | None
+		project_revision: DF.Link | None
 	# end: auto-generated types
 
 	pass

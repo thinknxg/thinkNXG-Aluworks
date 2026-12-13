@@ -1,6 +1,6 @@
 {
  "actions": [],
- "creation": "2026-12-13 17:00:00.000000",
+ "creation": "2026-12-13 18:30:00.000000",
  "description": "One material to buy for the project, with the quantity from the shortage plus any additional quantity, its rate and its procurement progress.",
  "doctype": "DocType",
  "engine": "InnoDB",
@@ -28,7 +28,9 @@
   "received_qty",
   "pending_qty",
   "procurement_status",
-  "last_material_request"
+  "last_material_request",
+  "revision_request",
+  "project_revision"
  ],
  "fields": [
   {
@@ -201,12 +203,28 @@
    "options": "Material Request",
    "read_only": 1,
    "no_copy": 1
+  },
+  {
+   "fieldname": "revision_request",
+   "fieldtype": "Link",
+   "label": "Revision Request",
+   "options": "NXG BOQ Revision Request",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "project_revision",
+   "fieldtype": "Link",
+   "label": "Project Revision",
+   "options": "NXG Project Revision",
+   "read_only": 1,
+   "no_copy": 1
   }
  ],
  "icon": "package",
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-12-13 17:00:00.000000",
+ "modified": "2026-12-13 18:30:00.000000",
  "modified_by": "Administrator",
  "module": "Aluworks Procurement",
  "name": "NXG BOQ Item",

@@ -1,0 +1,48 @@
+function nxg_br_act(frm, action, reason) {
+  return frappe.call({ method: "thinknxg_aluworks.api.boq_revision.act", args: { request: frm.doc.name, action, reason }, freeze: true }).then(() => frm.reload_doc());
+}
+function nxg_br_filter(frm, kind) {
+  const grid = frm.fields_dict.items.grid;
+  grid.grid_rows.forEach((r) => r.wrapper.toggle(!kind || r.doc.change_type === kind));
+}
+
+frappe.ui.form.on("NXG BOQ Revision Request", {
+  setup(frm) {
+    frm.set_query("boq", () => ({ filters: { status: ["in", ["Approved", "Material Request Created", "Partially Procured", "Completed"]] } }));
+    frm.set_query("project_revision", () => ({ filters: { status: "Approved", project: frm.doc.project || undefined } }));
+  },
+  refresh(frm) {
+    frm.set_intro("");
+    if (frm.is_new()) return;
+    const s = frm.doc.status;
+    const colour = { Draft: "orange", "Pending Approval": "blue", Applied: "green", Rejected: "red", Cancelled: "gray" }[s] || "blue";
+    if (!["Draft", "Rejected"].includes(s)) frm.set_intro(__("This revision is {0}.", [s.toLowerCase()]), colour);
+    ["Added", "Modified", "Removed"].forEach((k) => frm.add_custom_button(__(k) + " (" + (frm.doc[k.toLowerCase() + "_count"] || 0) + ")", () => nxg_br_filter(frm, k), __("Compare")));
+    frm.add_custom_button(__("All Rows"), () => nxg_br_filter(frm, null), __("Compare"));
+    frm.add_custom_button(__("BOQ"), () => frappe.set_route("Form", "NXG Project BOQ", frm.doc.boq), __("View"));
+    if (frm.is_dirty()) return;
+    const step = (label, action) => frm.add_custom_button(label, () => nxg_br_act(frm, action)).addClass("btn-primary");
+    if (s === "Draft") {
+      step(__("Send for Approval"), "submit_approval");
+      frm.add_custom_button(__("Reload BOQ Rows"), () => frappe.confirm(__("Discard the changes and reload every BOQ row?"), () => nxg_br_act(frm, "reload_rows")), __("Actions"));
+    }
+    if (s === "Pending Approval") {
+      step(__("Approve and Apply"), "approve");
+      frm.add_custom_button(__("Reject"), () => frappe.prompt({ fieldname: "reason", fieldtype: "Small Text", label: __("Reason"), reqd: 1 }, (v) => nxg_br_act(frm, "reject", v.reason), __("Reject Revision"), __("Reject")), __("Actions"));
+    }
+    if (s === "Rejected") step(__("Reopen"), "reopen");
+    if (["Draft", "Pending Approval", "Rejected"].includes(s)) frm.add_custom_button(__("Cancel Revision"), () => frappe.confirm(__("Cancel this revision?"), () => nxg_br_act(frm, "cancel_request")), __("Actions"));
+  },
+});
+
+frappe.ui.form.on("NXG BOQ Revision Item", {
+  new_qty(frm, cdt, cdn) { nxg_br_row(frm, cdt, cdn); },
+  new_rate(frm, cdt, cdn) { nxg_br_row(frm, cdt, cdn); },
+  remove(frm, cdt, cdn) { nxg_br_row(frm, cdt, cdn); },
+});
+function nxg_br_row(frm, cdt, cdn) {
+  const r = locals[cdt][cdn];
+  const amount = r.remove ? 0 : flt(r.new_qty) * flt(r.new_rate);
+  frappe.model.set_value(cdt, cdn, "new_amount", amount);
+  frappe.model.set_value(cdt, cdn, "amount_variance", amount - flt(r.old_amount));
+}
