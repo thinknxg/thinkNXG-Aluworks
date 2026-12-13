@@ -57,6 +57,24 @@ def _purge(doctype, names):
 	frappe.db.commit()
 
 
+def remove_leftover_projects():
+	"""Delete the thinkNXG ERP Projects of the demo company. Each BOQ creates one, named after the sales order, and a second load fails on the
+	duplicate name when they are left behind. Returns the number deleted."""
+	company = D.COMPANY["name"]
+	if not frappe.db.exists("Company", company):
+		return 0
+	names = _names("Project", {"company": company})
+	for name in names:
+		try:
+			frappe.delete_doc("Project", name, force=True, ignore_permissions=True, delete_permanently=True)
+		except Exception:
+			frappe.db.rollback()
+			frappe.db.delete("Task", {"project": name})
+			frappe.db.delete("Project", {"name": name})
+	frappe.db.commit()
+	return len(names)
+
+
 def removable_summary():
 	company = D.COMPANY["name"]
 	out = {}
@@ -113,6 +131,7 @@ def remove_demo(progress=None):
 	from .loader import discard_queued_mail
 
 	discard_queued_mail()
+	remove_leftover_projects()
 	frappe.db.commit()
 	# masters
 	_remove_masters()

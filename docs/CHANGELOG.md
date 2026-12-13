@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.23.5
+
+Budget revision: a line that is already overspent no longer blocks the whole revision. It may stay as it is or be raised; only lowering a line below what is committed or spent is refused. (A demo revision on project P1 was skipped by this when the Materials line was already below its spend.)
+
+## 1.23.4
+
+Demo load stopped at step 12 with "Duplicate entry ... for key project_name". Each demo BOQ creates an thinkNXG ERP Project named after its sales order, and Remove Demo Data never deleted those Projects, so a second load met the old one. Remove Demo Data now deletes the Projects of the demo company, and Load Demo Data deletes any left behind by an earlier load before it starts, so a site in this state recovers by loading again.
+
 ## 1.23.3
 
 Demo load no longer leaves mail in the Email Queue. Muting emails only stops sending while the load runs; the notifications the demo documents raised (for example "Material Request has been received") stayed queued and the scheduler tried to send them to the demo users afterwards, failing with "Please setup default outgoing Email Account". The loader now deletes unsent mail addressed only to the demo users after every step, and the remover does the same. To clear mail already queued on a site: `bench --site <site> execute thinknxg_aluworks.demo.loader.discard_queued_mail`.

@@ -52,11 +52,15 @@ def line_figures(current, revised, is_new=False):
 	return {"change_amount": change, "change_percent": percent, "change_type": kind}
 
 
-def line_problem(revised, committed, actual):
-	"""negative, below_spend or "": a target may not fall below what is already committed or spent on the line."""
+def line_problem(revised, committed, actual, current=None):
+	"""negative, below_spend or "": a target may not be cut below what is already committed or spent on the line.
+
+	A line that is already overspent may stay as it is, or be raised: only lowering it below its spend is refused."""
 	revised = _f(revised)
 	if revised < 0:
 		return "negative"
+	if current is not None and revised + EPS >= _f(current):
+		return ""
 	if revised + EPS < _f(committed) + _f(actual):
 		return "below_spend"
 	return ""

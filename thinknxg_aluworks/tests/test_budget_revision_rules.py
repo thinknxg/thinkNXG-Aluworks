@@ -24,6 +24,10 @@ class TestBudgetRevisionRules(unittest.TestCase):
 		self.assertEqual(R.line_problem(90, 40, 50), "")
 		self.assertEqual(R.line_problem(89, 40, 50), "below_spend")
 		self.assertEqual(R.line_problem(-1, 0, 0), "negative")
+		# an overspent line may stay as it is or be raised, but not cut
+		self.assertEqual(R.line_problem(80, 60, 40, current=80), "")
+		self.assertEqual(R.line_problem(90, 60, 40, current=80), "")
+		self.assertEqual(R.line_problem(70, 60, 40, current=80), "below_spend")
 
 	def test_summary_and_type(self):
 		rows = [{"current_amount": 1000, "revised_amount": 1200}, {"current_amount": 500, "revised_amount": 400}, {"current_amount": 0, "revised_amount": 100}]

@@ -76,7 +76,7 @@ def evaluate(doc, budget):
 		seen.add(key)
 		for k, v in rules.line_figures(row.current_amount, row.revised_amount, is_new=not row.budget_line).items():
 			row.set(k, v)
-		problem = rules.line_problem(row.revised_amount, row.committed_amount, row.actual_amount)
+		problem = rules.line_problem(row.revised_amount, row.committed_amount, row.actual_amount, row.current_amount)
 		if problem == "negative":
 			frappe.throw(_("Row {0}: the revised amount cannot be negative").format(row.idx))
 		if problem == "below_spend":
@@ -148,7 +148,7 @@ def apply(doc):
 			continue
 		if row.budget_line:
 			line = live[row.budget_line]
-			problem = rules.line_problem(row.revised_amount, line.committed_amount, line.actual_amount)
+			problem = rules.line_problem(row.revised_amount, line.committed_amount, line.actual_amount, line.budget_amount)
 			if problem:
 				frappe.throw(_("Row {0}: {1} now has {2} committed or spent, so its budget cannot be lower").format(
 					row.idx, row.budget_head, frappe.format_value(flt(line.committed_amount) + flt(line.actual_amount), {"fieldtype": "Currency"})))

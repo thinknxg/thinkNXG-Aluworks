@@ -1,3 +1,3 @@
 """thinkNXG Aluworks - Windows, Doors, Facades & Manufacturing Management System."""
 
-__version__ = "1.23.3"
+__version__ = "1.23.5"

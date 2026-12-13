@@ -773,6 +773,11 @@ def load_demo(only=None, progress=None):
 		print("The demo data is already loaded.")
 		return
 	frappe.set_user("Administrator")
+	from .remover import remove_leftover_projects
+
+	left = remove_leftover_projects()  # projects an earlier load or removal left behind would clash with the new ones by name
+	if left:
+		print(f"Removed {left} leftover demo project(s) from an earlier load.")
 	first = dt.datetime(2026, 1, 2, 9, 0)
 	r = Runner()
 	with simulated_clock(first):
