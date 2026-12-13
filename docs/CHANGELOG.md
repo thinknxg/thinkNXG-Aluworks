@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.16.3 - Demo load creates a selling Price List when the site has none
+- The demonstration load stopped at the first quotation on a site with no enabled selling Price List in AED, leaving a partial dataset. It now creates "Standard Selling AED" first when no such list exists; an existing list is used as it is.
+- Run `bench --site <site> migrate` to update. On a site with a partial demo, remove the demo data and load it again.
+
 ## 1.16.2 - Project BOQs and Project Budgets in Quick Access
 - The Aluworks workspace Quick Access now has cards for **Project BOQs** and **Project Budgets**, next to Material Requirements.
 - Run `bench --site <site> migrate` to update.

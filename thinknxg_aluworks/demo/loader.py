@@ -667,6 +667,7 @@ def load_demo(only=None, progress=None):
 
 
 def _prepare(first):
+	M.setup_selling_price_list()
 	M.setup_fiscal_year()
 	M.setup_company_details()
 	M.setup_users()

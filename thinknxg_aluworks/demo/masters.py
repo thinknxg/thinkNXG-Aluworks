@@ -23,6 +23,18 @@ def abbr():
 	return frappe.db.get_value("Company", company_name(), "abbr")
 
 
+def setup_selling_price_list():
+	"""The quotations of the demo are in AED, so there must be an enabled selling Price List in AED. One is created when the site has none."""
+	if frappe.db.exists("Price List", {"selling": 1, "enabled": 1, "currency": D.COMPANY.get("currency", "AED")}):
+		return
+	currency = D.COMPANY.get("currency", "AED")
+	name = "Standard Selling AED"
+	if frappe.db.exists("Price List", name):
+		frappe.db.set_value("Price List", name, {"enabled": 1, "selling": 1, "currency": currency})
+		return
+	_ensure("Price List", name, {"price_list_name": name, "currency": currency, "selling": 1, "enabled": 1})
+
+
 def setup_fiscal_year():
 	for year in (2025, 2026):
 		name = str(year)
