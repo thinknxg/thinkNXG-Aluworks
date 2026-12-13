@@ -808,3 +808,80 @@ class TestNXGProjectBOQ(IntegrationTestCase):
 		summary = budget_report({"project": budget.project})[4]
 		self.assertAlmostEqual(summary[2]["value"], ordered, places=2)
 		self.assertAlmostEqual(summary[0]["value"] - summary[1]["value"] - summary[2]["value"], summary[3]["value"], places=2)
+
+	def _vary(self, budget, actual_ratio=0.5, committed_ratio=0.0):
+		for l in budget.lines:
+			frappe.db.set_value("NXG Budget Line", l.name, {"actual_amount": l.budget_amount * actual_ratio, "committed_amount": l.budget_amount * committed_ratio})
+		budget.reload()
+
+	def test_variance_report_compares_revised_budget_with_actual(self):
+		from thinknxg_aluworks.aluworks_procurement.report.nxg_budget_variance.nxg_budget_variance import execute
+
+		budget, boq = self._approved_budget()
+		self._vary(budget, 0.5)
+		columns, rows, _msg, chart, summary = execute({"project": budget.project})
+		(row,) = rows
+		self.assertEqual(row["group"], budget.project)
+		self.assertAlmostEqual(row["revised_budget"], budget.total_budget, places=1)
+		self.assertAlmostEqual(row["actual"], budget.total_budget * 0.5, places=1)
+		self.assertAlmostEqual(row["variance"], budget.total_budget * 0.5, places=1)
+		self.assertAlmostEqual(row["variance_percent"], 50.0, places=1)
+		self.assertEqual(row["original_budget"], row["revised_budget"])
+		self.assertEqual(row["approved_changes"], 0)
+		self.assertEqual(row["alert"], "On track")
+		self.assertTrue(chart["data"]["labels"])
+
+	def test_variance_report_flags_overruns_and_filters_to_them(self):
+		from thinknxg_aluworks.aluworks_procurement.report.nxg_budget_variance.nxg_budget_variance import execute
+
+		budget, boq = self._approved_budget()
+		self._vary(budget, 1.2)
+		(row,) = execute({"project": budget.project})[1]
+		self.assertEqual((row["alert"], row["over_budget"]), ("Over budget", 1))
+		self.assertAlmostEqual(row["overrun"], budget.total_budget * 0.2, places=1)
+		self.assertLess(row["variance"], 0)
+		self.assertEqual(len(execute({"project": budget.project, "only_alerts": 1})[1]), 1)
+		self._vary(budget, 0.1)
+		self.assertEqual(execute({"project": budget.project, "only_alerts": 1})[1], [])
+
+	def test_variance_report_groups_by_category_and_head(self):
+		from thinknxg_aluworks.aluworks_procurement.report.nxg_budget_variance.nxg_budget_variance import execute
+
+		budget, boq = self._approved_budget()
+		self._vary(budget, 0.3)
+		by_category = execute({"project": budget.project, "group_by": "Category"})[1]
+		self.assertEqual({r["group"] for r in by_category}, {l.category or "Uncategorised" for l in budget.lines})
+		self.assertAlmostEqual(sum(r["revised_budget"] for r in by_category), budget.total_budget, places=1)
+		by_head = execute({"project": budget.project, "group_by": "Budget Head"})[1]
+		self.assertAlmostEqual(sum(r["actual"] for r in by_head), budget.total_budget * 0.3, places=1)
+		only = execute({"project": budget.project, "group_by": "Category", "category": "Materials"})[1]
+		self.assertTrue(all(r["group"] == "Materials" for r in only))
+
+	def test_variance_report_shows_original_budget_after_a_revision(self):
+		from thinknxg_aluworks.aluworks_procurement.report.nxg_budget_variance.nxg_budget_variance import execute
+
+		budget, boq = self._approved_budget()
+		original = budget.total_budget
+		frappe.db.set_value("NXG Project Budget", budget.name, "total_budget", original + 100)
+		rev = frappe.get_doc({"doctype": "NXG Budget Revision", "parent": budget.name, "parenttype": "NXG Project Budget", "parentfield": "revisions",
+							  "revision_no": 1, "total_before": original, "reason": "test", "idx": 1})
+		rev.name = frappe.generate_hash(length=10)
+		rev.db_insert()
+		for l in budget.lines[:1]:
+			frappe.db.set_value("NXG Budget Line", l.name, "budget_amount", l.budget_amount + 100)
+		(row,) = execute({"project": budget.project})[1]
+		self.assertAlmostEqual(row["original_budget"], original, places=1)
+		self.assertAlmostEqual(row["approved_changes"], 100, places=1)
+
+	def test_monthly_report_sums_to_the_budget_actual_and_runs_cumulatively(self):
+		from thinknxg_aluworks.aluworks_procurement.report.nxg_budget_monthly_actual.nxg_budget_monthly_actual import execute
+
+		budget, boq = self._approved_budget()
+		po, _mr = self._submitted_po(boq, rate=10)
+		self._receive(po, boq, 0.5)
+		columns, rows, _msg, chart, summary = execute({"project": budget.project})
+		self.assertTrue(rows)
+		self.assertEqual(rows[-1]["cumulative_actual"], round(sum(r["actual"] for r in rows), 2))
+		self.assertEqual(rows[0]["month"], frappe.utils.today()[:7])
+		self.assertEqual(execute({"project": budget.project, "from_month": "2999-01"})[1], [])
+		self.assertTrue(chart["data"]["labels"])

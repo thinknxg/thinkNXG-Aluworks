@@ -11,8 +11,8 @@ class TestPhase10Install(IntegrationTestCase):
 
 	def test_workspace_shows_the_dashboard(self):
 		ws = frappe.get_doc("Workspace", "thinkNXG Aluworks")
-		self.assertEqual(len(ws.number_cards), 13)
-		self.assertEqual(len(ws.charts), 8)
+		self.assertEqual(len(ws.number_cards), 16)
+		self.assertEqual(len(ws.charts), 10)
 
 	def test_reports_exist(self):
 		for name in ("NXG Opening Trace", "NXG Go-Live Check"):
@@ -23,6 +23,9 @@ class TestPhase10Install(IntegrationTestCase):
 
 		for name in frappe.get_all("Number Card", filters={"module": "Aluworks Foundation"}, pluck="name"):
 			doc = frappe.get_doc("Number Card", name)
+			if doc.type == "Report":
+				self.assertTrue(frappe.db.exists("Report", doc.report_name), name)
+				continue
 			frappe.db.count(doc.document_type, [list(f) for f in _json.loads(doc.filters_json)])
 
 	def test_go_live_check_runs_on_an_empty_site(self):

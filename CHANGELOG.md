@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.17.0 - Project budget variance reports and dashboard
+- **NXG Budget Variance** report (Procurement): original budget, approved changes, revised budget, committed, actual, variance (revised budget minus actual), variance %, over-budget amount, estimate to complete, forecast cost and forecast variance, with an alert per row (On track, Near limit, Forecast overrun, Over budget). Group by **Project**, **Category** (materials, labour, subcontract, installation, transport, overheads, other) or **Budget Head**; filter by company, project, status, category, and rows needing attention. Original budget and approved changes show in the Project view, where they come from the budget's revision history.
+- **NXG Budget Monthly Actual** report: actual cost per month from Purchase Receipts and cost postings, a running total and the share of the revised budget used, with a chart.
+- **Estimate to complete** is the commitments on open orders plus the unspent, uncommitted part of the budget scaled by the work still to do (100 minus the Project's percent complete). Forecast cost is actual plus estimate to complete.
+- Workspace: three cards (Projects Over Budget, Projects Needing Budget Attention, Budget Overruns) and two charts (Budget vs Actual by Project and by Category).
+- No existing figure or report changes. Run `bench --site <site> migrate` to update.
+
 ## 1.16.3 - Demo load creates a selling Price List when the site has none
 - The demonstration load stopped at the first quotation on a site with no enabled selling Price List in AED, leaving a partial dataset. It now creates "Standard Selling AED" first when no such list exists; an existing list is used as it is.
 - Run `bench --site <site> migrate` to update. On a site with a partial demo, remove the demo data and load it again.
