@@ -86,7 +86,7 @@ frappe.ui.form.on("NXG Aluworks Settings", {
 			<div style="height:14px;background:#eee;border-radius:7px;overflow:hidden;margin:6px 0"><div style="height:100%;width:${pct}%;background:${colour};transition:width .4s"></div></div>
 			<div style="display:flex;justify-content:space-between;font-size:12px;color:#555"><span>${steps}</span><span>${timing}</span></div>
 			${what ? `<div style="margin-top:6px;font-size:13px"><b>${what}</b></div>` : ""}
-			${failed ? `<div style="margin-top:6px;color:${colour};font-size:12px">${frappe.utils.escape_html(s.message || "")}<br>${__("Remove the partial data, then load again. The Error Log has the full trace.")}</div>` : ""}
+			${failed ? `<div style="margin-top:6px;color:${colour};font-size:12px">${frappe.utils.escape_html(s.message || "")}<br>${s.removing ? __("Press Remove Demo Data to try again. The Error Log has the details.") : __("Remove the partial data, then load again. The Error Log has the full trace.")}</div>` : ""}
 			${recent ? `<div style="margin-top:8px;font-size:11px;color:#777;line-height:1.5">${recent}</div>` : ""}
 		</div>`;
 		frm.dashboard.set_headline(html);

@@ -833,6 +833,7 @@ def _prepare(first):
 
 
 CACHE_KEY = "nxg_demo_load"
+STALE_AFTER = 600  # seconds without a progress report
 COMPANY_HELP = "Create the company in the setup wizard first: name Gulf Glass and Aluminium LLC, abbreviation GGA, country United Arab Emirates, currency AED."
 
 
@@ -841,6 +842,12 @@ def status():
 	info = frappe.cache.get_value(CACHE_KEY) or {}
 	loaded = bool(frappe.db.exists("NXG Enquiry", {"project_name": D.PROJECTS["P1"]["name"]}))
 	state = info.get("state") or ("done" if loaded else "idle")
+	import time
+
+	if state == "running" and info.get("updated") and time.time() - info["updated"] > STALE_AFTER:
+		# a job that died with its worker never reports again; do not leave the site looking busy for ever
+		info = {**info, "state": "failed", "message": "The background job stopped responding. Remove the demo data and start again; run it from the command line to see the error."}
+		state = "failed"
 	extra = {k: v for k, v in info.items() if k not in ("state", "message", "percent")}
 	return {"state": state, "message": info.get("message", ""), "percent": info.get("percent", 0), "loaded": loaded, **extra}
 
@@ -860,7 +867,9 @@ def check_ready():
 
 def _push(user, state, message, percent=0, **extra):
 	"""Store and publish the state of a desk-started job: the counter on the settings form reads it."""
-	payload = {"state": state, "message": message, "percent": percent, **extra}
+	import time
+
+	payload = {"state": state, "message": message, "percent": percent, "updated": time.time(), **extra}
 	frappe.cache.set_value(CACHE_KEY, payload, expires_in_sec=7 * 24 * 3600)
 	frappe.publish_realtime("nxg_demo_load", payload, user=user)
 
@@ -916,9 +925,12 @@ def run_remove_job(user):
 
 	set_state("running", "Starting the removal", 0)
 	try:
-		remove_demo(progress)
-		frappe.cache.delete_value(CACHE_KEY)
-		frappe.publish_realtime("nxg_demo_load", {"state": "removed", "message": "The demo data has been removed.", "percent": 100}, user=user)
+		problems = remove_demo(progress)
+		if problems:
+			_push(user, "failed", "The removal finished with problems: " + "; ".join(problems[:3]) + (f" (and {len(problems) - 3} more, see the Error Log)" if len(problems) > 3 else ""), 100, removing=True, done=1, total=1, recent=[], failed=True)
+		else:
+			frappe.cache.delete_value(CACHE_KEY)
+			frappe.publish_realtime("nxg_demo_load", {"state": "removed", "message": "The demo data has been removed.", "percent": 100}, user=user)
 	except Exception as exc:
 		frappe.db.rollback()
 		frappe.log_error(title="thinkNXG Aluworks demo removal failed")

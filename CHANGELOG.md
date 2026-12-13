@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.23.6
+
+Remove Demo Data now removes the demo data. Fixes:
+
+- Documents were committed in batches of twenty, and one that could not be cancelled rolled the whole batch back, so the deletions before it came back. Each document is now committed on its own, with a savepoint around the cancel.
+- A document that cannot be cancelled is recorded and removed as it stood; one failing step no longer stops the rest. A second pass picks up documents that were held by a later one. All ledger entries of the demo company are deleted at the end.
+- When it finishes it counts what is still on the site and reports it, with the problems found, in the Settings panel. Run from the command line it prints a progress bar and the problems.
+- A load or removal that never reports for ten minutes is shown as stopped instead of running for ever, and each job gets its own id, so a job left behind by a restarted worker no longer blocks the next one.
+
 ## 1.23.5
 
 Budget revision: a line that is already overspent no longer blocks the whole revision. It may stay as it is or be raised; only lowering a line below what is committed or spent is refused. (A demo revision on project P1 was skipped by this when the Materials line was already below its spend.)

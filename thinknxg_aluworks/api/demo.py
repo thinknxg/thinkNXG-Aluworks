@@ -15,7 +15,7 @@ def load_demo_data():
 		frappe.throw(_(problem))
 	frappe.cache.set_value(loader.CACHE_KEY, {"state": "running", "message": "Queued", "percent": 0}, expires_in_sec=7 * 24 * 3600)
 	frappe.enqueue(
-		"thinknxg_aluworks.demo.loader.run_job", queue="long", timeout=3600, job_id="nxg_demo_load", deduplicate=True, user=frappe.session.user
+		"thinknxg_aluworks.demo.loader.run_job", queue="long", timeout=3600, job_id=f"nxg_demo_load_{frappe.generate_hash(length=6)}", user=frappe.session.user
 	)
 	return {"queued": True}
 
@@ -41,6 +41,6 @@ def remove_demo_data():
 		frappe.throw(_("There is no demo data on this site."))
 	frappe.cache.set_value(loader.CACHE_KEY, {"state": "running", "message": "Queued", "percent": 0}, expires_in_sec=7 * 24 * 3600)
 	frappe.enqueue(
-		"thinknxg_aluworks.demo.loader.run_remove_job", queue="long", timeout=3600, job_id="nxg_demo_remove", deduplicate=True, user=frappe.session.user
+		"thinknxg_aluworks.demo.loader.run_remove_job", queue="long", timeout=3600, job_id=f"nxg_demo_remove_{frappe.generate_hash(length=6)}", user=frappe.session.user
 	)
 	return {"queued": True}

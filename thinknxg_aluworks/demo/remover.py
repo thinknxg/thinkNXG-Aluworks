@@ -39,22 +39,33 @@ def _raw_delete(doctype, names):
 	frappe.db.commit()
 
 
-def _purge(doctype, names):
+NOTE = "note: "  # recorded in the log, not counted as a failure: the document was removed all the same
+
+
+def _purge(doctype, names, problems=None):
+	"""Cancel and delete accounting documents one at a time. Every document is committed on its own: a rollback after one that cannot be
+	cancelled used to undo the deletions of all the documents before it in the batch, which left most of the demo data behind."""
 	if doctype.startswith("NXG "):
 		return _raw_delete(doctype, names)
-	for i, name in enumerate(names):
-		doc = frappe.get_doc(doctype, name)
-		if doc.docstatus == 1:
+	for name in names:
+		try:
+			frappe.db.savepoint("nxg_demo_doc")
+			doc = frappe.get_doc(doctype, name)
 			doc.flags.ignore_permissions = True
-			try:
-				doc.cancel()
-			except Exception:
-				frappe.db.rollback()
-				frappe.db.set_value(doctype, name, "docstatus", 2)
-		frappe.delete_doc(doctype, name, force=True, ignore_permissions=True, delete_permanently=True)
-		if i % 20 == 19:
+			if doc.docstatus == 1:
+				try:
+					doc.cancel()
+				except Exception as exc:
+					frappe.db.rollback(save_point="nxg_demo_doc")
+					if problems is not None:
+						problems.append(f"{NOTE}{doctype} {name} could not be cancelled, removed as it stood: {str(exc)[:120]}")
+					frappe.db.set_value(doctype, name, "docstatus", 2, update_modified=False)
+			frappe.delete_doc(doctype, name, force=True, ignore_permissions=True, delete_permanently=True)
 			frappe.db.commit()
-	frappe.db.commit()
+		except Exception as exc:
+			frappe.db.rollback()
+			if problems is not None:
+				problems.append(f"{doctype} {name} was not removed: {str(exc)[:160]}")
 
 
 def remove_leftover_projects():
@@ -86,10 +97,24 @@ def removable_summary():
 	return out
 
 
+def _console_progress(done, total, label):
+	import sys
+
+	width = 30
+	filled = int(width * done / max(total, 1))
+	sys.stdout.write(f"\r[{'#' * filled}{'.' * (width - filled)}] {done}/{total} {int(100 * done / max(total, 1)):3d}%  {label}".ljust(100) + ("\n" if done >= total else ""))
+	sys.stdout.flush()
+
+
 def remove_demo(progress=None):
+	"""Remove the demonstration data. A step that fails is recorded and the rest carries on; the problems and whatever is still left come back as
+	a list of strings (empty when everything is gone)."""
+	if progress is None:
+		progress = _console_progress
 	frappe.flags.mute_emails = True
 	frappe.flags.in_demo_remove = True
 	company = D.COMPANY["name"]
+	problems = []
 	steps = len(NXG_BY_COMPANY) + len(ERP_CANCEL_ORDER) + 4
 	done = 0
 
@@ -99,45 +124,62 @@ def remove_demo(progress=None):
 		if progress:
 			progress(done, steps, label)
 
+	def step(label, fn, *args):
+		try:
+			return fn(*args)
+		except Exception as exc:
+			frappe.db.rollback()
+			problems.append(f"{label}: {str(exc)[:200]}")
+			frappe.log_error(title=f"thinkNXG Aluworks demo removal: {label}")
+
 	# references that live outside the company filter
 	enquiries = _names("NXG Enquiry", {"company": company})
 	leads = [x for x in frappe.get_all("NXG Enquiry", {"name": ["in", enquiries or [""]]}, ["lead", "prospect"]) if x]
 	jobs = _names("NXG Installation Job", {"company": company})
 	reqs = _names("NXG Material Requirement", {"company": company})
 	if jobs:
-		_purge("NXG Snag", _names("NXG Snag", {"installation_job": ["in", jobs]}))
+		step("Snags", _purge, "NXG Snag", _names("NXG Snag", {"installation_job": ["in", jobs]}))
 	if reqs:
-		_purge("NXG Stock Reservation", _names("NXG Stock Reservation", {"requirement": ["in", reqs]}))
+		step("Stock Reservations", _purge, "NXG Stock Reservation", _names("NXG Stock Reservation", {"requirement": ["in", reqs]}))
 	# the thinkNXG records that point at accounting documents come first
 	for dt in NXG_BY_COMPANY[:14]:
-		_purge(dt, _names(dt, {"company": company}))
+		step(dt, _purge, dt, _names(dt, {"company": company}))
 		tick(dt)
 	# accounting and stock documents of the demo company
 	for dt in ERP_CANCEL_ORDER:
 		if frappe.get_meta(dt).has_field("company"):
-			_purge(dt, _names(dt, {"company": company}))
+			step(dt, _purge, dt, _names(dt, {"company": company}), problems)
 		tick(dt)
+	# a document that was linked to a later one is only free once that one is gone: go over the list once more
+	for dt in ERP_CANCEL_ORDER:
+		if frappe.get_meta(dt).has_field("company") and frappe.db.count(dt, {"company": company}):
+			step(dt, _purge, dt, _names(dt, {"company": company}), problems)
 	for dt in NXG_BY_COMPANY[14:]:
-		_purge(dt, _names(dt, {"company": company}))
+		step(dt, _purge, dt, _names(dt, {"company": company}))
 		tick(dt)
 	for lead, prospect in [(x.get("lead"), x.get("prospect")) for x in leads]:
 		if prospect and frappe.db.exists("Prospect", prospect):
-			frappe.delete_doc("Prospect", prospect, force=True, ignore_permissions=True)
+			step("Prospect", lambda: frappe.delete_doc("Prospect", prospect, force=True, ignore_permissions=True))
 		if lead and frappe.db.exists("Lead", lead):
-			frappe.delete_doc("Lead", lead, force=True, ignore_permissions=True)
-	for dt in ("GL Entry", "Stock Ledger Entry"):
-		frappe.db.delete(dt, {"company": company, "is_cancelled": 1})  # the reversed pairs left behind by the cancellations
-	frappe.db.delete("Payment Ledger Entry", {"company": company})  # every voucher of the demo company is gone by now
+			step("Lead", lambda: frappe.delete_doc("Lead", lead, force=True, ignore_permissions=True))
+	# every voucher of the demo company is gone by now, so its ledgers go with them (a document that could not be cancelled leaves live entries)
+	for dt in ("GL Entry", "Stock Ledger Entry", "Payment Ledger Entry"):
+		frappe.db.delete(dt, {"company": company})
 	from .loader import discard_queued_mail
 
 	discard_queued_mail()
-	remove_leftover_projects()
+	step("Projects", remove_leftover_projects)
 	frappe.db.commit()
 	# masters
-	_remove_masters()
+	step("Masters", _remove_masters)
 	tick("Masters")
 	frappe.db.commit()
 	tick("Done")
+	problems = [p for p in problems if not p.startswith(NOTE)]
+	left = removable_summary()
+	if left:
+		problems.append("Still on the site: " + ", ".join(f"{k} {v}" for k, v in left.items()))
+	return problems
 
 
 def _remove_masters():
