@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.23.2
+
+Demo loader counter. Aluworks Settings shows a progress panel while demo data loads or is removed: a bar with the percentage, step X of Y, the project and action in progress, the demo date, time elapsed and an estimate of the time left, and the last steps done. It also asks the server every four seconds, so it keeps moving when the live channel drops. If the load stops, the panel shows the step it stopped at and the error. A load started from the command line prints a one-line counter.
+
+## 1.23.2
+
+Demo loader: a failure in one of the revision examples is printed as SKIPPED and the load carries on, so the rest of the demo is never cut short by them.
+
 ## 1.23.1
 
 Demo data: site labour of 2,400 booked to project P1, tagged with the Project Revision and the Labour budget head, so the Project P&L shows attributed figures by revision and by head; project P2 gets a BOQ revision waiting for approval.

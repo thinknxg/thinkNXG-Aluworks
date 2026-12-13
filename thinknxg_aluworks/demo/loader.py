@@ -732,7 +732,21 @@ class Runner:
 		return ev
 
 
+def _console_progress(done, total, day, info=None):
+	"""The counter for a load started from the command line: one line that updates in place."""
+	import sys
+
+	info = info or {}
+	width = 30
+	filled = int(width * done / max(total, 1))
+	line = f"\r[{'#' * filled}{'.' * (width - filled)}] {done}/{total} {int(100 * done / max(total, 1)):3d}%  {day}  {info.get('project', '')} {info.get('step', '')}".ljust(110)
+	sys.stdout.write(line + ("\n" if done >= total - 1 else ""))
+	sys.stdout.flush()
+
+
 def load_demo(only=None, progress=None):
+	if progress is None:
+		progress = _console_progress
 	frappe.flags.mute_emails = True
 	frappe.flags.in_demo_load = True
 	if frappe.db.exists("NXG Enquiry", {"project_name": D.PROJECTS["P1"]["name"]}):
@@ -753,8 +767,8 @@ def load_demo(only=None, progress=None):
 		events = [e for e in events if e[0] <= dt.datetime(2026, 12, 7, 18, 0)]
 		total = len(events)
 		for done, (when, pkey, user, fn, kw) in enumerate(events):
-			if progress and done % 10 == 0:
-				progress(done, total, when.date().isoformat())
+			if progress:
+				progress(done, total, when.date().isoformat(), {"project": pkey, "project_name": D.PROJECTS[pkey]["name"], "step": fn.replace("_", " ").capitalize(), "user": user})
 			set_time(when)
 			frappe.set_user(r.users[user])
 			try:
@@ -762,6 +776,12 @@ def load_demo(only=None, progress=None):
 				frappe.db.commit()
 			except Exception:
 				frappe.db.rollback()
+				if fn.startswith("revision_"):
+					# the revision examples are an extra; a failure there must not stop the rest of the demo
+					import traceback
+
+					print(f"SKIPPED {when} {pkey} {user} {fn}: {traceback.format_exc().splitlines()[-1]}")
+					continue
 				print(f"FAILED {when} {pkey} {user} {fn} {kw}")
 				raise
 		frappe.set_user("Administrator")
@@ -795,7 +815,8 @@ def status():
 	info = frappe.cache.get_value(CACHE_KEY) or {}
 	loaded = bool(frappe.db.exists("NXG Enquiry", {"project_name": D.PROJECTS["P1"]["name"]}))
 	state = info.get("state") or ("done" if loaded else "idle")
-	return {"state": state, "message": info.get("message", ""), "percent": info.get("percent", 0), "loaded": loaded}
+	extra = {k: v for k, v in info.items() if k not in ("state", "message", "percent")}
+	return {"state": state, "message": info.get("message", ""), "percent": info.get("percent", 0), "loaded": loaded, **extra}
 
 
 def check_ready():
@@ -811,24 +832,47 @@ def check_ready():
 	return ""
 
 
+def _push(user, state, message, percent=0, **extra):
+	"""Store and publish the state of a desk-started job: the counter on the settings form reads it."""
+	payload = {"state": state, "message": message, "percent": percent, **extra}
+	frappe.cache.set_value(CACHE_KEY, payload, expires_in_sec=7 * 24 * 3600)
+	frappe.publish_realtime("nxg_demo_load", payload, user=user)
+
+
 def run_job(user):
 	"""Background job started from the Aluworks Settings button."""
-	def set_state(state, message, percent=0):
-		frappe.cache.set_value(CACHE_KEY, {"state": state, "message": message, "percent": percent}, expires_in_sec=7 * 24 * 3600)
-		frappe.publish_realtime("nxg_demo_load", {"state": state, "message": message, "percent": percent}, user=user)
+	import time
 
-	def progress(done, total, day):
-		set_state("running", f"Loading demo data, {day} ({done} of {total} steps)", int(100 * done / max(total, 1)))
+	started = time.time()
+	last = {}
+	recent = []
 
-	set_state("running", "Starting", 0)
+	def progress(done, total, day, info=None):
+		info = info or {}
+		label = f"{info.get('project', '')} {info.get('step', '')}".strip()
+		if label and (not recent or recent[-1] != label):
+			recent.append(label)
+			del recent[:-8]
+		last.update(done=done, total=total, day=day, **info)
+		elapsed = int(time.time() - started)
+		eta = int(elapsed / done * (total - done)) if done >= 10 else None
+		_push(user, "running", f"Loading demo data, {day} ({done} of {total} steps)", int(100 * done / max(total, 1)),
+			  done=done, total=total, day=day, project=info.get("project"), project_name=info.get("project_name"), step=info.get("step"),
+			  actor=info.get("user"), elapsed=elapsed, eta=eta, recent=list(recent))
+
+	_push(user, "running", "Starting", 0, done=0, total=0, elapsed=0, recent=[])
 	try:
 		load_demo(progress=progress)
 		frappe.db.commit()
-		set_state("done", "The demo data is loaded. Sign-in details are in docs/DEMO_DATA.md.", 100)
+		_push(user, "done", "The demo data is loaded. Sign-in details are in docs/DEMO_DATA.md.", 100, done=last.get("total", 0), total=last.get("total", 0),
+			  elapsed=int(time.time() - started), recent=list(recent))
 	except Exception as exc:
 		frappe.db.rollback()
 		frappe.log_error(title="thinkNXG Aluworks demo load failed")
-		set_state("failed", f"The demo load stopped: {frappe.utils.strip_html(str(exc))[:300]}", 0)
+		where = f" at step {last.get('done', 0) + 1} of {last.get('total', 0)} ({last.get('project', '')} {last.get('step', '')}, {last.get('day', '')})" if last else ""
+		_push(user, "failed", f"The demo load stopped{where}: {frappe.utils.strip_html(str(exc))[:300]}", int(100 * last.get("done", 0) / max(last.get("total", 1), 1)),
+			  done=last.get("done", 0), total=last.get("total", 0), project=last.get("project"), project_name=last.get("project_name"), step=last.get("step"),
+			  day=last.get("day"), elapsed=int(time.time() - started), recent=list(recent), failed=True)
 	finally:
 		frappe.flags.mute_emails = False
 
@@ -842,7 +886,7 @@ def run_remove_job(user):
 		frappe.publish_realtime("nxg_demo_load", {"state": state, "message": message, "percent": percent}, user=user)
 
 	def progress(done, total, label):
-		set_state("running", f"Removing demo data: {label} ({done} of {total})", int(100 * done / max(total, 1)))
+		_push(user, "running", f"Removing demo data: {label} ({done} of {total})", int(100 * done / max(total, 1)), done=done, total=total, step=label, removing=True)
 
 	set_state("running", "Starting the removal", 0)
 	try:
