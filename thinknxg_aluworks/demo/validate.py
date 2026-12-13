@@ -59,6 +59,9 @@ def run():
 	check(count("NXG Project Revision", status="Approved") >= 1, "a Project Revision is approved")
 	check(count("NXG BOQ Revision Request", status="Applied") >= 1, "a BOQ revision is applied")
 	check(count("NXG Budget Revision Request", status="Applied") >= 1, "a budget revision is applied")
+	check(count("NXG BOQ Revision Request", status="Pending Approval") >= 1, "a BOQ revision is waiting for approval")
+	check(frappe.db.count("GL Entry", {"is_cancelled": 0, "project_revision": ["is", "set"]}) > 0, "ledger entries are tagged with a Project Revision")
+	check(frappe.db.count("GL Entry", {"is_cancelled": 0, "budget_head": "Labour"}) > 0, "ledger entries are tagged with the Labour budget head")
 	for b in frappe.get_all("NXG Project Budget", {"revision_no": [">", 0], "status": "Approved"}, ["name", "total_budget", "revision_no"]):
 		first = frappe.get_all("NXG Budget Revision", {"parent": b.name}, ["total_before"], order_by="revision_no asc", limit=1)
 		check(first and flt(b.total_budget) > flt(first[0].total_before), f"{b.name}: revised budget {flt(b.total_budget):,.2f} is above the original {flt(first[0].total_before if first else 0):,.2f}")

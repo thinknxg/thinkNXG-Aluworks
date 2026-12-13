@@ -576,6 +576,43 @@ class Runner:
 		if self.S(pkey).get("budget_revision"):
 			api.act(self.S(pkey)["budget_revision"], "approve")
 
+	def revision_cost(self, pkey, p):
+		"""Site labour booked to the project, tagged with the Budget Head and the Project Revision, so the Project P&L has attributed figures."""
+		from thinknxg_aluworks.budget.service import ensure_head, refresh_budget
+
+		s = self.S(pkey)
+		if not (s.get("project_revision") and s.get("budget")):
+			return
+		ensure_head("Labour", "Labour")
+		project = frappe.db.get_value("NXG Project BOQ", s["boq"], "project")
+		expense = frappe.db.get_value("Account", {"company": self.company, "is_group": 0, "root_type": "Expense", "account_type": ["in", ["", None, "Expense Account"]]}, "name")
+		cash = frappe.db.get_value("Account", {"company": self.company, "is_group": 0, "account_type": "Cash"}, "name")
+		if not (expense and cash):
+			return
+		cc = frappe.db.get_value("Company", self.company, "cost_center")
+		je = frappe.get_doc({"doctype": "Journal Entry", "company": self.company, "posting_date": frappe.utils.today(), "user_remark": "Site labour for the client variation",
+							 "project_revision": s["project_revision"], "accounts": [
+			{"account": expense, "debit_in_account_currency": 2400, "project": project, "budget_head": "Labour", "cost_center": cc},
+			{"account": cash, "credit_in_account_currency": 2400, "cost_center": cc}]})
+		je.flags.ignore_permissions = True
+		je.insert()
+		je.submit()
+		refresh_budget(s["budget"])
+
+	def revision_pending(self, pkey, p):
+		"""A BOQ revision waiting for approval, so the approval screens and reports show an open item."""
+		from thinknxg_aluworks.api import boq_revision as api
+
+		s = self.S(pkey)
+		if not s.get("boq"):
+			return
+		name = api.create(s["boq"], "Client asked for a larger quantity on the second row; waiting for approval.")
+		doc = frappe.get_doc("NXG BOQ Revision Request", name)
+		row = doc.items[min(1, len(doc.items) - 1)]
+		row.new_qty = round(row.old_qty * 1.1, 2)
+		doc.save()
+		api.act(name, "submit_approval")
+
 	# ------------------------------------------------------------------ timeline
 	def events(self, pkey, p):
 		start = dt.datetime.strptime(p["start"], "%Y-%m-%d")
@@ -637,6 +674,9 @@ class Runner:
 				add(O["receipt"] + 15, "mgmt", "revision_boq_approve", 14)
 				add(O["receipt"] + 16, "accounts", "revision_budget", 10)
 				add(O["receipt"] + 16, "mgmt", "revision_budget_approve", 15)
+				add(O["receipt"] + 17, "accounts", "revision_cost", 10)
+			if pkey == "P2":
+				add(O["receipt"] + 15, "design", "revision_pending", 9)
 		add(O["production"], "planner", "production", 9)
 		add(O["release"], "planner", "release", 14)
 		add(O["issue_materials"] + 1, "store", "issue_materials", 9)

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.23.1
+
+Demo data: site labour of 2,400 booked to project P1, tagged with the Project Revision and the Labour budget head, so the Project P&L shows attributed figures by revision and by head; project P2 gets a BOQ revision waiting for approval.
+
 ## 1.23.0
 
 Print formats, demo data and lifecycle test (revision phase 6).
