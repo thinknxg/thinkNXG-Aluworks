@@ -732,6 +732,26 @@ class Runner:
 		return ev
 
 
+DEMO_MAIL_DOMAIN = "@example.com"
+
+
+def discard_queued_mail():
+	"""Delete the mails the demo documents queued for the demo users (Material Request received, assignments and so on).
+
+	Muting emails only stops them being sent while the flag is set; the mails stay queued and the scheduler sends them afterwards, or fails
+	with 'setup default outgoing Email Account'. Only unsent mail addressed to the demo users is removed. Returns the number removed."""
+	cond = "eq.status in ('Not Sent', 'Error', 'Sending', 'Partially Sent')"
+	values = {"domain": "%" + DEMO_MAIL_DOMAIN}
+	names = frappe.db.sql_list(
+		f"""select eq.name from `tabEmail Queue` eq where {cond}
+			and not exists (select 1 from `tabEmail Queue Recipient` r where r.parent = eq.name and r.recipient not like %(domain)s)
+			and exists (select 1 from `tabEmail Queue Recipient` r where r.parent = eq.name)""", values)
+	if names:
+		frappe.db.delete("Email Queue Recipient", {"parent": ["in", names]})
+		frappe.db.delete("Email Queue", {"name": ["in", names]})
+	return len(names)
+
+
 def _console_progress(done, total, day, info=None):
 	"""The counter for a load started from the command line: one line that updates in place."""
 	import sys
@@ -773,6 +793,7 @@ def load_demo(only=None, progress=None):
 			frappe.set_user(r.users[user])
 			try:
 				getattr(r, fn)(pkey, D.PROJECTS[pkey], **kw)
+				discard_queued_mail()
 				frappe.db.commit()
 			except Exception:
 				frappe.db.rollback()

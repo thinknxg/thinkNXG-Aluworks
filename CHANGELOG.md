@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.23.3
+
+Demo load no longer leaves mail in the Email Queue. Muting emails only stops sending while the load runs; the notifications the demo documents raised (for example "Material Request has been received") stayed queued and the scheduler tried to send them to the demo users afterwards, failing with "Please setup default outgoing Email Account". The loader now deletes unsent mail addressed only to the demo users after every step, and the remover does the same. To clear mail already queued on a site: `bench --site <site> execute thinknxg_aluworks.demo.loader.discard_queued_mail`.
+
 ## 1.23.2
 
 Demo loader counter. Aluworks Settings shows a progress panel while demo data loads or is removed: a bar with the percentage, step X of Y, the project and action in progress, the demo date, time elapsed and an estimate of the time left, and the last steps done. It also asks the server every four seconds, so it keeps moving when the live channel drops. If the load stops, the panel shows the step it stopped at and the error. A load started from the command line prints a one-line counter.

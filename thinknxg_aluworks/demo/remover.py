@@ -110,6 +110,9 @@ def remove_demo(progress=None):
 	for dt in ("GL Entry", "Stock Ledger Entry"):
 		frappe.db.delete(dt, {"company": company, "is_cancelled": 1})  # the reversed pairs left behind by the cancellations
 	frappe.db.delete("Payment Ledger Entry", {"company": company})  # every voucher of the demo company is gone by now
+	from .loader import discard_queued_mail
+
+	discard_queued_mail()
 	frappe.db.commit()
 	# masters
 	_remove_masters()
