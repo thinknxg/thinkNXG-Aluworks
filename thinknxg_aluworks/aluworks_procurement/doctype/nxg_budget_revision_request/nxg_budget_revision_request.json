@@ -1,0 +1,374 @@
+{
+ "actions": [],
+ "allow_import": 1,
+ "allow_rename": 1,
+ "creation": "2026-12-13 22:00:00.000000",
+ "description": "A reviewed change to an approved project budget: amounts raised, lowered or moved between heads, applied only when approved. A BOQ revision may propose one; it never changes the budget by itself.",
+ "doctype": "DocType",
+ "document_type": "Document",
+ "engine": "InnoDB",
+ "field_order": [
+  "title",
+  "budget",
+  "project",
+  "project_revision",
+  "boq_revision_request",
+  "bvr_cb1",
+  "status",
+  "revision_no",
+  "reason_category",
+  "company",
+  "currency",
+  "bvr_s1",
+  "reason",
+  "bvr_s2",
+  "lines",
+  "bvr_s3",
+  "revision_type",
+  "current_total",
+  "revised_total",
+  "net_change",
+  "net_change_percent",
+  "bvr_cb2",
+  "total_increase",
+  "total_decrease",
+  "bvr_s4",
+  "prepared_by",
+  "approved_by",
+  "approved_on",
+  "bvr_cb3",
+  "rejection_reason"
+ ],
+ "fields": [
+  {
+   "fieldname": "title",
+   "fieldtype": "Data",
+   "label": "Title",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "budget",
+   "fieldtype": "Link",
+   "label": "Budget",
+   "options": "NXG Project Budget",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "set_only_once": 1
+  },
+  {
+   "fieldname": "project",
+   "fieldtype": "Link",
+   "label": "Project",
+   "options": "Project",
+   "read_only": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "project_revision",
+   "fieldtype": "Link",
+   "label": "Project Revision",
+   "options": "NXG Project Revision",
+   "in_standard_filter": 1,
+   "description": "The approved revision the change belongs to. Leave empty for a correction within the original scope."
+  },
+  {
+   "fieldname": "boq_revision_request",
+   "fieldtype": "Link",
+   "label": "BOQ Revision",
+   "options": "NXG BOQ Revision Request",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "bvr_cb1",
+   "fieldtype": "Column Break",
+   "label": ""
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "options": "Draft\nPending Approval\nApplied\nRejected\nCancelled",
+   "default": "Draft",
+   "read_only": 1,
+   "no_copy": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "revision_no",
+   "fieldtype": "Int",
+   "label": "Revision No",
+   "read_only": 1,
+   "no_copy": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "reason_category",
+   "fieldtype": "Select",
+   "label": "Type of Change",
+   "options": "\nClient Variation\nDesign Change\nScope Addition\nScope Omission\nPrice Escalation\nReallocation\nContingency Release\nOther",
+   "reqd": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "options": "Company",
+   "read_only": 1
+  },
+  {
+   "fieldname": "currency",
+   "fieldtype": "Link",
+   "label": "Currency",
+   "options": "Currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "bvr_s1",
+   "fieldtype": "Section Break",
+   "label": "Reason"
+  },
+  {
+   "fieldname": "reason",
+   "fieldtype": "Small Text",
+   "label": "Reason",
+   "reqd": 1
+  },
+  {
+   "fieldname": "bvr_s2",
+   "fieldtype": "Section Break",
+   "label": "Lines"
+  },
+  {
+   "fieldname": "lines",
+   "fieldtype": "Table",
+   "label": "Budget Lines",
+   "options": "NXG Budget Revision Line"
+  },
+  {
+   "fieldname": "bvr_s3",
+   "fieldtype": "Section Break",
+   "label": "Variation"
+  },
+  {
+   "fieldname": "revision_type",
+   "fieldtype": "Select",
+   "label": "Revision Type",
+   "options": "No Change\nIncrease\nDecrease\nReallocation",
+   "default": "No Change",
+   "read_only": 1,
+   "no_copy": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "current_total",
+   "fieldtype": "Currency",
+   "label": "Current Budget",
+   "options": "currency",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "revised_total",
+   "fieldtype": "Currency",
+   "label": "Revised Budget",
+   "options": "currency",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "net_change",
+   "fieldtype": "Currency",
+   "label": "Net Change",
+   "options": "currency",
+   "read_only": 1,
+   "no_copy": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "net_change_percent",
+   "fieldtype": "Percent",
+   "label": "Change %",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "bvr_cb2",
+   "fieldtype": "Column Break",
+   "label": ""
+  },
+  {
+   "fieldname": "total_increase",
+   "fieldtype": "Currency",
+   "label": "Increase",
+   "options": "currency",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "total_decrease",
+   "fieldtype": "Currency",
+   "label": "Decrease",
+   "options": "currency",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "bvr_s4",
+   "fieldtype": "Section Break",
+   "label": "Approval"
+  },
+  {
+   "fieldname": "prepared_by",
+   "fieldtype": "Link",
+   "label": "Prepared By",
+   "options": "User",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "approved_by",
+   "fieldtype": "Link",
+   "label": "Approved By",
+   "options": "User",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "approved_on",
+   "fieldtype": "Datetime",
+   "label": "Approved On",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "bvr_cb3",
+   "fieldtype": "Column Break",
+   "label": ""
+  },
+  {
+   "fieldname": "rejection_reason",
+   "fieldtype": "Small Text",
+   "label": "Rejection Reason",
+   "read_only": 1,
+   "no_copy": 1
+  }
+ ],
+ "icon": "git-pull-request",
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-13 22:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Aluworks Procurement",
+ "name": "NXG Budget Revision Request",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "report": 1,
+   "share": 1,
+   "role": "System Manager",
+   "permlevel": 0
+  },
+  {
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "report": 1,
+   "share": 1,
+   "role": "thinkNXG Administrator",
+   "permlevel": 0,
+   "import": 1
+  },
+  {
+   "role": "Project Manager",
+   "permlevel": 0,
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "report": 1,
+   "share": 1
+  },
+  {
+   "role": "Costing Manager",
+   "permlevel": 0,
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "report": 1,
+   "share": 1
+  },
+  {
+   "role": "Accounts User",
+   "permlevel": 0,
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "report": 1,
+   "share": 1
+  },
+  {
+   "role": "Management User",
+   "permlevel": 0,
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "report": 1,
+   "share": 1
+  },
+  {
+   "role": "Purchase Manager",
+   "permlevel": 0,
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1
+  },
+  {
+   "role": "Sales Manager",
+   "permlevel": 0,
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1,
+ "autoname": "format:BVR-{YYYY}-{#####}",
+ "naming_rule": "Expression",
+ "title_field": "title",
+ "search_fields": "title,budget,project,status",
+ "show_title_field_in_link": 1,
+ "quick_entry": 0,
+ "show_name_in_global_search": 1
+}

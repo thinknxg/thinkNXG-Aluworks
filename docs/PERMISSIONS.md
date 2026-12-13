@@ -32,6 +32,7 @@ Generated from the shipped DocType JSON. R read, W write, C create, D delete, S 
 | NXG Aluworks Settings | Aluworks Foundation | R |
 | NXG BOQ Revision Request | Aluworks Procurement | R |
 | NXG Budget Head | Aluworks Procurement | RWC |
+| NXG Budget Revision Request | Aluworks Procurement | RWC |
 | NXG Material Requirement | Aluworks Procurement | R |
 | NXG Project BOQ | Aluworks Procurement | R |
 | NXG Project Budget | Aluworks Procurement | RWC |
@@ -72,6 +73,7 @@ Generated from the shipped DocType JSON. R read, W write, C create, D delete, S 
 | NXG Aluworks Settings | Aluworks Foundation | R |
 | NXG BOQ Revision Request | Aluworks Procurement | R |
 | NXG Budget Head | Aluworks Procurement | RWC |
+| NXG Budget Revision Request | Aluworks Procurement | RWC |
 | NXG Material Requirement | Aluworks Procurement | R |
 | NXG Project BOQ | Aluworks Procurement | R |
 | NXG Project Budget | Aluworks Procurement | RWC |
@@ -217,6 +219,7 @@ Generated from the shipped DocType JSON. R read, W write, C create, D delete, S 
 | NXG Aluworks Settings | Aluworks Foundation | R |
 | NXG BOQ Revision Request | Aluworks Procurement | RWC |
 | NXG Budget Head | Aluworks Procurement | RWC |
+| NXG Budget Revision Request | Aluworks Procurement | RWC |
 | NXG Material Requirement | Aluworks Procurement | R |
 | NXG Project BOQ | Aluworks Procurement | RWC |
 | NXG Project Budget | Aluworks Procurement | RWC |
@@ -327,6 +330,7 @@ Generated from the shipped DocType JSON. R read, W write, C create, D delete, S 
 | NXG Aluworks Settings | Aluworks Foundation | R |
 | NXG BOQ Revision Request | Aluworks Procurement | RWC |
 | NXG Budget Head | Aluworks Procurement | RWC |
+| NXG Budget Revision Request | Aluworks Procurement | RWC |
 | NXG Material Requirement | Aluworks Procurement | R |
 | NXG Project BOQ | Aluworks Procurement | RWC |
 | NXG Project Budget | Aluworks Procurement | RWC |
@@ -365,6 +369,7 @@ Generated from the shipped DocType JSON. R read, W write, C create, D delete, S 
 | NXG Aluworks Settings | Aluworks Foundation | R |
 | NXG BOQ Revision Request | Aluworks Procurement | RWC |
 | NXG Budget Head | Aluworks Procurement | R |
+| NXG Budget Revision Request | Aluworks Procurement | R |
 | NXG Material Requirement | Aluworks Procurement | RWC |
 | NXG Project BOQ | Aluworks Procurement | RWC |
 | NXG Project Budget | Aluworks Procurement | R |
@@ -464,6 +469,7 @@ Generated from the shipped DocType JSON. R read, W write, C create, D delete, S 
 | NXG Aluworks Settings | Aluworks Foundation | R |
 | NXG BOQ Revision Request | Aluworks Procurement | R |
 | NXG Budget Head | Aluworks Procurement | R |
+| NXG Budget Revision Request | Aluworks Procurement | R |
 | NXG Material Requirement | Aluworks Procurement | R |
 | NXG Project BOQ | Aluworks Procurement | R |
 | NXG Project Budget | Aluworks Procurement | R |
@@ -584,6 +590,7 @@ Generated from the shipped DocType JSON. R read, W write, C create, D delete, S 
 | NXG Aluworks Settings | Aluworks Foundation | RWCD |
 | NXG BOQ Revision Request | Aluworks Procurement | RWCD |
 | NXG Budget Head | Aluworks Procurement | RWCD |
+| NXG Budget Revision Request | Aluworks Procurement | RWCD |
 | NXG Material Requirement | Aluworks Procurement | RWCD |
 | NXG Project BOQ | Aluworks Procurement | RWCD |
 | NXG Project Budget | Aluworks Procurement | RWCD |
@@ -626,6 +633,7 @@ Generated from the shipped DocType JSON. R read, W write, C create, D delete, S 
 | NXG Aluworks Settings | Aluworks Foundation | RWCD |
 | NXG BOQ Revision Request | Aluworks Procurement | RWCD |
 | NXG Budget Head | Aluworks Procurement | RWCD |
+| NXG Budget Revision Request | Aluworks Procurement | RWCD |
 | NXG Material Requirement | Aluworks Procurement | RWCD |
 | NXG Project BOQ | Aluworks Procurement | RWCD |
 | NXG Project Budget | Aluworks Procurement | RWCD |

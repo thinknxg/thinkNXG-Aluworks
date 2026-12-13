@@ -52,3 +52,17 @@ frappe.ui.form.on("NXG Project Budget", {
       frappe.call({ method: "thinknxg_aluworks.api.budget.refresh_costs", args: { budget: frm.doc.name }, freeze: true }).then(() => frm.reload_doc()), __("Actions"));
   },
 });
+
+frappe.ui.form.on("NXG Project Budget", {
+  refresh(frm) {
+    if (frm.is_new() || frm.doc.status !== "Approved") return;
+    frm.add_custom_button(__("Revision Request"), () => frappe.prompt([
+      { fieldname: "reason_category", fieldtype: "Select", label: __("Type"), options: "Client Variation\nDesign Change\nScope Addition\nScope Omission\nPrice Escalation\nReallocation\nContingency Release\nOther", reqd: 1 },
+      { fieldname: "reason", fieldtype: "Small Text", label: __("Reason for the change"), reqd: 1 },
+    ], (v) => frappe.call({ method: "thinknxg_aluworks.api.budget_revision.create", args: { budget: frm.doc.name, reason: v.reason, reason_category: v.reason_category }, freeze: true }).then((r) => frappe.set_route("Form", "NXG Budget Revision Request", r.message)),
+      __("Revise Budget"), __("Create")), __("Actions"));
+    frappe.db.get_list("NXG Budget Revision Request", { filters: { budget: frm.doc.name }, fields: ["name", "status"], limit: 20 }).then((rows) => {
+      rows.forEach((r) => frm.add_custom_button(r.name + " (" + r.status + ")", () => frappe.set_route("Form", "NXG Budget Revision Request", r.name), __("Revisions")));
+    });
+  },
+});

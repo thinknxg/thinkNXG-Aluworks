@@ -75,14 +75,14 @@ def records_of(name):
 	return found
 
 
-def ensure_dimension():
-	"""Register Project Revision as an Accounting Dimension so every posting line and GL Entry can carry it. Idempotent."""
+def ensure_dimension(document_type="NXG Project Revision", label="Project Revision", fieldname=FIELD):
+	"""Register a doctype as an Accounting Dimension so every posting line and GL Entry can carry it. Idempotent."""
 	if not frappe.db.exists("DocType", "Accounting Dimension"):
 		return
-	name = frappe.db.get_value("Accounting Dimension", {"document_type": "NXG Project Revision"})
+	name = frappe.db.get_value("Accounting Dimension", {"document_type": document_type})
 	if not name:
-		name = frappe.get_doc({"doctype": "Accounting Dimension", "document_type": "NXG Project Revision", "label": "Project Revision"}).insert(ignore_permissions=True).name
-	if not frappe.db.has_column("GL Entry", FIELD):
+		name = frappe.get_doc({"doctype": "Accounting Dimension", "document_type": document_type, "label": label}).insert(ignore_permissions=True).name
+	if not frappe.db.has_column("GL Entry", fieldname):
 		from erpnext.accounts.doctype.accounting_dimension.accounting_dimension import make_dimension_in_accounting_doctypes
 
 		make_dimension_in_accounting_doctypes(frappe.get_doc("Accounting Dimension", name))
@@ -90,10 +90,11 @@ def ensure_dimension():
 
 def setup():
 	"""install and after_migrate hook: a failure here must never stop a migrate."""
-	try:
-		ensure_dimension()
-	except Exception:
-		frappe.log_error(title="NXG Project Revision dimension", message=frappe.get_traceback())
+	for args in (("NXG Project Revision", "Project Revision", FIELD), ("NXG Budget Head", "Budget Head", "budget_head")):
+		try:
+			ensure_dimension(*args)
+		except Exception:
+			frappe.log_error(title=f"{args[0]} dimension", message=frappe.get_traceback())
 
 
 def apply_project_revision(doc, method=None):

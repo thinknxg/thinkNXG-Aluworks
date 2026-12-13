@@ -47,6 +47,7 @@ class NXGBOQRevisionRequest(Document):
 		approved_by: DF.Link | None
 		approved_on: DF.Datetime | None
 		rejection_reason: DF.SmallText | None
+		budget_revision: DF.Link | None
 	# end: auto-generated types
 
 	def validate(self):

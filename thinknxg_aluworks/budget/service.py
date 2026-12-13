@@ -152,23 +152,36 @@ def head_accounts():
 
 
 def service_costs(project, accounts):
-	"""{head: (committed, actual)} for the non-stock heads: unbilled value of open service Purchase Orders, and GL cost booked to the head's account on the project."""
-	if not accounts:
-		return {}
-	keys = list(accounts)
-	committed = frappe.db.sql(
-		"""select poi.expense_account account, sum(poi.base_net_amount * (1 - coalesce(least(poi.billed_amt / nullif(poi.amount, 0), 1), 0))) amount
-		   from `tabPurchase Order Item` poi join `tabPurchase Order` po on po.name = poi.parent join `tabItem` it on it.name = poi.item_code
-		   where poi.project = %(project)s and po.docstatus = 1 and po.status not in ('Closed', 'Cancelled') and it.is_stock_item = 0
-			 and poi.expense_account in %(accounts)s group by poi.expense_account""", {"project": project, "accounts": keys}, as_dict=True)
-	actual = frappe.db.sql(
-		"""select account, sum(debit - credit) amount from `tabGL Entry`
-		   where project = %(project)s and is_cancelled = 0 and account in %(accounts)s group by account""", {"project": project, "accounts": keys}, as_dict=True)
+	"""{head: (committed, actual)} for the non-stock heads.
+
+	Committed is the unbilled value of open service Purchase Orders on the head's account. Actual is the GL cost on the project: an entry
+	tagged with the Budget Head dimension goes to that head, otherwise an entry on the head's account goes to the head that owns the account.
+	Materials is never taken from the ledger, because its cost is counted from receipts."""
 	out = {}
-	for r in committed:
-		out.setdefault(accounts[r.account], [0.0, 0.0])[0] += flt(r.amount)
-	for r in actual:
-		out.setdefault(accounts[r.account], [0.0, 0.0])[1] += flt(r.amount)
+	keys = list(accounts or {})
+	if keys:
+		committed = frappe.db.sql(
+			"""select poi.expense_account account, sum(poi.base_net_amount * (1 - coalesce(least(poi.billed_amt / nullif(poi.amount, 0), 1), 0))) amount
+			   from `tabPurchase Order Item` poi join `tabPurchase Order` po on po.name = poi.parent join `tabItem` it on it.name = poi.item_code
+			   where poi.project = %(project)s and po.docstatus = 1 and po.status not in ('Closed', 'Cancelled') and it.is_stock_item = 0
+				 and poi.expense_account in %(accounts)s group by poi.expense_account""", {"project": project, "accounts": keys}, as_dict=True)
+		for r in committed:
+			out.setdefault(accounts[r.account], [0.0, 0.0])[0] += flt(r.amount)
+	tagged = frappe.db.has_column("GL Entry", "budget_head")
+	select = "gl.account, coalesce(gl.budget_head, '') head" if tagged else "gl.account, '' head"
+	group = "gl.account, head"
+	rows = frappe.db.sql(
+		f"""select {select}, sum(gl.debit - gl.credit) amount from `tabGL Entry` gl join `tabAccount` ac on ac.name = gl.account
+			where gl.project = %(project)s and gl.is_cancelled = 0 and (gl.account in %(accounts)s or (ac.root_type = 'Expense' and coalesce(gl.budget_head, '') != ''))
+			group by {group}""" if tagged else
+		"""select gl.account, '' head, sum(gl.debit - gl.credit) amount from `tabGL Entry` gl
+			where gl.project = %(project)s and gl.is_cancelled = 0 and gl.account in %(accounts)s group by gl.account""",
+		{"project": project, "accounts": keys or [""]}, as_dict=True)
+	for r in rows:
+		head = r.head or accounts.get(r.account)
+		if not head or head == MATERIALS:
+			continue
+		out.setdefault(head, [0.0, 0.0])[1] += flt(r.amount)
 	return out
 
 

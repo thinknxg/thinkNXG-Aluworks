@@ -1185,3 +1185,163 @@ class TestNXGProjectBOQ(IntegrationTestCase):
 		self.assertEqual(data[0]["status"], "Additional to Request")
 		self.assertEqual(execute({"boq": boq.name, "only_exceptions": 1})[1][0]["boq"], boq.name)
 		self.assertTrue(summary)
+
+	def _bev_as(self, roles):
+		from unittest import mock
+
+		patcher = mock.patch("thinknxg_aluworks.budget.revision_service.user_roles", return_value=list(roles))
+		patcher.start()
+		self.addCleanup(patcher.stop)
+
+	def _bev(self, budget, category="Price Escalation", reason="Supplier prices rose"):
+		return frappe.get_doc({"doctype": "NXG Budget Revision Request", "budget": budget.name, "reason": reason, "reason_category": category}).insert(ignore_permissions=True)
+
+	def _bev_apply(self, rev):
+		self._bev_as(["Management User"])
+		rev.submit_approval()
+		rev.approve()
+		return rev
+
+	def test_a_budget_revision_lists_every_line_unchanged(self):
+		budget, boq = self._approved_budget()
+		rev = self._bev(budget)
+		self.assertEqual((rev.status, rev.revision_no, rev.project), ("Draft", budget.revision_no + 1, budget.project))
+		self.assertEqual([r.budget_line for r in rev.lines], [l.name for l in budget.lines])
+		self.assertTrue(all(r.change_type == "Unchanged" for r in rev.lines))
+		self.assertEqual((rev.revision_type, rev.net_change), ("No Change", 0))
+		with self.assertRaises(frappe.ValidationError):
+			rev.submit_approval()
+
+	def test_applying_a_revision_keeps_the_original_and_the_history(self):
+		budget, boq = self._approved_budget()
+		first_total = budget.total_budget
+		rev = self._bev(budget)
+		rev.lines[0].revised_amount = rev.lines[0].current_amount + 500
+		rev.save()
+		self.assertEqual((rev.revision_type, rev.net_change, rev.change_amount if hasattr(rev, "change_amount") else 500), ("Increase", 500, 500))
+		self._bev_apply(rev)
+		budget.reload()
+		self.assertEqual((rev.status, budget.status), ("Applied", "Approved"))
+		self.assertAlmostEqual(budget.total_budget, first_total + 500, places=2)
+		self.assertEqual((budget.revision_no, budget.revisions[-1].revision_request), (rev.revision_no, rev.name))
+		self.assertAlmostEqual(budget.revisions[-1].total_before, first_total, places=2)
+		from thinknxg_aluworks.budget import variance
+		self.assertAlmostEqual(variance.original_budget(budget.total_budget, [r.as_dict() for r in budget.revisions]), first_total, places=2)
+		from thinknxg_aluworks.budget.revision_service import original_by_line
+		self.assertAlmostEqual(original_by_line(budget.name)[rev.lines[0].budget_line], rev.lines[0].current_amount, places=2)
+
+	def test_a_head_can_be_added_and_a_reallocation_must_net_zero(self):
+		budget, boq = self._approved_budget()
+		from thinknxg_aluworks.budget.service import ensure_head
+
+		ensure_head("Labour", "Labour")
+		rev = self._bev(budget, "Reallocation")
+		rev.lines[0].revised_amount = rev.lines[0].current_amount - 100
+		rev.append("lines", {"budget_head": "Labour", "description": "Site labour", "revised_amount": 100})
+		rev.save()
+		self.assertEqual((rev.revision_type, rev.lines[-1].change_type), ("Reallocation", "Added"))
+		self.assertAlmostEqual(budget.total_budget, rev.revised_total, places=2)
+		self._bev_apply(rev)
+		budget.reload()
+		added = next(l for l in budget.lines if l.description == "Site labour")
+		self.assertEqual((added.budget_head, added.source, added.budget_amount), ("Labour", "Manual", 100))
+		self.assertAlmostEqual(budget.total_budget, rev.revised_total, places=2)
+
+	def test_a_reallocation_that_does_not_net_zero_is_refused(self):
+		budget, boq = self._approved_budget()
+		rev = self._bev(budget, "Reallocation")
+		rev.lines[0].revised_amount = rev.lines[0].current_amount + 100
+		with self.assertRaises(frappe.ValidationError):
+			rev.save()
+
+	def test_a_target_cannot_go_below_what_is_committed_or_spent(self):
+		budget, boq = self._approved_budget()
+		line = budget.lines[0]
+		spent = line.budget_amount / 2
+		frappe.db.set_value("NXG Budget Line", line.name, "actual_amount", spent)
+		rev = self._bev(budget)
+		rev.lines[0].revised_amount = spent - 1
+		with self.assertRaises(frappe.ValidationError):
+			rev.save()
+
+	def test_a_budget_that_changed_after_preparation_is_not_overwritten(self):
+		budget, boq = self._approved_budget()
+		rev = self._bev(budget)
+		rev.lines[0].revised_amount = rev.lines[0].current_amount + 10
+		rev.save()
+		self._bev_as(["Management User"])
+		rev.submit_approval()
+		frappe.db.set_value("NXG Budget Line", rev.lines[0].budget_line, "budget_amount", rev.lines[0].current_amount + 77)
+		with self.assertRaises(frappe.ValidationError):
+			rev.approve()
+
+	def test_only_management_approves_and_one_revision_is_open(self):
+		budget, boq = self._approved_budget()
+		rev = self._bev(budget)
+		with self.assertRaises(frappe.ValidationError):
+			self._bev(budget)
+		rev.lines[0].revised_amount = rev.lines[0].current_amount + 1
+		rev.save()
+		self._bev_as(["Accounts User"])
+		rev.submit_approval()
+		with self.assertRaises(frappe.ValidationError):
+			rev.approve()
+
+	def test_an_applied_revision_cannot_be_deleted_or_cancelled(self):
+		budget, boq = self._approved_budget()
+		rev = self._bev(budget)
+		rev.lines[0].revised_amount = rev.lines[0].current_amount + 5
+		rev.save()
+		self._bev_apply(rev)
+		with self.assertRaises(frappe.ValidationError):
+			rev.delete()
+		with self.assertRaises(frappe.ValidationError):
+			rev.cancel_request()
+
+	def test_a_budget_revision_is_proposed_from_a_boq_revision_and_not_applied(self):
+		budget, boq = self._approved_budget()
+		brev = self._brev(boq)
+		brev.items[0].new_qty = brev.items[0].old_qty + 6
+		brev.save()
+		self._brev_apply(brev)
+		before = frappe.db.get_value("NXG Project Budget", budget.name, "total_budget")
+		from thinknxg_aluworks.api.budget_revision import create_for_boq_revision
+
+		self._bev_as(["Management User"])
+		name = create_for_boq_revision(brev.name)
+		rev = frappe.get_doc("NXG Budget Revision Request", name)
+		self.assertEqual((rev.status, rev.boq_revision_request, rev.reason_category), ("Draft", brev.name, "Design Change"))
+		self.assertGreater(rev.net_change, 0)
+		self.assertEqual(frappe.db.get_value("NXG Project Budget", budget.name, "total_budget"), before)  # nothing applied by the proposal
+		self._bev_apply(rev)
+		self.assertGreater(frappe.db.get_value("NXG Project Budget", budget.name, "total_budget"), before)
+		self.assertEqual(frappe.db.get_value("NXG BOQ Revision Request", brev.name, "budget_revision"), rev.name)
+		with self.assertRaises(frappe.ValidationError):
+			create_for_boq_revision(brev.name)  # nothing is waiting any more
+
+	def test_a_budget_head_tag_on_the_ledger_counts_towards_that_head(self):
+		budget, boq = self._approved_budget()
+		from thinknxg_aluworks.budget.service import ensure_head
+
+		ensure_head("Labour", "Labour")
+		rev = self._bev(budget)
+		rev.append("lines", {"budget_head": "Labour", "description": "Site labour", "revised_amount": 500})
+		rev.save()
+		self._bev_apply(rev)
+		self.assertTrue(frappe.db.has_column("GL Entry", "budget_head"))
+		company = budget.company
+		expense = frappe.db.get_value("Account", {"company": company, "is_group": 0, "root_type": "Expense", "account_type": ["in", ["", None, "Expense Account"]]}, "name")
+		asset = frappe.db.get_value("Account", {"company": company, "is_group": 0, "root_type": "Asset", "account_type": ["in", ["", None]]}, "name")
+		if not (expense and asset):
+			self.skipTest("the test company has no plain expense and asset account")
+		cost_center = frappe.db.get_value("Company", company, "cost_center")
+		je = frappe.get_doc({"doctype": "Journal Entry", "company": company, "posting_date": frappe.utils.today(), "accounts": [
+			{"account": expense, "debit_in_account_currency": 120, "project": budget.project, "budget_head": "Labour", "cost_center": cost_center},
+			{"account": asset, "credit_in_account_currency": 120, "cost_center": cost_center}]})
+		je.insert(ignore_permissions=True)
+		je.submit()
+		from thinknxg_aluworks.budget.service import refresh_budget
+
+		refresh_budget(budget.name)
+		line = frappe.get_all("NXG Budget Line", filters={"parent": budget.name, "budget_head": "Labour"}, fields=["actual_amount", "balance_amount"])[0]
+		self.assertEqual((line.actual_amount, line.balance_amount), (120, 380))

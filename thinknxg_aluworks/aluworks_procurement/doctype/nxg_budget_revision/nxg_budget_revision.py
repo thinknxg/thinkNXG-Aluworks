@@ -22,6 +22,7 @@ class NXGBudgetRevision(Document):
 		revised_on: DF.Datetime | None
 		reason: DF.SmallText | None
 		total_before: DF.Currency
+		revision_request: DF.Link | None
 	# end: auto-generated types
 
 	pass

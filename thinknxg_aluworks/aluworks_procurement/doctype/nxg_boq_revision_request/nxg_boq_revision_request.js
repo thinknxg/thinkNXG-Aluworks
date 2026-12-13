@@ -61,3 +61,10 @@ frappe.ui.form.on("NXG BOQ Revision Request", {
     frm.add_custom_button(__("Procurement Impact"), () => frappe.call({ method: "thinknxg_aluworks.api.boq_revision.reconcile", args: { request: frm.doc.name }, freeze: true }).then((r) => nxg_show_reconciliation(r.message || [], __("Procurement impact of {0}", [frm.doc.name]))), __("View"));
   },
 });
+
+frappe.ui.form.on("NXG BOQ Revision Request", {
+  refresh(frm) {
+    if (frm.is_new() || frm.doc.status !== "Applied" || frm.doc.budget_revision) return;
+    frm.add_custom_button(__("Propose Budget Revision"), () => frappe.call({ method: "thinknxg_aluworks.api.budget_revision.create_for_boq_revision", args: { request: frm.doc.name }, freeze: true }).then((r) => frappe.set_route("Form", "NXG Budget Revision Request", r.message)), __("Actions"));
+  },
+});

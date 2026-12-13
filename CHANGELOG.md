@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.21.0
+
+Budget Revision and the Budget Head dimension (revision phase 4).
+
+- New doctype NXG Budget Revision Request (BVR-YYYY-#####): change an approved budget line by line (raise, lower, add a head, or reallocate between heads). Draft, Pending Approval, Applied, Rejected or Cancelled; Management User approves. The budget stays Approved, its revision number rises and its history records the total before and the request.
+- Rules: a line cannot fall below what is already committed or spent; a reallocation must net to zero; one open revision per budget; applying refuses a budget that changed after the revision was prepared; an applied revision cannot be deleted or cancelled.
+- A BOQ revision only proposes: "Propose Budget Revision" on an applied BOQ revision fills a draft from what the BOQ now justifies, and nothing changes until that draft is approved. BOQ revisions already taken are marked.
+- Budget Head is now an Accounting Dimension (GL Entry column budget_head). Actual cost on a project is attributed to the head tagged on the ledger entry, otherwise to the head that owns the account. Materials is never taken from the ledger (its cost is counted from receipts), so nothing is counted twice. Existing entries stay untagged.
+- Migration: the first migrate adds the budget_head column to the accounting tables. Try it on staging first.
+
 ## 1.20.0
 
 Material reconciliation (revision phase 3).
