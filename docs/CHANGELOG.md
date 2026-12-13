@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.16.0 - Opening Series on the estimate and BOQ
+- **NXG Estimate**: the Openings table has an **Opening Series** column and the Materials table carries the series of each opening. The value comes from the project opening, which takes it from the NXG Site Survey opening, so it follows a survey revision when the estimate is recalculated. The heading of each group of materials shows it in brackets after the opening, for example "(MW01-W-01, Series MW01)".
+- **NXG Estimate Sheet** prints a Series column in the Openings table and the series in brackets in each Materials heading. **NXG BOQ** prints a Series column.
+- Only the display changes: quantities, rates, wastage, totals and pricing are as before. A patch fills the series on existing estimates (nothing else is written, and submitted estimates stay as they were).
+- Run `bench --site <site> migrate` to update.
+
 ## 1.15.2 - BOQ and budget in the demonstration data
 - The UAE demonstration dataset now takes its four main projects through the BOQ: the Material Requirement shortage goes into an NXG Project BOQ, which is reviewed and approved, raises the Material Request, and is followed through Purchase Order and Purchase Receipt to Completed. Each also has an approved NXG Project Budget created from the BOQ, refreshed after receipt. The fifth project still raises its Material Request directly, as before.
 - Removing the demonstration data also removes its BOQs and budgets.

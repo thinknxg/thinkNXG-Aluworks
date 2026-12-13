@@ -503,7 +503,7 @@ def bom_by_opening(per_opening):
 		rows.sort(key=lambda l: l["_seq"])
 		for l in rows:
 			l.pop("_seq")
-			out.append({**l, "opening_ref": ident.get("opening_ref"), "configuration_title": ident.get("configuration_title")})
+			out.append({**l, "opening_ref": ident.get("opening_ref"), "opening_series": ident.get("opening_series"), "configuration_title": ident.get("configuration_title")})
 	return out
 
 
@@ -541,7 +541,7 @@ def build_estimate(inp):
 	for o in openings:
 		qty = int(_flt(o.get("quantity")))
 		row = {
-			"project_opening": o.get("name"), "opening_ref": o.get("opening_ref"), "location": _location(o), "section": _section(o), "quantity": qty,
+			"project_opening": o.get("name"), "opening_ref": o.get("opening_ref"), "opening_series": o.get("opening_series"), "location": _location(o), "section": _section(o), "quantity": qty,
 			"configuration": None, "technology": None, "width_mm": 0.0, "height_mm": 0.0, "area_sqm": 0.0,
 		}
 		cfg = (inp.get("configs") or {}).get(o.get("configuration")) if o.get("configuration") else None
@@ -575,7 +575,7 @@ def build_estimate(inp):
 				"project_opening": o.get("name"), "opening_ref": o.get("opening_ref"), "section": row["section"], "opening_quantity": qty,
 				**cl, "total_amount": money(cl["unit_amount"] * qty),
 			})
-		per_opening.append((qty, lines, {"opening_ref": o.get("opening_ref"), "configuration_title": cfg.get("title") or o.get("opening_ref")}))
+		per_opening.append((qty, lines, {"opening_ref": o.get("opening_ref"), "opening_series": o.get("opening_series"), "configuration_title": cfg.get("title") or o.get("opening_ref")}))
 	out["materials"] = bom_by_opening(per_opening)
 	for tech in sorted(missing_process):
 		out["warnings"].append(f"The cost sheet has no fabrication or installation rate for {tech} (and no row for All)")

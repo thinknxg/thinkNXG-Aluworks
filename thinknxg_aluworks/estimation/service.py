@@ -76,7 +76,7 @@ def load_inputs(enquiry):
 	"""Active openings of the enquiry, with the approved configuration (and its components) of each."""
 	openings = frappe.get_all(
 		"NXG Project Opening", filters={"enquiry": enquiry, "status": "Active"},
-		fields=["name", "opening_ref", "building", "floor", "room", "quantity", "active_configuration"], order_by="opening_ref asc, creation asc", limit_page_length=0,
+		fields=["name", "opening_ref", "opening_series", "building", "floor", "room", "quantity", "active_configuration"], order_by="opening_ref asc, creation asc", limit_page_length=0,
 	)
 	cfg_rows = _by_name(
 		"NXG Product Configuration", [o.active_configuration for o in openings],

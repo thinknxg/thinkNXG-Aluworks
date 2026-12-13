@@ -1,11 +1,12 @@
 {
  "actions": [],
- "creation": "2026-12-12 21:00:00.000000",
+ "creation": "2026-12-13 08:00:00.000000",
  "description": "One opening of an estimate: size, quantity and the cost build-up for one unit and in total.",
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
   "project_opening",
+  "opening_series",
   "opening_ref",
   "location",
   "description",
@@ -40,6 +41,14 @@
    "options": "NXG Project Opening",
    "read_only": 1,
    "in_list_view": 1
+  },
+  {
+   "fieldname": "opening_series",
+   "fieldtype": "Data",
+   "label": "Opening Series",
+   "read_only": 1,
+   "in_list_view": 1,
+   "description": "The series of the site survey opening this row comes from, for example MW01."
   },
   {
    "fieldname": "opening_ref",
@@ -223,7 +232,7 @@
  "icon": "layout-grid",
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-12-12 21:00:00.000000",
+ "modified": "2026-12-13 08:00:00.000000",
  "modified_by": "Administrator",
  "module": "Aluworks Estimation",
  "name": "NXG Estimate Opening",

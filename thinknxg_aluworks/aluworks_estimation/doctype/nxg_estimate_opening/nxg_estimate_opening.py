@@ -18,6 +18,7 @@ class NXGEstimateOpening(Document):
 		from frappe.types import DF
 
 		project_opening: DF.Link | None
+		opening_series: DF.Data | None
 		opening_ref: DF.Data | None
 		location: DF.Data | None
 		description: DF.SmallText | None

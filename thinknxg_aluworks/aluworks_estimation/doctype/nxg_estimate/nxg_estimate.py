@@ -95,7 +95,7 @@ class NXGEstimate(Document):
 		"total_tax", "grand_total",
 	)
 	ITEM_KEYS = (
-		"project_opening", "opening_ref", "location", "section", "configuration", "technology", "width_mm", "height_mm", "area_sqm", "quantity",
+		"project_opening", "opening_ref", "opening_series", "location", "section", "configuration", "technology", "width_mm", "height_mm", "area_sqm", "quantity",
 		"unit_material", "unit_fabrication", "unit_labour", "unit_installation", "unit_transport", "unit_contingency", "unit_overhead",
 		"unit_cost", "unit_margin", "unit_selling", "total_cost", "total_selling", "unpriced_count", "remarks", "description",
 	)
@@ -108,7 +108,7 @@ class NXGEstimate(Document):
 		"opening_quantity", "total_amount", "priced", "note",
 	)
 	MATERIAL_KEYS = (
-		"material_kind", "description", "opening_ref", "configuration_title", "profile", "hardware", "glass_specification", "item", "colour_finish", "finish_type", "finish_rate", "finish_basis", "finish_rate_source",
+		"material_kind", "description", "opening_ref", "opening_series", "configuration_title", "profile", "hardware", "glass_specification", "item", "colour_finish", "finish_type", "finish_rate", "finish_basis", "finish_rate_source",
 		"unit_basis", "net_quantity", "wastage_percent", "quantity", "gross_length_m", "rate", "amount", "priced", "note",
 	)
 

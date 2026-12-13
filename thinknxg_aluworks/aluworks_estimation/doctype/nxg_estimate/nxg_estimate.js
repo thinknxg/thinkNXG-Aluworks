@@ -116,16 +116,17 @@ function nxg_mat_heads(frm) {
     const row = name && locals["NXG Estimate Material"] && locals["NXG Estimate Material"][name];
     if (!row) return;
     const title = row.configuration_title || "";
-    if (last === null || title !== last) wanted.push([this, title]);
-    last = title;
+    const key = title + "\u0001" + (row.opening_series || "");
+    if (last === null || key !== last) wanted.push([this, title, row.opening_series || ""]);
+    last = key;
   });
-  const have = $rows.children(".nxg-mat-head").map(function () { return $(this).data("title") + "|" + ($(this).next().attr("data-name") || ""); }).get().join(",");
-  const need = wanted.map(([el, t]) => t + "|" + $(el).attr("data-name")).join(",");
+  const have = $rows.children(".nxg-mat-head").map(function () { return $(this).data("title") + "|" + $(this).data("series") + "|" + ($(this).next().attr("data-name") || ""); }).get().join(",");
+  const need = wanted.map(([el, t, sr]) => t + "|" + sr + "|" + $(el).attr("data-name")).join(",");
   if (have === need) return;
   $rows.children(".nxg-mat-head").remove();
-  wanted.forEach(([el, title]) => {
+  wanted.forEach(([el, title, series]) => {
     $(`<div class="nxg-mat-head" style="padding:6px 12px;background:var(--bg-gray, #f3f3f3);font-weight:600;border-bottom:1px solid var(--border-color, #d1d8dd)"></div>`)
-      .text(title || __("Materials without a configuration")).data("title", title).insertBefore(el);
+      .text((title || __("Materials without a configuration")) + (title && series ? " (" + series + ")" : "")).data("title", title).data("series", series).insertBefore(el);
   });
 }
 

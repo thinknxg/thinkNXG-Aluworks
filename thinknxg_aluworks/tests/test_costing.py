@@ -329,6 +329,16 @@ class TestEstimate(unittest.TestCase):
 		self.assertEqual([m["material_kind"] for m in out["materials"]], ["Profile", "Glass", "Hardware"])
 		self.assertAlmostEqual(sum(m["amount"] for m in out["materials"]), 81.2)
 
+	def test_opening_series_is_carried_without_changing_the_numbers(self):
+		plain = C.build_estimate(estimate_input())
+		data = estimate_input()
+		data["openings"][0]["opening_series"] = "MW01"
+		out = C.build_estimate(data)
+		self.assertEqual([i["opening_series"] for i in out["items"]], ["MW01"])
+		self.assertTrue(out["materials"] and all(m["opening_series"] == "MW01" for m in out["materials"]))
+		self.assertEqual(out["totals"], plain["totals"])
+		self.assertEqual([m["amount"] for m in out["materials"]], [m["amount"] for m in plain["materials"]])
+
 	def test_currency_conversion_scales_everything(self):
 		base = C.build_estimate(estimate_input())["totals"]["total_selling"]
 		converted = C.build_estimate(estimate_input(conversion_rate=0.385))["totals"]["total_selling"]

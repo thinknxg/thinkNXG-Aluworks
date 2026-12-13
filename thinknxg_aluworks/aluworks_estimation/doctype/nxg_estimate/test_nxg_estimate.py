@@ -457,6 +457,19 @@ class TestNXGEstimate(IntegrationTestCase):
 		loose = frappe.render_template(frappe.db.get_value("Print Format", "NXG Estimate Sheet", "html"), {"doc": est})
 		self.assertIn("Materials without a configuration", loose)
 
+	def test_opening_series_shows_on_screen_rows_and_in_print(self):
+		frappe.db.set_value("NXG Project Opening", self.opening, "opening_series", "MW01")
+		est = self._estimate()
+		self.assertEqual({i.opening_series for i in est.items}, {"MW01"})
+		self.assertTrue(est.materials and all(m.opening_series == "MW01" for m in est.materials))
+		sheet = frappe.render_template(frappe.db.get_value("Print Format", "NXG Estimate Sheet", "html"), {"doc": est})
+		self.assertIn("<th>Series</th>", sheet)
+		self.assertIn("<td>MW01</td>", sheet)
+		self.assertIn("Series MW01)", sheet)
+		boq = frappe.render_template(frappe.db.get_value("Print Format", "NXG BOQ", "html"), {"doc": est})
+		self.assertIn("<th>Series</th>", boq)
+		self.assertIn("<td>MW01</td>", boq)
+
 	def test_print_format_renders_the_totals(self):
 		est = self._estimate()
 		html = frappe.render_template(frappe.db.get_value("Print Format", "NXG Estimate Sheet", "html"), {"doc": est})
