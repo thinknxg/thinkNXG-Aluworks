@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.18.0
+
+Project Revision (revision phase 1).
+
+- New NXG Project Revision: a numbered, approved change of scope under a Project (Draft, Pending Approval, Approved, Rejected, Closed, Cancelled). Numbers are per project, never reused, and taken under a project lock. Only one revision may be open per project. The highest approved revision is marked current.
+- Project Revision is registered as an Accounting Dimension, so Purchase, Sales and Journal lines and GL Entry carry `project_revision`. Existing ledger rows stay untagged.
+- Posting guard on Material Request, Purchase Order/Receipt/Invoice, Stock Entry, Sales Order/Invoice, Delivery Note, Journal Entry, Payment Entry and the NXG Project BOQ and Budget: a header revision fills blank lines, a revision of another project is refused, and only an approved revision may be used (a closed one still takes Journal Entries).
+- A revision with a BOQ, budget or ledger entry cannot be cancelled or deleted.
+- NXG Project BOQ and NXG Project Budget gain a Project Revision link.
+
 ## 1.17.0 - Project budget variance reports and dashboard
 - **NXG Budget Variance** report (Procurement): original budget, approved changes, revised budget, committed, actual, variance (revised budget minus actual), variance %, over-budget amount, estimate to complete, forecast cost and forecast variance, with an alert per row (On track, Near limit, Forecast overrun, Over budget). Group by **Project**, **Category** (materials, labour, subcontract, installation, transport, overheads, other) or **Budget Head**; filter by company, project, status, category, and rows needing attention. Original budget and approved changes show in the Project view, where they come from the budget's revision history.
 - **NXG Budget Monthly Actual** report: actual cost per month from Purchase Receipts and cost postings, a running total and the share of the revised budget used, with a chart.

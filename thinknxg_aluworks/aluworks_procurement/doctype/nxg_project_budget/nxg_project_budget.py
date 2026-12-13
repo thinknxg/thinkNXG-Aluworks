@@ -23,6 +23,7 @@ class NXGProjectBudget(Document):
 
 		title: DF.Data | None
 		project: DF.Link
+		project_revision: DF.Link | None
 		sales_order: DF.Link | None
 		boq: DF.Link | None
 		status: Literal["Draft", "Pending Review", "Pending Approval", "Approved", "Rejected", "Closed", "Cancelled"] | None

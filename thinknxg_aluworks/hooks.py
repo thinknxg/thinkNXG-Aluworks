@@ -92,3 +92,13 @@ doc_events = {
 }
 
 export_python_type_annotations = True
+
+
+# Project Revision: every posting or planning document keeps its revision on its own project and uses only an approved one
+for _dt in ("Material Request", "Purchase Order", "Purchase Receipt", "Purchase Invoice", "Stock Entry", "Sales Order",
+			"Sales Invoice", "Delivery Note", "Journal Entry", "Payment Entry", "NXG Project BOQ", "NXG Project Budget"):
+	_ev = doc_events.setdefault(_dt, {})
+	_cur = _ev.get("before_validate") or []
+	if isinstance(_cur, str):
+		_cur = [_cur]
+	_ev["before_validate"] = ["thinknxg_aluworks.revision.service.apply_project_revision"] + list(_cur)

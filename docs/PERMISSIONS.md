@@ -34,6 +34,7 @@ Generated from the shipped DocType JSON. R read, W write, C create, D delete, S 
 | NXG Material Requirement | Aluworks Procurement | R |
 | NXG Project BOQ | Aluworks Procurement | R |
 | NXG Project Budget | Aluworks Procurement | RWC |
+| NXG Project Revision | Aluworks Procurement | RWC |
 | NXG Stock Reservation | Aluworks Procurement | R |
 | NXG Calculation Rule | Aluworks Product Engineering | R |
 | NXG Colour Finish | Aluworks Product Engineering | R |
@@ -72,6 +73,7 @@ Generated from the shipped DocType JSON. R read, W write, C create, D delete, S 
 | NXG Material Requirement | Aluworks Procurement | R |
 | NXG Project BOQ | Aluworks Procurement | R |
 | NXG Project Budget | Aluworks Procurement | RWC |
+| NXG Project Revision | Aluworks Procurement | RWC |
 | NXG Stock Reservation | Aluworks Procurement | R |
 | NXG Calculation Rule | Aluworks Product Engineering | R |
 | NXG Colour Finish | Aluworks Product Engineering | R |
@@ -214,6 +216,7 @@ Generated from the shipped DocType JSON. R read, W write, C create, D delete, S 
 | NXG Material Requirement | Aluworks Procurement | R |
 | NXG Project BOQ | Aluworks Procurement | RWC |
 | NXG Project Budget | Aluworks Procurement | RWC |
+| NXG Project Revision | Aluworks Procurement | RWC |
 | NXG Stock Reservation | Aluworks Procurement | R |
 | NXG Calculation Rule | Aluworks Product Engineering | R |
 | NXG Colour Finish | Aluworks Product Engineering | R |
@@ -320,6 +323,7 @@ Generated from the shipped DocType JSON. R read, W write, C create, D delete, S 
 | NXG Material Requirement | Aluworks Procurement | R |
 | NXG Project BOQ | Aluworks Procurement | RWC |
 | NXG Project Budget | Aluworks Procurement | RWC |
+| NXG Project Revision | Aluworks Procurement | RWC |
 | NXG Stock Reservation | Aluworks Procurement | R |
 | NXG Calculation Rule | Aluworks Product Engineering | R |
 | NXG Colour Finish | Aluworks Product Engineering | R |
@@ -356,6 +360,7 @@ Generated from the shipped DocType JSON. R read, W write, C create, D delete, S 
 | NXG Material Requirement | Aluworks Procurement | RWC |
 | NXG Project BOQ | Aluworks Procurement | RWC |
 | NXG Project Budget | Aluworks Procurement | R |
+| NXG Project Revision | Aluworks Procurement | R |
 | NXG Stock Reservation | Aluworks Procurement | R |
 | NXG Calculation Rule | Aluworks Product Engineering | R |
 | NXG Colour Finish | Aluworks Product Engineering | RWC |
@@ -452,6 +457,7 @@ Generated from the shipped DocType JSON. R read, W write, C create, D delete, S 
 | NXG Material Requirement | Aluworks Procurement | R |
 | NXG Project BOQ | Aluworks Procurement | R |
 | NXG Project Budget | Aluworks Procurement | R |
+| NXG Project Revision | Aluworks Procurement | R |
 | NXG Stock Reservation | Aluworks Procurement | R |
 | NXG Calculation Rule | Aluworks Product Engineering | R |
 | NXG Colour Finish | Aluworks Product Engineering | R |
@@ -569,6 +575,7 @@ Generated from the shipped DocType JSON. R read, W write, C create, D delete, S 
 | NXG Material Requirement | Aluworks Procurement | RWCD |
 | NXG Project BOQ | Aluworks Procurement | RWCD |
 | NXG Project Budget | Aluworks Procurement | RWCD |
+| NXG Project Revision | Aluworks Procurement | RWCD |
 | NXG Stock Reservation | Aluworks Procurement | RWCD |
 | NXG Calculation Rule | Aluworks Product Engineering | RWCD |
 | NXG Colour Finish | Aluworks Product Engineering | RWCD |
@@ -609,6 +616,7 @@ Generated from the shipped DocType JSON. R read, W write, C create, D delete, S 
 | NXG Material Requirement | Aluworks Procurement | RWCD |
 | NXG Project BOQ | Aluworks Procurement | RWCD |
 | NXG Project Budget | Aluworks Procurement | RWCD |
+| NXG Project Revision | Aluworks Procurement | RWCD |
 | NXG Stock Reservation | Aluworks Procurement | RWCD |
 | NXG Calculation Rule | Aluworks Product Engineering | RWCD |
 | NXG Colour Finish | Aluworks Product Engineering | RWCD |

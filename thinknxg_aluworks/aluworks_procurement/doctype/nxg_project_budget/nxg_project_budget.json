@@ -2,7 +2,7 @@
  "actions": [],
  "allow_import": 1,
  "allow_rename": 1,
- "creation": "2026-12-13 15:00:00.000000",
+ "creation": "2026-12-13 17:00:00.000000",
  "description": "The cost budget of a project by head, built from its approved BOQ and extended by hand, reviewed and approved before costs are monitored against it.",
  "doctype": "DocType",
  "document_type": "Document",
@@ -10,6 +10,7 @@
  "field_order": [
   "title",
   "project",
+  "project_revision",
   "sales_order",
   "boq",
   "pbg_cb1",
@@ -59,6 +60,14 @@
    "reqd": 1,
    "in_list_view": 1,
    "in_standard_filter": 1
+  },
+  {
+   "fieldname": "project_revision",
+   "fieldtype": "Link",
+   "label": "Project Revision",
+   "options": "NXG Project Revision",
+   "in_standard_filter": 1,
+   "description": "The approved revision this document belongs to. Leave empty for the original project scope."
   },
   {
    "fieldname": "sales_order",
@@ -281,7 +290,7 @@
  "icon": "wallet",
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-12-13 15:00:00.000000",
+ "modified": "2026-12-13 17:00:00.000000",
  "modified_by": "Administrator",
  "module": "Aluworks Procurement",
  "name": "NXG Project Budget",

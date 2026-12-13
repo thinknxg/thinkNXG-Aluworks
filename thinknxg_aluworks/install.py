@@ -5,6 +5,7 @@ from thinknxg_aluworks.setup.custom_fields import create_aluworks_custom_fields
 from thinknxg_aluworks.setup.layouts import create_layout_templates
 from thinknxg_aluworks.setup.roles import ensure_roles
 from thinknxg_aluworks.setup import branding
+from thinknxg_aluworks.revision import service as revision_service
 
 
 def before_install():
@@ -16,6 +17,7 @@ def after_install():
 	create_layout_templates()
 	create_aluworks_custom_fields()
 	branding.apply()
+	revision_service.setup()
 
 
 def after_migrate():
@@ -24,3 +26,4 @@ def after_migrate():
 	create_layout_templates()
 	create_aluworks_custom_fields()
 	branding.apply()
+	revision_service.setup()

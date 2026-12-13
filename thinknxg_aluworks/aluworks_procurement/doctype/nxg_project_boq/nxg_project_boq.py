@@ -23,6 +23,7 @@ class NXGProjectBOQ(Document):
 
 		title: DF.Data | None
 		project: DF.Link | None
+		project_revision: DF.Link | None
 		sales_order: DF.Link
 		nxg_quotation: DF.Link | None
 		enquiry: DF.Link | None
