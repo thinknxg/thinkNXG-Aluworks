@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.16.2 - Project BOQs and Project Budgets in Quick Access
+- The Aluworks workspace Quick Access now has cards for **Project BOQs** and **Project Budgets**, next to Material Requirements.
+- Run `bench --site <site> migrate` to update.
+
 ## 1.16.1 - Removing the demonstration data also removes its BOQs and budgets
 - **Fix**: the 1.15.2 change that makes the demonstration data remove its NXG Project BOQ and NXG Project Budget records had not taken effect, so a removal left them behind and shifted the order in which other records were removed. Removal now deletes the budgets and BOQs first.
 - Run `bench --site <site> migrate` to update. To get the BOQ and budget demo records on a site that already has the demo data, remove the demo data in Aluworks Settings and load it again.
