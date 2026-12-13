@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.23.0
+
+Print formats, demo data and lifecycle test (revision phase 6).
+
+- Print formats: NXG Project Revision, NXG BOQ Revision (changed rows, variation summary, approval block) and NXG Budget Revision (changed lines, current against revised, approval block).
+- Demo data: project P1 now carries a Project Revision (client variation), a BOQ revision raising the first row by 15 percent under it, and the budget revision proposed from that BOQ revision, each approved by the right role. The demo remover deletes the three new record types; the demo validator checks them.
+- A lifecycle test runs from the approved BOQ through a Project Revision, BOQ revision, extra Material Request (only the added quantity), proposed and applied budget revision, a ledger entry tagged with the revision and a Budget Head, and the Project P&L by revision and by head.
 ## 1.22.0
 
 Revision reports (revision phase 5).

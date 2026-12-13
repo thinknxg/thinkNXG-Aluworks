@@ -19,8 +19,8 @@ class TestDemoData(unittest.TestCase):
 			self.assertIn(dt_name, names)
 			self.assertLess(names.index(dt_name), names.index("NXG Material Requirement"))
 		# the first group is removed before the accounting documents, the second after them
-		self.assertIn("NXG Material Requirement", names[:11])
-		self.assertIn("NXG Enquiry", names[11:])
+		self.assertIn("NXG Material Requirement", names[:14])
+		self.assertIn("NXG Enquiry", names[14:])
 
 	def test_openings_are_consistent_with_the_masters(self):
 		layouts = {l[0] for l in LAYOUTS} | {l[0] for l in D.LAYOUT_EXTRA}

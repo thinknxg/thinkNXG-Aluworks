@@ -1368,3 +1368,59 @@ class TestNXGProjectBOQ(IntegrationTestCase):
 			columns, rows, *_rest = pnl.execute({"company": budget.company, "group_by": group})
 			self.assertEqual(rows[-1]["group"], "Total")
 			self.assertAlmostEqual(sum(r["profit"] for r in rows[:-1]), rows[-1]["profit"], places=2)
+
+	def test_lifecycle_from_approved_boq_through_revisions_to_project_pnl(self):
+		# Enquiry, Estimate and Quotation up to the approved BOQ are covered by the earlier lifecycle tests.
+		from thinknxg_aluworks.aluworks_procurement.report.nxg_project_pnl import nxg_project_pnl as pnl
+		from thinknxg_aluworks.api.budget_revision import create_for_boq_revision
+		from thinknxg_aluworks.budget.service import ensure_head, refresh_budget
+
+		budget, boq = self._approved_budget()
+		ensure_head("Labour", "Labour")
+		scope = frappe.get_doc({"doctype": "NXG Project Revision", "project": boq.project, "reason": "Extra panels", "revision_type": "Client Variation"}).insert(ignore_permissions=True)
+		frappe.db.set_value("NXG Project Revision", scope.name, "status", "Approved")
+		first_requested = frappe.get_all("Material Request Item", filters={"nxg_boq_item": ["in", [r.name for r in boq.items]]}, pluck="qty")
+		boq.reload()
+		first_mr = boq.create_material_request()
+		brev = self._brev(boq)
+		brev.project_revision = scope.name
+		brev.items[0].new_qty = brev.items[0].old_qty + 4
+		brev.save()
+		self._brev_apply(brev)
+		boq.reload()
+		self.assertEqual(boq.items[0].project_revision, scope.name)
+		extra_mr = boq.create_material_request()
+		self.assertTrue(extra_mr and extra_mr != first_mr)
+		qty = sum(frappe.get_all("Material Request Item", filters={"parent": extra_mr}, pluck="qty"))
+		self.assertAlmostEqual(qty, 4, places=2)  # only the added quantity is requested again
+		self._bev_as(["Management User"])
+		name = create_for_boq_revision(brev.name)
+		bev = frappe.get_doc("NXG Budget Revision Request", name)
+		bev.project_revision = scope.name
+		bev.append("lines", {"budget_head": "Labour", "description": "Extra site labour", "revised_amount": 800})
+		bev.save()
+		self._bev_apply(bev)
+		refresh_budget(budget.name)
+		company = budget.company
+		income = frappe.db.get_value("Account", {"company": company, "is_group": 0, "root_type": "Income"}, "name")
+		expense = frappe.db.get_value("Account", {"company": company, "is_group": 0, "root_type": "Expense", "account_type": ["in", ["", None, "Expense Account"]]}, "name")
+		asset = frappe.db.get_value("Account", {"company": company, "is_group": 0, "root_type": "Asset", "account_type": ["in", ["", None]]}, "name")
+		if not (income and expense and asset):
+			self.skipTest("the test company lacks plain income, expense and asset accounts")
+		cc = frappe.db.get_value("Company", company, "cost_center")
+		je = frappe.get_doc({"doctype": "Journal Entry", "company": company, "posting_date": frappe.utils.today(), "accounts": [
+			{"account": asset, "debit_in_account_currency": 1500, "project": budget.project, "cost_center": cc},
+			{"account": income, "credit_in_account_currency": 1500, "project": budget.project, "cost_center": cc},
+			{"account": expense, "debit_in_account_currency": 300, "project": budget.project, "budget_head": "Labour", "cost_center": cc},
+			{"account": asset, "credit_in_account_currency": 300, "cost_center": cc}]})
+		je.project_revision = scope.name
+		je.insert(ignore_permissions=True)
+		je.submit()
+		rows = pnl.execute({"company": company, "project": budget.project, "group_by": "Project Revision"})[1]
+		mine = next(r for r in rows if r["group"] == scope.name)
+		self.assertEqual((mine["income"], mine["expense"], mine["profit"]), (1500.0, 300.0, 1200.0))
+		by_head = pnl.execute({"company": company, "project": budget.project, "group_by": "Budget Head"})[1]
+		self.assertEqual(next(r for r in by_head if r["group"] == "Labour")["expense"], 300.0)
+		labour = frappe.get_all("NXG Budget Line", filters={"parent": budget.name, "budget_head": "Labour"}, fields=["actual_amount", "budget_amount"])[0]
+		self.assertEqual((labour.actual_amount, labour.budget_amount), (300, 800))
+		self.assertGreater(frappe.db.get_value("NXG Project Revision", scope.name, "material_impact"), 0)

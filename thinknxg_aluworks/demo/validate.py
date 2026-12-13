@@ -56,6 +56,12 @@ def run():
 	check(count("NXG Service Request") >= 1, "service request recorded")
 	check(count("NXG Snag", status="Open") >= 1, "an open snag exists for the snagging demo")
 	check(count("NXG QC Inspection", status="Failed") >= 1 and count("NXG QC Inspection", status="Passed") > 10, "QC has both failed and passed inspections")
+	check(count("NXG Project Revision", status="Approved") >= 1, "a Project Revision is approved")
+	check(count("NXG BOQ Revision Request", status="Applied") >= 1, "a BOQ revision is applied")
+	check(count("NXG Budget Revision Request", status="Applied") >= 1, "a budget revision is applied")
+	for b in frappe.get_all("NXG Project Budget", {"revision_no": [">", 0], "status": "Approved"}, ["name", "total_budget", "revision_no"]):
+		first = frappe.get_all("NXG Budget Revision", {"parent": b.name}, ["total_before"], order_by="revision_no asc", limit=1)
+		check(first and flt(b.total_budget) > flt(first[0].total_before), f"{b.name}: revised budget {flt(b.total_budget):,.2f} is above the original {flt(first[0].total_before if first else 0):,.2f}")
 	for t in ("NXG Cutting Plan", "NXG Material Requirement", "Purchase Order", "Purchase Receipt", "Purchase Invoice", "Delivery Note", "Sales Invoice", "Payment Entry"):
 		check(count(t) > 0, f"{t}: {count(t)} records")
 	print("\n".join(notes[-12:]))

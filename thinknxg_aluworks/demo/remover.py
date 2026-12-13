@@ -10,7 +10,7 @@ import frappe
 from . import data as D
 
 NXG_BY_COMPANY = [
-	"NXG Project Budget", "NXG Project BOQ", "NXG Service Request", "NXG Warranty", "NXG Installation Job", "NXG Dispatch Note", "NXG QC Inspection", "NXG Offcut",
+	"NXG Budget Revision Request", "NXG BOQ Revision Request", "NXG Project Revision", "NXG Project Budget", "NXG Project BOQ", "NXG Service Request", "NXG Warranty", "NXG Installation Job", "NXG Dispatch Note", "NXG QC Inspection", "NXG Offcut",
 	"NXG Cutting Plan", "NXG Production Order", "NXG Material Requirement", "NXG Quotation", "NXG Estimate",
 	"NXG Product Configuration", "NXG Site Survey", "NXG Project Opening", "NXG Enquiry", "NXG EInvoice Record",
 ]
@@ -91,7 +91,7 @@ def remove_demo(progress=None):
 	if reqs:
 		_purge("NXG Stock Reservation", _names("NXG Stock Reservation", {"requirement": ["in", reqs]}))
 	# the thinkNXG records that point at accounting documents come first
-	for dt in NXG_BY_COMPANY[:11]:
+	for dt in NXG_BY_COMPANY[:14]:
 		_purge(dt, _names(dt, {"company": company}))
 		tick(dt)
 	# accounting and stock documents of the demo company
@@ -99,7 +99,7 @@ def remove_demo(progress=None):
 		if frappe.get_meta(dt).has_field("company"):
 			_purge(dt, _names(dt, {"company": company}))
 		tick(dt)
-	for dt in NXG_BY_COMPANY[11:]:
+	for dt in NXG_BY_COMPANY[14:]:
 		_purge(dt, _names(dt, {"company": company}))
 		tick(dt)
 	for lead, prospect in [(x.get("lead"), x.get("prospect")) for x in leads]:

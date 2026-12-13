@@ -519,6 +519,63 @@ class Runner:
 		req.save()
 		api.set_service_status(self.S(pkey)["request"], "Resolved", "Sealed unit replaced under warranty. Frame and gaskets checked, no further defects.")
 
+	# ------------------------------------------------------------------ revisions
+	def revision_scope(self, pkey, p):
+		"""The project manager records and submits a client variation as a Project Revision."""
+		from thinknxg_aluworks.api import revision as api
+
+		s = self.S(pkey)
+		if not s.get("boq"):
+			return
+		project = frappe.db.get_value("NXG Project BOQ", s["boq"], "project")
+		doc = frappe.get_doc({"doctype": "NXG Project Revision", "project": project, "revision_type": "Client Variation",
+							  "reason": "Client asked for extra fixed panels on the lower floor.", "summary": "Additional glazed panels."}).insert()
+		s["project_revision"] = doc.name
+		api.act(doc.name, "submit_approval")
+
+	def revision_scope_approve(self, pkey, p):
+		from thinknxg_aluworks.api import revision as api
+
+		if self.S(pkey).get("project_revision"):
+			api.act(self.S(pkey)["project_revision"], "approve")
+
+	def revision_boq(self, pkey, p):
+		"""The design engineer raises the quantity of the first BOQ row under the approved revision."""
+		from thinknxg_aluworks.api import boq_revision as api
+
+		s = self.S(pkey)
+		if not s.get("project_revision"):
+			return
+		name = api.create(s["boq"], "Extra panels for the client variation.")
+		doc = frappe.get_doc("NXG BOQ Revision Request", name)
+		doc.project_revision = s["project_revision"]
+		row = doc.items[0]
+		row.new_qty = round(row.old_qty * 1.15, 2)
+		doc.save()
+		s["boq_revision"] = name
+		api.act(name, "submit_approval")
+
+	def revision_boq_approve(self, pkey, p):
+		from thinknxg_aluworks.api import boq_revision as api
+
+		if self.S(pkey).get("boq_revision"):
+			api.act(self.S(pkey)["boq_revision"], "approve")
+
+	def revision_budget(self, pkey, p):
+		"""Accounts proposes the budget change the BOQ revision justifies."""
+		from thinknxg_aluworks.api import budget_revision as api
+
+		s = self.S(pkey)
+		if s.get("boq_revision"):
+			s["budget_revision"] = api.create_for_boq_revision(s["boq_revision"])
+			api.act(s["budget_revision"], "submit_approval")
+
+	def revision_budget_approve(self, pkey, p):
+		from thinknxg_aluworks.api import budget_revision as api
+
+		if self.S(pkey).get("budget_revision"):
+			api.act(self.S(pkey)["budget_revision"], "approve")
+
 	# ------------------------------------------------------------------ timeline
 	def events(self, pkey, p):
 		start = dt.datetime.strptime(p["start"], "%Y-%m-%d")
@@ -573,6 +630,13 @@ class Runner:
 		add(O["receipt"] + 12, "accounts", "pay_suppliers", 15)
 		if p.get("boq"):
 			add(O["receipt"] + 13, "accounts", "budget_refresh", 10)
+			if pkey == "P1":
+				add(O["receipt"] + 14, "pm", "revision_scope", 9)
+				add(O["receipt"] + 14, "mgmt", "revision_scope_approve", 15)
+				add(O["receipt"] + 15, "design", "revision_boq", 9)
+				add(O["receipt"] + 15, "mgmt", "revision_boq_approve", 14)
+				add(O["receipt"] + 16, "accounts", "revision_budget", 10)
+				add(O["receipt"] + 16, "mgmt", "revision_budget_approve", 15)
 		add(O["production"], "planner", "production", 9)
 		add(O["release"], "planner", "release", 14)
 		add(O["issue_materials"] + 1, "store", "issue_materials", 9)
