@@ -31,7 +31,7 @@ UNIT = {"Per Metre": "m", "Per Kg": "kg", "Per m2": "m2", "Each": "nos"}
 PROCESS_TECHNOLOGIES = ("All", "Aluminium", "uPVC", "Wood")
 PROCESS_FIELDS = (
 	"fabrication_per_sqm", "fabrication_per_opening", "installation_per_sqm", "installation_per_opening",
-	"labour_per_sqm", "labour_per_opening", "transport_per_sqm", "transport_per_opening", "transport_per_quantity",
+	"labour_per_sqm", "labour_per_opening", "transport_per_sqm", "transport_per_opening",
 )
 CHARGE_KINDS = ("Fabrication", "Labour", "Installation", "Transport")
 NO_FINISH_ROLES = ("Gasket", "Reinforcement")
@@ -195,7 +195,7 @@ def default_lump_rates(process, technologies):
 	techs = {t for t in technologies if t}
 	row = pick_process(process, next(iter(techs))) if len(techs) == 1 else process.get("All")
 	row = row or {}
-	return {"labour_per_opening": _flt(row.get("labour_per_opening")), "transport_per_quantity": _flt(row.get("transport_per_quantity"))}
+	return {"labour_per_opening": _flt(row.get("labour_per_opening")), "transport_per_quantity": _flt(row.get("transport_per_opening"))}
 
 
 def lump_plan(units, labour, transport, opening_rates, conversion):

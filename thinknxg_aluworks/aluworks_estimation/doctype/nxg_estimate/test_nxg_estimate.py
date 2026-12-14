@@ -336,7 +336,7 @@ class TestNXGEstimate(IntegrationTestCase):
 		est = self._estimate(cost_sheet=sheet.name)
 		row = [r for r in sheet.process_rates if r.technology in ("All", "Aluminium")][0]
 		self.assertEqual(frappe.utils.flt(est.labour_per_opening), frappe.utils.flt(row.labour_per_opening))
-		self.assertEqual(frappe.utils.flt(est.transport_per_quantity), frappe.utils.flt(row.transport_per_quantity))
+		self.assertEqual(frappe.utils.flt(est.transport_per_quantity), frappe.utils.flt(row.transport_per_opening))
 		est.labour_quantity = 4
 		est.labour_per_opening = 25
 		est.transport_quantity = 2

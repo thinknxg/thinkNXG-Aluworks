@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.25.2
+
+The estimate's starting Transport per Opening now comes from the cost sheet's own Transport per Opening, the same way Labour per Opening works. The separate *Default Transport per Opening (Estimate)* column is removed; a value entered in it is moved to Transport per Opening when that is empty. No change to estimates.
+
 ## 1.25.0
 
 Project-specific rates on the Estimate. The cost sheet stays the default; nothing here changes it or another estimate.
