@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.28.0
+
+thinkNXG ERP documents inside the Aluworks modules (see NATIVE_NAVIGATION.md). Each module's sidebar and the workspace list the thinkNXG ERP documents and reports of that module in a section of their own; a document with an Aluworks equivalent (Quotation, Lead, Delivery Note, Quality Inspection, Work Order and so on) has no menu entry. Purchasing documents carry the BOQ and requirement they came from, quotations and sales orders the estimate, work orders the production order, opening and configuration; Connections panels show the links both ways. Opening a thinkNXG ERP document from Aluworks keeps the Aluworks sidebar. The desk, login pages, Help menu, e-mail footer and browser title say thinkNXG and thinkNXG ERP. Run `bench migrate` after updating: the sidebars and dock carry a new date so they are re-imported.
+
 ## 1.27.0
 
 Component Qty in a Product Configuration can be typed in. Open a draft configuration and change *Qty* on any row of *Components*; the other columns stay calculated, and rows cannot be added or removed. A typed quantity is kept when the configuration is calculated again (a resize, a rule or rate change, or any save) and when it is reopened or a New Version is made. The row shows *Qty Edited* and the *Calculated Qty* the rules produced, so the difference is visible. Type the calculated value back to return that row to automatic. A typed quantity is matched to its row by element, panel, component kind, profile role, item and description, not by size; if a change to the layout removes that component, the typed value is dropped and a warning says so. Negative quantities are refused. Approved and Superseded configurations remain locked. Quantities of other rows are unaffected, and configurations saved before this release have no edited rows, so they calculate exactly as before.

@@ -16,10 +16,21 @@ LINKS = {
 }
 
 
+_PROCUREMENT_LINKS = [("nxg_requirement", "NXG Requirement", "NXG Material Requirement"), ("nxg_boq", "NXG BOQ", "NXG Project BOQ")]
+for _dt in ("Request for Quotation", "Supplier Quotation", "Purchase Order", "Purchase Receipt", "Purchase Invoice"):
+	LINKS[_dt] = list(_PROCUREMENT_LINKS)
+for _dt in ("Quotation", "Sales Order"):
+	LINKS[_dt] = LINKS[_dt] + [("nxg_estimate", "NXG Estimate", "NXG Estimate")]
+LINKS["Work Order"] = [("nxg_production_order", "NXG Production Order", "NXG Production Order"),
+					   ("nxg_project_opening", "NXG Opening", "NXG Project Opening"), ("nxg_configuration", "NXG Configuration", "NXG Product Configuration")]
+# links a person fills in (every other link is set by the system and read only)
+EDITABLE = {("Work Order", "nxg_production_order")}
+
+
 def custom_field_spec():
 	return {
 		doctype: [
-			{"fieldname": name, "label": label, "fieldtype": rest[0] if rest else "Link", "read_only": 1, "no_copy": 0, "insert_after": "append", "print_hide": 1,
+			{"fieldname": name, "label": label, "fieldtype": rest[0] if rest else "Link", "read_only": 0 if (doctype, name) in EDITABLE else 1, "no_copy": 0, "insert_after": "append", "print_hide": 1,
 			 **({"options": options} if options else {})}
 			for name, label, options, *rest in rows
 		]

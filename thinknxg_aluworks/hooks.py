@@ -23,7 +23,7 @@ add_to_apps_screen = [
 ]
 
 app_include_css = "/assets/thinknxg_aluworks/css/thinknxg_aluworks.css"
-app_include_js = "/assets/thinknxg_aluworks/js/thinknxg_aluworks.js"
+app_include_js = ["/assets/thinknxg_aluworks/js/thinknxg_aluworks.js", "/assets/thinknxg_aluworks/js/thinknxg_brand.js"]
 
 # Roles must exist BEFORE doctypes are synced (doctype permissions reference them).
 before_install = "thinknxg_aluworks.install.before_install"
@@ -124,6 +124,33 @@ doc_events = {
 }
 
 export_python_type_annotations = True
+
+
+# Branding (see setup/branding.py and public/js/thinknxg_brand.js)
+boot_session = "thinknxg_aluworks.setup.branding.boot_session"
+website_context = {"favicon": "/assets/thinknxg_aluworks/images/thinknxg-aluworks-mark.svg", "splash_image": "/assets/thinknxg_aluworks/images/thinknxg-aluworks-logo.svg"}
+_ev = doc_events.setdefault("Email Queue", {})
+_ev["before_insert"] = list(_ev.get("before_insert") or []) + ["thinknxg_aluworks.setup.branding.rebrand_email_footer"]
+
+
+# thinkNXG ERP documents carry the Aluworks links of what they were made from
+for _dt in ("Request for Quotation", "Supplier Quotation", "Purchase Order", "Purchase Receipt", "Purchase Invoice"):
+	_ev = doc_events.setdefault(_dt, {})
+	_cur = _ev.get("validate") or []
+	if isinstance(_cur, str):
+		_cur = [_cur]
+	_ev["validate"] = list(_cur) + ["thinknxg_aluworks.utils.doclinks.inherit"]
+for _dt in ("Quotation", "Sales Order"):
+	_ev = doc_events.setdefault(_dt, {})
+	_cur = _ev.get("validate") or []
+	if isinstance(_cur, str):
+		_cur = [_cur]
+	_ev["validate"] = list(_cur) + ["thinknxg_aluworks.utils.doclinks.estimate_of"]
+_ev = doc_events.setdefault("Work Order", {})
+_ev["validate"] = list(_ev.get("validate") or []) + ["thinknxg_aluworks.utils.doclinks.work_order_links"]
+
+# Connections panel of thinkNXG ERP documents (see dashboards.py)
+override_doctype_dashboards = {'Customer': ['thinknxg_aluworks.dashboards.customer'], 'Delivery Note': ['thinknxg_aluworks.dashboards.delivery_note'], 'Lead': ['thinknxg_aluworks.dashboards.lead'], 'Material Request': ['thinknxg_aluworks.dashboards.material_request'], 'Project': ['thinknxg_aluworks.dashboards.project'], 'Purchase Invoice': ['thinknxg_aluworks.dashboards.purchase_invoice'], 'Purchase Order': ['thinknxg_aluworks.dashboards.purchase_order'], 'Purchase Receipt': ['thinknxg_aluworks.dashboards.purchase_receipt'], 'Quotation': ['thinknxg_aluworks.dashboards.quotation'], 'Request for Quotation': ['thinknxg_aluworks.dashboards.request_for_quotation'], 'Sales Invoice': ['thinknxg_aluworks.dashboards.sales_invoice'], 'Sales Order': ['thinknxg_aluworks.dashboards.sales_order'], 'Stock Entry': ['thinknxg_aluworks.dashboards.stock_entry'], 'Supplier Quotation': ['thinknxg_aluworks.dashboards.supplier_quotation'], 'Work Order': ['thinknxg_aluworks.dashboards.work_order']}
 
 
 # Project Revision: every posting or planning document keeps its revision on its own project and uses only an approved one

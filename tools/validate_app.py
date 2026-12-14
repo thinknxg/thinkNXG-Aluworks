@@ -90,6 +90,29 @@ from thinknxg_aluworks.setup import roles as roles_mod  # noqa: E402
 
 ALLOWED_ROLES = set(roles_mod.ROLES) | {"System Manager", "Accounts Manager"}  # both standard roles that ERPNext installs
 
+# thinkNXG ERP documents and reports the app links to must exist in the reference checkout of thinkNXG ERP / the framework
+from thinknxg_aluworks.config.native_navigation import targets as _native_targets  # noqa: E402
+
+_ref_dirs = {"DocType": set(), "Report": set()}
+for _base in (ERPNEXT, FRAPPE):
+    if not _base:
+        continue
+    for _root, _dirs, _names in os.walk(_base):
+        if "node_modules" in _root or "/.git" in _root:
+            continue
+        _leaf = os.path.basename(_root)
+        if _leaf + ".json" in _names:
+            _kind = "DocType" if "/doctype/" in _root + "/" else "Report" if "/report/" in _root + "/" else None
+            if _kind:
+                _ref_dirs[_kind].add(_leaf)
+_scrub = lambda n: n.lower().replace(" ", "_").replace("-", "_")  # noqa: E731
+NATIVE_DOCTYPES = {t for _m, _g, (_l, k, t) in _native_targets() if k == "DocType"}
+NATIVE_REPORTS = {t for _m, _g, (_l, k, t) in _native_targets() if k == "Report"}
+for _kind, _names in (("DocType", NATIVE_DOCTYPES), ("Report", NATIVE_REPORTS)):
+    for _n in sorted(_names):
+        if _ref_dirs[_kind]:
+            check(_scrub(_n) in _ref_dirs[_kind], f"native navigation: {_kind} {_n} not found in thinkNXG ERP / framework")
+
 # ---------------------------------------------------------------- 3. doctypes
 fieldtypes = set(FALLBACK_FIELDTYPES)
 if FRAPPE:
@@ -206,8 +229,9 @@ for entry in hooks_ns.get("add_to_apps_screen", []):
     f = os.path.join(ROOT, *mod_path.split(".")) + ".py"
     check(os.path.exists(f) and fn in open(f, encoding="utf-8").read(), f"hooks.py: has_permission {dotted} not resolvable")
 for key in ("app_include_css", "app_include_js", "app_logo_url"):
-    rel = hooks_ns[key].replace(f"/assets/{APP}/", "")
-    check(os.path.exists(os.path.join(PKG, "public", rel)), f"hooks.py: {key} asset {rel} missing")
+    for _asset in ([hooks_ns[key]] if isinstance(hooks_ns[key], str) else hooks_ns[key]):
+        rel = _asset.replace(f"/assets/{APP}/", "")
+        check(os.path.exists(os.path.join(PKG, "public", rel)), f"hooks.py: {key} asset {rel} missing")
 check(hooks_ns["required_apps"] == ["frappe/erpnext"], "hooks.py: required_apps should be ['frappe/erpnext']")
 
 # ---------------------------------------------------------------- 5. workspace
@@ -224,7 +248,7 @@ for p in ws_files:
     for link in ws["links"] + ws["shortcuts"]:
         tgt = link.get("link_to")
         if tgt and (link.get("link_type") == "DocType" or link.get("type") == "DocType"):
-            check(tgt in own, f"workspace: link to unknown doctype {tgt}")
+            check(tgt in own or tgt in NATIVE_DOCTYPES, f"workspace: link to unknown doctype {tgt}")
     if FRAPPE:
         std = {"app", "creation", "docstatus", "doctype", "idx", "modified", "modified_by", "name", "owner", "standard"}
         wsd = os.path.join(FRAPPE, "frappe", "desk", "doctype")
@@ -300,7 +324,7 @@ for p, d in pf_docs.items():
 ws_all = json_docs[ws_files[0]]
 for l in ws_all["links"]:
     if l.get("link_type") == "Report":
-        check(l["link_to"] in report_names, f"workspace: report link {l['link_to']} has no Report")
+        check(l["link_to"] in report_names or l["link_to"] in NATIVE_REPORTS, f"workspace: report link {l['link_to']} has no Report")
 # child tables
 for name, (p, d) in own.items():
     for f in d["fields"]:

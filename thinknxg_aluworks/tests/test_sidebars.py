@@ -53,6 +53,12 @@ class TestSidebarAndDock(unittest.TestCase):
 
 	def test_every_sidebar_link_resolves(self):
 		doctypes, reports = _doctype_and_report_names()
+		from thinknxg_aluworks.config.native_navigation import hidden_targets, targets
+
+		for _m, _g, (_l, _k, _t) in targets():
+			(doctypes if _k == "DocType" else reports).add(_t)
+		for _m, (_l, _k, _t) in hidden_targets():
+			doctypes.add(_t)
 		workspaces = {_load(p)["name"] for p in _files() if "/workspace/" in p}
 		for s in self.sidebars:
 			self.assertEqual(s["items"][0]["link_type"], "Workspace")
