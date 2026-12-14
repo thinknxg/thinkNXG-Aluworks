@@ -190,7 +190,7 @@ def apply_rate_overrides(sheet, overrides):
 
 
 def default_lump_rates(process, technologies):
-	"""The cost sheet's default Labour per Opening and Transport per Quantity (cost sheet currency, unconverted) for an estimate:
+	"""The cost sheet's default Labour per Opening and Transport per Opening (cost sheet currency, unconverted) for an estimate:
 	the row of its technology when every opening has the same one, otherwise the row for All."""
 	techs = {t for t in technologies if t}
 	row = pick_process(process, next(iter(techs))) if len(techs) == 1 else process.get("All")
@@ -203,7 +203,7 @@ def lump_plan(units, labour, transport, opening_rates, conversion):
 
 	units: [{key, series, quantity, area_sqm}] (every costed opening). labour / transport: {"quantity", "rate"} for the whole estimate
 	(rates in cost sheet currency); opening_rates: [{opening_series, labour_quantity, labour_per_opening, transport_quantity, transport_per_quantity}].
-	Labour Rate = Labour Quantity x Labour per Opening; Transport Rate = Transport Quantity x Transport per Quantity. A series row replaces the
+	Labour Rate = Labour Quantity x Labour per Opening; Transport Amount = Transport Quantity x Transport per Opening. A series row replaces the
 	estimate's values for the openings of that series. Labour is spread over the units of its group, transport over their area (units when
 	there is no area). Returns ({key: {"labour": per unit amount, "transport": per unit amount}}, {"labour_rate", "transport_rate", "unmatched"}).
 	"""

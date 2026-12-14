@@ -2,7 +2,7 @@
  "actions": [],
  "allow_import": 1,
  "allow_rename": 1,
- "creation": "2026-12-14 14:00:00.000000",
+ "creation": "2026-12-14 15:00:00.000000",
  "description": "The estimate of an enquiry: a BOQ over its openings (from approved configurations), a bill of materials and the cost build-up. Versioned.",
  "doctype": "DocType",
  "document_type": "Document",
@@ -289,12 +289,12 @@
    "label": "Transport Quantity",
    "precision": "3",
    "non_negative": 1,
-   "description": "Enter a quantity (trips, loads) to price transport on this estimate: Transport Rate = Transport Quantity x Transport per Quantity. Leave empty to use the cost sheet's transport."
+   "description": "Enter the transport quantity for this estimate: Transport Amount = Transport Quantity x Transport per Opening (for example 25 x 4 = 100). Leave empty to use the cost sheet's transport."
   },
   {
    "fieldname": "transport_per_quantity",
    "fieldtype": "Currency",
-   "label": "Transport per Quantity",
+   "label": "Transport per Opening",
    "options": "cost_sheet_currency",
    "non_negative": 1,
    "description": "Cost sheet currency. Starts from the cost sheet; change it for this project."
@@ -302,11 +302,11 @@
   {
    "fieldname": "transport_rate",
    "fieldtype": "Currency",
-   "label": "Transport Rate",
+   "label": "Transport Amount",
    "options": "currency",
    "read_only": 1,
    "no_copy": 1,
-   "description": "Transport Quantity x Transport per Quantity (including the opening rates below), in the estimate currency."
+   "description": "Transport Quantity x Transport per Opening (including the opening rates below), in the estimate currency."
   },
   {
    "fieldname": "est_opening_rates",
@@ -616,7 +616,7 @@
  "icon": "calculator",
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-12-14 14:00:00.000000",
+ "modified": "2026-12-14 15:00:00.000000",
  "modified_by": "Administrator",
  "module": "Aluworks Estimation",
  "name": "NXG Estimate",

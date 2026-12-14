@@ -1,6 +1,6 @@
 {
  "actions": [],
- "creation": "2026-12-14 14:00:00.000000",
+ "creation": "2026-12-14 15:00:00.000000",
  "description": "Labour and transport for the openings of one series, used instead of the estimate's own labour and transport for those openings.",
  "doctype": "DocType",
  "engine": "InnoDB",
@@ -47,7 +47,7 @@
   {
    "fieldname": "transport_per_quantity",
    "fieldtype": "Currency",
-   "label": "Transport per Quantity",
+   "label": "Transport per Opening",
    "options": "currency",
    "in_list_view": 1,
    "non_negative": 1
@@ -56,7 +56,7 @@
  "icon": "layout-grid",
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-12-14 14:00:00.000000",
+ "modified": "2026-12-14 15:00:00.000000",
  "modified_by": "Administrator",
  "module": "Aluworks Estimation",
  "name": "NXG Estimate Opening Rate",

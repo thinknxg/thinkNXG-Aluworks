@@ -200,9 +200,9 @@ Open from before: your Sidebar/Dock export and the first-run results for Phases 
 | Need | Where | How it is calculated |
 |---|---|---|
 | Different material price for one project | Estimate > Project Rates > Material Rate Overrides | The override replaces the cost sheet rate for that profile, hardware, glass or accessory; an item the sheet does not price is added |
-| Transport | Transport Quantity, Transport per Quantity | Transport Rate = quantity x rate, converted to the estimate currency, spread over the openings by area |
+| Transport | Transport Quantity, Transport per Opening | Transport Amount = quantity x rate, converted to the estimate currency, spread over the openings by area |
 | Labour | Labour Quantity, Labour per Opening | Labour Rate = quantity x rate, spread over the openings by unit |
 | Rates that differ by opening type | Opening Rates (one row per opening series) | A row replaces the estimate's labour and transport for the openings of that series |
 | Fixed contingency | Contingency Amount | Replaces Contingency %; spread in proportion to direct cost |
 
-Defaults: Labour per Opening and Transport per Quantity start from the cost sheet's conversion rate for the estimate's technology (the row for All when the openings mix technologies). Backward compatibility: with no quantity entered, labour and transport are priced from the cost sheet as before. Authorisation: Costing Manager and administrators change these fields; the cost sheet itself is edited by its own roles only.
+Defaults: Labour per Opening and Transport per Opening start from the cost sheet's conversion rate for the estimate's technology (the row for All when the openings mix technologies). Backward compatibility: with no quantity entered, labour and transport are priced from the cost sheet as before. Authorisation: Costing Manager and administrators change these fields; the cost sheet itself is edited by its own roles only.

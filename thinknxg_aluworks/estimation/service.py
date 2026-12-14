@@ -136,7 +136,7 @@ def calculate(enquiry, cost_sheet, conversion_rate, overhead_percent, margin_per
 
 
 def default_project_rates(enquiry, cost_sheet):
-	"""The cost sheet's Labour per Opening and Transport per Quantity for this enquiry's openings (cost sheet currency)."""
+	"""The cost sheet's Labour per Opening and Transport per Opening for this enquiry's openings (cost sheet currency)."""
 	data = load_inputs(enquiry)
 	sheet = frappe.get_doc("NXG Cost Sheet", cost_sheet).as_dict()
 	technologies = {c.get("technology") for c in data["configs"].values()}

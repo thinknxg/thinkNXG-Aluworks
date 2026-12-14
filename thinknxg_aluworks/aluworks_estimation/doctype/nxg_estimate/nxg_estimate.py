@@ -178,7 +178,7 @@ class NXGEstimate(Document):
 	PROJECT_RATE_FIELDS = ("labour_quantity", "labour_per_opening", "transport_quantity", "transport_per_quantity")
 
 	def apply_project_rate_defaults(self, before):
-		"""Labour per Opening and Transport per Quantity start from the cost sheet and stay as the user sets them for this project."""
+		"""Labour per Opening and Transport per Opening start from the cost sheet and stay as the user sets them for this project."""
 		if before and before.cost_sheet == self.cost_sheet and (self.labour_per_opening is not None or self.transport_per_quantity is not None):
 			return
 		defaults = service.default_project_rates(self.enquiry, self.cost_sheet)
