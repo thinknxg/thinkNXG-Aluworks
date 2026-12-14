@@ -191,7 +191,7 @@ class NXGEstimate(Document):
 		rows = lambda table, keys: [tuple(flt(r.get(k)) if isinstance(r.get(k), (int, float)) else r.get(k) for k in keys) for r in doc.get(table)]
 		return (
 			[flt(doc.get(k)) for k in self.PROJECT_RATE_FIELDS],
-			rows("rate_overrides", ("rate_for", "profile", "hardware", "glass_specification", "item", "rate_basis", "rate")),
+			rows("rate_overrides", ("rate_for", "profile", "hardware", "glass_specification", "item", "technology", "rate_basis", "rate")),
 			rows("opening_rates", ("opening_series", "labour_quantity", "labour_per_opening", "transport_quantity", "transport_per_opening")),
 		)
 

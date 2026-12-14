@@ -17,11 +17,12 @@ class NXGEstimateRateOverride(Document):
 
 		from frappe.types import DF
 
-		rate_for: Literal["Profile", "Hardware", "Glass", "Accessory"]
+		rate_for: Literal["Profile", "Hardware", "Glass", "Accessory", "Profile Technology"]
 		profile: DF.Link | None
 		hardware: DF.Link | None
 		glass_specification: DF.Link | None
 		item: DF.Link | None
+		technology: Literal["Aluminium", "uPVC", "Wood"] | None
 		rate_basis: Literal["Per Metre", "Per Kg", "Per m2", "Each"] | None
 		sheet_rate: DF.Currency
 		rate: DF.Currency

@@ -47,6 +47,8 @@ class NXGCostSheet(Document):
 				row.rate_description = frappe.db.get_value("NXG Hardware Master", row.hardware, "hardware_code")
 			elif row.rate_for == "Glass" and row.glass_specification:
 				row.rate_description = row.glass_specification
+			elif row.rate_for == "Profile Technology" and row.technology:
+				row.rate_description = f"All {row.technology} profiles"
 			elif row.rate_for == "Accessory" and row.item:
 				row.rate_description = frappe.db.get_value("Item", row.item, "item_name")
 

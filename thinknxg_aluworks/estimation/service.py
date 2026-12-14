@@ -111,7 +111,7 @@ def load_inputs(enquiry):
 				if comp.get(k):
 					refs[k].add(comp[k])
 	catalog = {
-		"profiles": _by_name("NXG Profile Master", refs["profile"], ["profile_code", "description", "profile_role", "weight_per_metre_kg", "colour_finish"]),
+		"profiles": _by_name("NXG Profile Master", refs["profile"], ["profile_code", "description", "profile_role", "weight_per_metre_kg", "colour_finish", "material_technology"]),
 		"hardware": _by_name("NXG Hardware Master", refs["hardware"], ["hardware_code", "description"]),
 		"glass": _by_name("NXG Glass Specification", refs["glass"], ["spec_name"]),
 		"items": _by_name("Item", refs["item"], ["item_name"]),

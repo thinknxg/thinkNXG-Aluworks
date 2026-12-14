@@ -1,6 +1,6 @@
 {
  "actions": [],
- "creation": "2026-12-14 17:00:00.000000",
+ "creation": "2026-12-14 18:00:00.000000",
  "description": "A rate this estimate uses instead of the cost sheet's. The cost sheet and other estimates are not changed.",
  "doctype": "DocType",
  "engine": "InnoDB",
@@ -10,6 +10,7 @@
   "hardware",
   "glass_specification",
   "item",
+  "technology",
   "rate_basis",
   "sheet_rate",
   "rate",
@@ -20,7 +21,7 @@
    "fieldname": "rate_for",
    "fieldtype": "Select",
    "label": "Rate For",
-   "options": "Profile\nHardware\nGlass\nAccessory",
+   "options": "Profile\nHardware\nGlass\nAccessory\nProfile Technology",
    "reqd": 1,
    "in_list_view": 1,
    "default": "Profile"
@@ -62,6 +63,16 @@
    "mandatory_depends_on": "eval:doc.rate_for=='Accessory'"
   },
   {
+   "fieldname": "technology",
+   "fieldtype": "Select",
+   "label": "Material Technology",
+   "options": "\nAluminium\nuPVC\nWood",
+   "in_list_view": 1,
+   "depends_on": "eval:doc.rate_for=='Profile Technology'",
+   "mandatory_depends_on": "eval:doc.rate_for=='Profile Technology'",
+   "description": "One rate for every profile of this technology that has no rate of its own on the estimate."
+  },
+  {
    "fieldname": "rate_basis",
    "fieldtype": "Select",
    "label": "Basis",
@@ -98,7 +109,7 @@
  "icon": "edit",
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-12-14 17:00:00.000000",
+ "modified": "2026-12-14 18:00:00.000000",
  "modified_by": "Administrator",
  "module": "Aluworks Estimation",
  "name": "NXG Estimate Rate Override",

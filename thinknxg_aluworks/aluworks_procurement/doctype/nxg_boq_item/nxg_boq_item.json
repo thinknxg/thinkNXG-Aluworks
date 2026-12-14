@@ -1,6 +1,6 @@
 {
  "actions": [],
- "creation": "2026-12-14 17:00:00.000000",
+ "creation": "2026-12-14 18:00:00.000000",
  "description": "One material to buy for the project, with the quantity from the shortage plus any additional quantity, its rate and its procurement progress.",
  "doctype": "DocType",
  "engine": "InnoDB",
@@ -224,7 +224,7 @@
  "icon": "package",
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-12-14 17:00:00.000000",
+ "modified": "2026-12-14 18:00:00.000000",
  "modified_by": "Administrator",
  "module": "Aluworks Procurement",
  "name": "NXG BOQ Item",

@@ -467,6 +467,36 @@ class TestEstimateComponents(unittest.TestCase):
 		self.assertGreater(out["totals"]["total_material"], base)
 		self.assertEqual(data["sheet"]["rates"], sheet_before)  # the cost sheet is not touched
 
+	def _technology_input(self, sheet_rates=(), overrides=()):
+		catalog = {**CATALOG, "profiles": {**CATALOG["profiles"], "P1": {**CATALOG["profiles"]["P1"], "material_technology": "Aluminium"}}}
+		data = estimate_input(catalog=catalog, rate_overrides=list(overrides))
+		data["sheet"]["rates"] = data["sheet"]["rates"] + list(sheet_rates)
+		return data
+
+	def test_a_technology_rate_prices_every_profile_of_that_technology(self):
+		base = C.build_estimate(self._technology_input())["totals"]["total_material"]
+		tech = {"rate_for": "Profile Technology", "technology": "Aluminium", "rate_basis": "Per Metre", "rate": 8}
+		out = C.build_estimate(self._technology_input(sheet_rates=[tech]))
+		self.assertGreater(out["totals"]["total_material"], base)  # 8 replaces the sheet's 4 for the profile
+		other = C.build_estimate(self._technology_input(sheet_rates=[{**tech, "technology": "uPVC"}]))
+		self.assertAlmostEqual(other["totals"]["total_material"], base)  # another technology changes nothing
+
+	def test_a_profile_override_beats_the_technology_rate_which_beats_the_sheet_rate(self):
+		tech = {"rate_for": "Profile Technology", "technology": "Aluminium", "rate_basis": "Per Metre", "rate": 8}
+		by_tech = C.build_estimate(self._technology_input(sheet_rates=[tech]))["totals"]["total_material"]
+		override = {"rate_for": "Profile", "profile": "P1", "rate": 12}
+		by_profile = C.build_estimate(self._technology_input(sheet_rates=[tech], overrides=[override]))["totals"]["total_material"]
+		self.assertGreater(by_profile, by_tech)
+		estimate_tech = {"rate_for": "Profile Technology", "technology": "Aluminium", "rate": 2}
+		lower = C.build_estimate(self._technology_input(sheet_rates=[tech], overrides=[estimate_tech]))["totals"]["total_material"]
+		self.assertLess(lower, by_tech)  # the estimate's technology rate replaces the sheet's
+
+	def test_the_technology_rate_leaves_hardware_and_glass_alone(self):
+		base = C.build_estimate(self._technology_input())["totals"]["total_material"]
+		same = {"rate_for": "Profile Technology", "technology": "Aluminium", "rate_basis": "Per Metre", "rate": PROFILE_RATE["rate"]}
+		out = C.build_estimate(self._technology_input(sheet_rates=[same]))["totals"]["total_material"]
+		self.assertAlmostEqual(out, base)  # the same price for the profile moves nothing else
+
 	def test_new_charges_are_zero_when_the_sheet_has_none(self):
 		out = C.build_estimate(estimate_input())
 		(i,) = out["items"]

@@ -23,9 +23,9 @@ A line without a rate is *unpriced*: it costs nothing, is reported, and keeps th
 from collections import defaultdict
 
 KIND_ORDER = ("Profile", "Finish", "Glass", "Hardware", "Accessory", "Other")
-RATE_FIELD = {"Profile": "profile", "Hardware": "hardware", "Glass": "glass_specification", "Accessory": "item"}
-RATE_LABEL = {"Profile": "Profile", "Hardware": "Hardware", "Glass": "Glass", "Accessory": "Accessory item"}
-BASES = {"Profile": ("Per Metre", "Per Kg"), "Glass": ("Per m2",), "Hardware": ("Each",), "Accessory": ("Each",)}
+RATE_FIELD = {"Profile": "profile", "Hardware": "hardware", "Glass": "glass_specification", "Accessory": "item", "Profile Technology": "technology"}
+RATE_LABEL = {"Profile": "Profile", "Hardware": "Hardware", "Glass": "Glass", "Accessory": "Accessory item", "Profile Technology": "Material technology"}
+BASES = {"Profile": ("Per Metre", "Per Kg"), "Glass": ("Per m2",), "Hardware": ("Each",), "Accessory": ("Each",), "Profile Technology": ("Per Metre", "Per Kg")}
 FINISH_BASES = ("Per Kg", "Per Metre")
 UNIT = {"Per Metre": "m", "Per Kg": "kg", "Per m2": "m2", "Each": "nos"}
 PROCESS_TECHNOLOGIES = ("All", "Aluminium", "uPVC", "Wood")
@@ -117,7 +117,7 @@ def index_rates(sheet, conversion_rate):
 	for r in sheet.get("rates") or []:
 		field = RATE_FIELD.get(r.get("rate_for"))
 		if field and r.get(field):
-			rates[(r["rate_for"], r[field])] = {"rate": _flt(r.get("rate")) * c, "basis": r.get("rate_basis")}
+			rates[(r["rate_for"], r[field])] = {"rate": _flt(r.get("rate")) * c, "basis": r.get("rate_basis"), "override": bool(r.get("override"))}
 	# keyed (finish, profile type); a blank profile type is the rate for every profile type of that finish
 	finish = {(r["colour_finish"], r.get("profile_role") or ""): {"rate": _flt(r.get("rate")) * c, "basis": r.get("rate_basis")}
 			  for r in sheet.get("finish_rates") or [] if r.get("colour_finish")}
@@ -179,11 +179,12 @@ def apply_rate_overrides(sheet, overrides):
 			continue
 		if key in index:
 			row = rows[index[key]]
+			row["override"] = True
 			row["rate"] = _flt(o.get("rate"))
 			if o.get("rate_basis"):
 				row["rate_basis"] = o["rate_basis"]
 		else:
-			row = {"rate_for": o["rate_for"], RATE_FIELD[o["rate_for"]]: key[1], "rate": _flt(o.get("rate")), "rate_basis": o.get("rate_basis") or BASES[o["rate_for"]][0]}
+			row = {"rate_for": o["rate_for"], RATE_FIELD[o["rate_for"]]: key[1], "rate": _flt(o.get("rate")), "rate_basis": o.get("rate_basis") or BASES[o["rate_for"]][0], "override": True}
 			index[key] = len(rows)
 			rows.append(row)
 	return {**sheet, "rates": rows}
@@ -234,6 +235,15 @@ def lump_plan(units, labour, transport, opening_rates, conversion):
 				plan[u["key"]][kind] = per_weight * w / u["quantity"] if u["quantity"] else 0.0
 	totals["labour_rate"], totals["transport_rate"] = money(totals["labour_rate"]), money(totals["transport_rate"])
 	return plan, totals
+
+
+def profile_rate(rates, profile, technology):
+	"""The rate of a profile. Priority: a rate on the estimate for this profile; else the rate for its material technology (the cost
+	sheet's, or the estimate's own); else the cost sheet's rate for the profile. None when none of them exists."""
+	own = rates.get(("Profile", profile))
+	if own and own.get("override"):
+		return own
+	return (rates.get(("Profile Technology", technology)) or own) if technology else own
 
 
 # ---------------------------------------------------------------- materials of one configuration
@@ -407,7 +417,7 @@ def opening_materials(components, cfg, catalog, rates, profile_wastage):
 		desc = _describe(rec, "profile_code", name)
 		gross_m = net_m * (1 + profile_wastage / 100.0)
 		weight = _flt(rec.get("weight_per_metre_kg"))
-		rate = rates["rates"].get(("Profile", name))
+		rate = profile_rate(rates["rates"], name, rec.get("material_technology"))
 		line = _line("Profile", name, profile=name, description=desc, wastage_percent=profile_wastage, gross_length_m=gross_m, seq=first[("Profile", name)])
 		if rate is None:
 			line.update(priced=0, unit_basis="m", net_quantity=net_m, quantity=gross_m, note=f"No rate on the cost sheet for {desc}")

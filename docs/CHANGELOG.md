@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.26.0
+
+Material technology rate for profiles. Choose *Profile Technology* in *Rate For* and a Material Technology (Aluminium, uPVC or Wood) on a cost sheet rate row, or on an estimate's Material Rate Overrides row, and one rate prices every profile of that technology; no row per profile is needed. Priority for a profile: (1) a Profile override on the estimate; (2) the technology rate (the estimate's own, else the cost sheet's); (3) the cost sheet's rate for the profile as before. Hardware, glass and accessories are not affected. Existing estimates and cost sheets have no technology rows, so they price exactly as before.
+
 ## 1.25.3
 
 The estimate fields are now stored as `transport_per_opening` (on the estimate and on its opening rates), matching their label. Estimates made before this release should be re-created or re-saved; no live data is affected.
