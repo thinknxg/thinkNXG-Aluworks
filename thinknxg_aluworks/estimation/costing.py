@@ -140,7 +140,7 @@ def override_key(row):
 	return (row["rate_for"], row[field]) if field and row.get(field) else None
 
 
-def project_rate_errors(overrides, opening_rates, labour_per_opening=0, transport_per_quantity=0, labour_quantity=0, transport_quantity=0):
+def project_rate_errors(overrides, opening_rates, labour_per_opening=0, transport_per_opening=0, labour_quantity=0, transport_quantity=0):
 	"""Problems in the project rates of an estimate: negative figures, a row naming nothing, the same rate or series twice."""
 	errors, seen = [], set()
 	for i, r in enumerate(overrides or [], 1):
@@ -161,9 +161,9 @@ def project_rate_errors(overrides, opening_rates, labour_per_opening=0, transpor
 		elif series in seen:
 			errors.append(f"Opening rate row {i}: series {series} appears twice")
 		seen.add(series)
-		if any(_flt(r.get(k)) < 0 for k in ("labour_quantity", "labour_per_opening", "transport_quantity", "transport_per_quantity")):
+		if any(_flt(r.get(k)) < 0 for k in ("labour_quantity", "labour_per_opening", "transport_quantity", "transport_per_opening")):
 			errors.append(f"Opening rate row {i}: quantities and rates cannot be negative")
-	if any(_flt(v) < 0 for v in (labour_per_opening, transport_per_quantity, labour_quantity, transport_quantity)):
+	if any(_flt(v) < 0 for v in (labour_per_opening, transport_per_opening, labour_quantity, transport_quantity)):
 		errors.append("Labour and transport quantities and rates cannot be negative")
 	return errors
 
@@ -195,14 +195,14 @@ def default_lump_rates(process, technologies):
 	techs = {t for t in technologies if t}
 	row = pick_process(process, next(iter(techs))) if len(techs) == 1 else process.get("All")
 	row = row or {}
-	return {"labour_per_opening": _flt(row.get("labour_per_opening")), "transport_per_quantity": _flt(row.get("transport_per_opening"))}
+	return {"labour_per_opening": _flt(row.get("labour_per_opening")), "transport_per_opening": _flt(row.get("transport_per_opening"))}
 
 
 def lump_plan(units, labour, transport, opening_rates, conversion):
 	"""Spread the estimate's labour and transport over its openings.
 
 	units: [{key, series, quantity, area_sqm}] (every costed opening). labour / transport: {"quantity", "rate"} for the whole estimate
-	(rates in cost sheet currency); opening_rates: [{opening_series, labour_quantity, labour_per_opening, transport_quantity, transport_per_quantity}].
+	(rates in cost sheet currency); opening_rates: [{opening_series, labour_quantity, labour_per_opening, transport_quantity, transport_per_opening}].
 	Labour Rate = Labour Quantity x Labour per Opening; Transport Amount = Transport Quantity x Transport per Opening. A series row replaces the
 	estimate's values for the openings of that series. Labour is spread over the units of its group, transport over their area (units when
 	there is no area). Returns ({key: {"labour": per unit amount, "transport": per unit amount}}, {"labour_rate", "transport_rate", "unmatched"}).
@@ -212,7 +212,7 @@ def lump_plan(units, labour, transport, opening_rates, conversion):
 	totals = {"labour_rate": 0.0, "transport_rate": 0.0, "unmatched": [r for r in rows if r not in {u["series"] for u in units}]}
 	for kind, head, qty_key, rate_key, weight in (
 		("labour", labour, "labour_quantity", "labour_per_opening", lambda u: u["quantity"]),
-		("transport", transport, "transport_quantity", "transport_per_quantity", lambda u: u["area_sqm"] * u["quantity"]),
+		("transport", transport, "transport_quantity", "transport_per_opening", lambda u: u["area_sqm"] * u["quantity"]),
 	):
 		groups = {}
 		for u in units:

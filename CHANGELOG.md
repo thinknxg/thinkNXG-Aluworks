@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.25.3
+
+The estimate fields are now stored as `transport_per_opening` (on the estimate and on its opening rates), matching their label. Estimates made before this release should be re-created or re-saved; no live data is affected.
+
 ## 1.25.2
 
 The estimate's starting Transport per Opening now comes from the cost sheet's own Transport per Opening, the same way Labour per Opening works. The separate *Default Transport per Opening (Estimate)* column is removed; a value entered in it is moved to Transport per Opening when that is empty. No change to estimates.

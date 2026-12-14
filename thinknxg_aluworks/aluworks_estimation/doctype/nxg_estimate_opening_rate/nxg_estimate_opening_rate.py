@@ -21,7 +21,7 @@ class NXGEstimateOpeningRate(Document):
 		labour_quantity: DF.Float
 		labour_per_opening: DF.Currency
 		transport_quantity: DF.Float
-		transport_per_quantity: DF.Currency
+		transport_per_opening: DF.Currency
 	# end: auto-generated types
 
 	pass
