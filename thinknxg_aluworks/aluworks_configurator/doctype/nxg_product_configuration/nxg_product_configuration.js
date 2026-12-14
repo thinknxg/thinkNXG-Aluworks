@@ -79,6 +79,9 @@ function nxg_cfg_render(frm, res) {
 
 frappe.ui.form.on("NXG Product Configuration", {
   setup(frm) {
+    const grid = frm.get_field("components").grid;  // components are calculated: only the quantity is typed, rows are not added or removed
+    grid.cannot_add_rows = true;
+    grid.cannot_delete_rows = true;
     frm.nxg_preview = frappe.utils.debounce(() => frm.events.preview(frm), 600);
     frm.set_query("project_opening", () => ({ filters: { status: "Active" } }));
     frm.set_query("product_series", () => ({ filters: Object.assign({ disabled: 0 }, frm.doc.product_system ? { product_system: frm.doc.product_system } : {}) }));

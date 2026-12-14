@@ -47,6 +47,46 @@ class TestNXGProductConfiguration(IntegrationTestCase):
 		self.assertEqual(len(glass), 2)
 		self.assertTrue(cfg.geometry_json)
 
+	def test_a_typed_quantity_is_kept_when_the_configuration_is_calculated_again(self):
+		cfg = self._config().insert()
+		glass = [c for c in cfg.components if c.component_kind == "Glass"]
+		auto = glass[0].qty
+		self.assertEqual((glass[0].calc_qty, glass[0].qty_edited), (auto, 0))
+		row = [c for c in cfg.components if c.component_kind == "Glass"][0]
+		other = [c for c in cfg.components if c is not row]
+		before = [(c.description, c.qty) for c in other]
+		row.qty = auto + 3
+		cfg.save()
+		cfg.reload()
+		again = [c for c in cfg.components if c.component_kind == "Glass"][0]
+		self.assertEqual((again.qty, again.calc_qty, again.qty_edited), (auto + 3, auto, 1))
+		self.assertEqual([(c.description, c.qty) for c in cfg.components if c.name != again.name], before)  # nothing else moves
+		cfg.width_mm = 2000
+		cfg.save()
+		cfg.reload()
+		resized = [c for c in cfg.components if c.component_kind == "Glass"][0]
+		self.assertEqual((resized.qty, resized.qty_edited), (auto + 3, 1))  # kept through a recalculation
+		resized.qty = resized.calc_qty
+		cfg.save()
+		cfg.reload()
+		self.assertEqual([c.qty_edited for c in cfg.components if c.component_kind == "Glass"][0], 0)  # typing the calculated value returns to automatic
+
+	def test_a_negative_typed_quantity_is_refused(self):
+		cfg = self._config().insert()
+		cfg.components[0].qty = -1
+		self.assertRaises(frappe.ValidationError, cfg.save)
+
+	def test_a_new_version_keeps_the_typed_quantities(self):
+		from thinknxg_aluworks.api.configurator import new_version
+
+		cfg = self._config().insert()
+		row = [c for c in cfg.components if c.component_kind == "Glass"][0]
+		row.qty = row.qty + 2
+		cfg.save()
+		copy = new_version(cfg.name)
+		copy.insert()
+		self.assertEqual([c.qty for c in copy.components if c.component_kind == "Glass"][0], row.qty)
+
 	def test_title_follows_the_opening_number_and_components_carry_it(self):
 		cfg = self._config().insert()
 		number = frappe.db.get_value("NXG Project Opening", cfg.project_opening, "opening_ref")

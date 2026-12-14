@@ -108,7 +108,7 @@ def new_version(configuration):
 	doc.status = "Draft"
 	doc.version = None
 	doc.approved_by = doc.approved_on = None
-	doc.set("components", [])
+	doc.set("components", [row for row in doc.components if row.qty_edited])  # the next save recalculates the rest and puts these quantities back
 	return doc
 
 

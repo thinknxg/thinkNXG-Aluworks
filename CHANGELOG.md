@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.27.0
+
+Component Qty in a Product Configuration can be typed in. Open a draft configuration and change *Qty* on any row of *Components*; the other columns stay calculated, and rows cannot be added or removed. A typed quantity is kept when the configuration is calculated again (a resize, a rule or rate change, or any save) and when it is reopened or a New Version is made. The row shows *Qty Edited* and the *Calculated Qty* the rules produced, so the difference is visible. Type the calculated value back to return that row to automatic. A typed quantity is matched to its row by element, panel, component kind, profile role, item and description, not by size; if a change to the layout removes that component, the typed value is dropped and a warning says so. Negative quantities are refused. Approved and Superseded configurations remain locked. Quantities of other rows are unaffected, and configurations saved before this release have no edited rows, so they calculate exactly as before.
+
 ## 1.26.0
 
 Material technology rate for profiles. Choose *Profile Technology* in *Rate For* and a Material Technology (Aluminium, uPVC or Wood) on a cost sheet rate row, or on an estimate's Material Rate Overrides row, and one rate prices every profile of that technology; no row per profile is needed. Priority for a profile: (1) a Profile override on the estimate; (2) the technology rate (the estimate's own, else the cost sheet's); (3) the cost sheet's rate for the profile as before. Hardware, glass and accessories are not affected. Existing estimates and cost sheets have no technology rows, so they price exactly as before.

@@ -25,6 +25,8 @@ class NXGConfigurationComponent(Document):
 		profile_role: DF.Data | None
 		description: DF.Data | None
 		qty: DF.Float
+		calc_qty: DF.Float
+		qty_edited: DF.Check
 		length_mm: DF.Float
 		width_mm: DF.Float
 		height_mm: DF.Float

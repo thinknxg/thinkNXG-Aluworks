@@ -2,7 +2,7 @@
  "actions": [],
  "allow_import": 1,
  "allow_rename": 1,
- "creation": "2026-12-14 18:00:00.000000",
+ "creation": "2026-12-14 19:00:00.000000",
  "description": "The product configuration of one opening: system, series, layout, finish, glass, panel sizes and the resolved components.",
  "doctype": "DocType",
  "document_type": "Document",
@@ -231,8 +231,8 @@
    "fieldtype": "Table",
    "label": "Components",
    "options": "NXG Configuration Component",
-   "read_only": 1,
-   "no_copy": 1
+   "no_copy": 1,
+   "description": "Calculated from the layout and rules. Only the quantity can be changed; rows cannot be added or removed."
   },
   {
    "fieldname": "pc_sum",
@@ -320,7 +320,7 @@
  "icon": "sliders",
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-12-14 18:00:00.000000",
+ "modified": "2026-12-14 19:00:00.000000",
  "modified_by": "Administrator",
  "module": "Aluworks Configurator",
  "name": "NXG Product Configuration",

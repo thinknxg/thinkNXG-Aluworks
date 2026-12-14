@@ -64,12 +64,14 @@ class NXGProductConfiguration(Document):
 		self.apply_opening_defaults()
 		result = run_configuration(self.engine_input())
 		throw_if_errors(result["errors"], _("Configuration Error"))
+		manual = self.manual_quantities()
 		self.set("components", [])
 		for comp in result["components"]:
 			self.append("components", {k: comp.get(k) for k in COMPONENT_KEYS})
+		dropped = self.apply_manual_quantities(manual)
 		self.geometry_json = json.dumps(result["geometry"])
 		self.update(result["summary"])
-		self.warnings = "\n".join(result["warnings"])
+		self.warnings = "\n".join(result["warnings"] + [_("Quantity typed for {0} no longer matches a component and was dropped").format(d) for d in dropped])
 		self._derived_status = "Configured" if not result["unresolved"] else "Draft"
 		if self.is_new():
 			last = frappe.db.sql("select max(version) from `tabNXG Product Configuration` where project_opening = %s", self.project_opening)[0][0]
@@ -77,6 +79,36 @@ class NXGProductConfiguration(Document):
 		self.title = f"{self.opening_ref or self.project_opening} v{self.version}"
 		for row in self.components:
 			row.configuration_title = self.title
+
+	@staticmethod
+	def component_key(row):
+		"""What identifies a component across calculations: where it is and what it is, not its size (so a resize keeps the typed quantity)."""
+		return (row.element, row.panel_no, row.component_kind, row.profile_role, row.profile or row.hardware or row.item, row.description)
+
+	def manual_quantities(self):
+		"""{(component key, n): qty} for the rows whose Qty was typed in: it differs from the quantity calculated at the last save."""
+		counts, manual = {}, {}
+		for row in self.components:
+			key = self.component_key(row)
+			counts[key] = counts.get(key, 0) + 1
+			if row.calc_qty is not None and abs((row.qty or 0) - (row.calc_qty or 0)) > 1e-6:
+				if (row.qty or 0) < 0:
+					frappe.throw(_("Row {0}: the quantity cannot be negative").format(row.idx))
+				manual[(key, counts[key])] = row.qty
+		return manual
+
+	def apply_manual_quantities(self, manual):
+		"""Remember the calculated quantity on every row, and put the typed quantities back. Returns the typed ones that matched nothing."""
+		counts = {}
+		for row in self.components:
+			key = self.component_key(row)
+			counts[key] = counts.get(key, 0) + 1
+			row.calc_qty = row.qty
+			typed = manual.pop((key, counts[key]), None)
+			row.qty_edited = 0
+			if typed is not None:
+				row.qty, row.qty_edited = typed, 1
+		return [f"{k[0][5] or k[0][2]} ({k[0][0]})" for k in manual]
 
 	def onload(self):
 		"""An open draft shows today's finish rates; an approved or superseded configuration keeps the rates it was approved with."""

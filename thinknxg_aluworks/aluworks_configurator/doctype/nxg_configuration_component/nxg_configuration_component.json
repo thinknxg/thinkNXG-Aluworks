@@ -1,6 +1,6 @@
 {
  "actions": [],
- "creation": "2026-12-14 18:00:00.000000",
+ "creation": "2026-12-14 19:00:00.000000",
  "description": "A resolved component of an opening: profile, glass, hardware or accessory, with size and quantity.",
  "doctype": "DocType",
  "engine": "InnoDB",
@@ -13,6 +13,8 @@
   "profile_role",
   "description",
   "qty",
+  "calc_qty",
+  "qty_edited",
   "length_mm",
   "width_mm",
   "height_mm",
@@ -81,9 +83,27 @@
    "fieldname": "qty",
    "fieldtype": "Float",
    "label": "Qty",
+   "in_list_view": 1,
+   "precision": "3",
+   "non_negative": 1,
+   "description": "Calculated from the layout and rules. Type a quantity to use your own; it is kept when the configuration is calculated again. Type the calculated quantity back to return to automatic."
+  },
+  {
+   "fieldname": "calc_qty",
+   "fieldtype": "Float",
+   "label": "Calculated Qty",
+   "read_only": 1,
+   "precision": "3",
+   "no_copy": 0,
+   "description": "What the rules calculated the last time the configuration was saved."
+  },
+  {
+   "fieldname": "qty_edited",
+   "fieldtype": "Check",
+   "label": "Qty Edited",
    "read_only": 1,
    "in_list_view": 1,
-   "precision": "3"
+   "description": "Set when the quantity was typed in and differs from the calculated one."
   },
   {
    "fieldname": "length_mm",
@@ -193,7 +213,7 @@
  "icon": "package",
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-12-14 18:00:00.000000",
+ "modified": "2026-12-14 19:00:00.000000",
  "modified_by": "Administrator",
  "module": "Aluworks Configurator",
  "name": "NXG Configuration Component",
