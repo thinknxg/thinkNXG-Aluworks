@@ -4,7 +4,7 @@ import frappe
 from frappe import _
 from frappe.utils import flt, getdate
 
-from thinknxg_aluworks.estimation.costing import build_estimate, default_lump_rates, index_rates, override_key, profile_wastage_for
+from thinknxg_aluworks.estimation.costing import build_estimate, default_lump_rates, index_rates, override_key, pick_process, profile_wastage_for
 
 COMPONENT_FIELDS = [
 	"element", "panel_no", "component_kind", "profile_role", "description", "qty", "length_mm", "width_mm", "height_mm",
@@ -141,6 +141,21 @@ def default_project_rates(enquiry, cost_sheet):
 	sheet = frappe.get_doc("NXG Cost Sheet", cost_sheet).as_dict()
 	technologies = {c.get("technology") for c in data["configs"].values()}
 	return default_lump_rates(index_rates(sheet, 1)["process"], technologies)
+
+
+def opening_rate_context(enquiry, cost_sheet):
+	"""([the cost sheet's Labour / Transport per Opening for each active opening, by its technology], the estimate-wide default).
+	Cost sheet currency. Read only: nothing here changes the cost sheet."""
+	data = load_inputs(enquiry)
+	process = index_rates(frappe.get_doc("NXG Cost Sheet", cost_sheet).as_dict(), 1)["process"]
+	rows, technologies = [], set()
+	for o in data["openings"]:
+		cfg = (data["configs"].get(o.get("configuration")) or {}) if o.get("configuration") else {}
+		technologies.add(cfg.get("technology"))
+		row = pick_process(process, cfg.get("technology")) or {}
+		rows.append({"project_opening": o["name"], "opening_ref": o.get("opening_ref"), "opening_series": o.get("opening_series"),
+					 "labour_per_opening": flt(row.get("labour_per_opening")), "transport_per_opening": flt(row.get("transport_per_opening"))})
+	return rows, default_lump_rates(process, technologies)
 
 
 def sheet_rate(cost_sheet, row):

@@ -380,6 +380,57 @@ class TestNXGEstimate(IntegrationTestCase):
 		est.labour_quantity = 3
 		est.save()
 
+	def test_every_opening_gets_a_rate_row_from_the_cost_sheet(self):
+		sheet = self._full_sheet()
+		est = self._estimate(cost_sheet=sheet.name)
+		self.assertEqual([r.project_opening for r in est.opening_rates], [self.opening])
+		row, sheet_row = est.opening_rates[0], sheet.process_rates[0]
+		self.assertEqual((row.labour_per_opening, row.transport_per_opening), (sheet_row.labour_per_opening, sheet_row.transport_per_opening))
+		self.assertEqual((row.labour_rate, row.transport_amount, row.individual), (0, 0, 0))
+		est.save()
+		self.assertEqual(len(est.opening_rates), 1)  # saving again does not add rows
+		self.assertEqual(frappe.db.get_value("NXG Cost Sheet Process Rate", sheet_row.name, "labour_per_opening"), sheet_row.labour_per_opening)
+
+	def test_an_opening_rate_is_quantity_times_rate_and_the_sheet_is_left_alone(self):
+		sheet = self._full_sheet()
+		est = self._estimate(cost_sheet=sheet.name)
+		row = est.opening_rates[0]
+		row.labour_quantity, row.labour_per_opening = 2, 50
+		row.transport_quantity, row.transport_per_opening = 25, 4
+		est.save()
+		row = est.opening_rates[0]
+		self.assertEqual((row.labour_rate, row.transport_amount, row.individual), (100, 100, 1))
+		self.assertAlmostEqual(est.total_labour, 100, delta=0.05)
+		self.assertAlmostEqual(est.total_transport, 100, delta=0.05)
+		est = frappe.get_doc("NXG Estimate", est.name)  # reopened: what was typed is still there
+		self.assertEqual((est.opening_rates[0].labour_quantity, est.opening_rates[0].labour_per_opening), (2, 50))
+		self.assertEqual(frappe.db.get_value("NXG Cost Sheet Process Rate", sheet.process_rates[0].name, "labour_per_opening"), 2)
+		est.labour_per_opening = 31  # a shared rate change does not reach an opening with its own rate
+		est.save()
+		self.assertEqual(est.opening_rates[0].labour_per_opening, 50)
+
+	def test_apply_rates_sets_openings_and_respects_their_own_rates(self):
+		from thinknxg_aluworks.tests.wf_support import act_as
+
+		sheet = self._full_sheet()
+		est = self._estimate(cost_sheet=sheet.name)
+		done = est.apply_shared_rates("All Openings", labour_quantity=2, labour_per_opening=60)
+		self.assertEqual((done["applied"], done["skipped"]), (1, 0))
+		est.reload()
+		self.assertEqual((est.opening_rates[0].labour_rate, est.opening_rates[0].individual), (120, 0))
+		self.assertAlmostEqual(est.total_labour, 120, delta=0.05)
+		est.opening_rates[0].labour_per_opening = 70
+		est.save()
+		done = est.apply_shared_rates("All Openings", labour_per_opening=80)
+		self.assertEqual((done["applied"], done["skipped"]), (0, 1))
+		done = est.apply_shared_rates("All Openings", labour_per_opening=80, overwrite=1)
+		self.assertEqual((done["applied"], done["skipped"]), (1, 0))
+		est.reload()
+		self.assertEqual((est.opening_rates[0].labour_rate, est.opening_rates[0].individual), (160, 0))
+		act_as(self, "Estimation Engineer")
+		est = frappe.get_doc("NXG Estimate", est.name)
+		self.assertRaises(frappe.ValidationError, est.apply_shared_rates, "All Openings", labour_per_opening=1)
+
 	def test_changing_a_dimension_recalculates_the_estimate(self):
 		sheet = self._full_sheet()
 		before = self._estimate(cost_sheet=sheet.name)

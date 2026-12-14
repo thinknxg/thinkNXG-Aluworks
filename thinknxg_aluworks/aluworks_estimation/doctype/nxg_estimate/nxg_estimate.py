@@ -7,9 +7,10 @@ from frappe.model.document import Document
 
 import json
 
-from frappe.utils import flt, getdate, now_datetime
+from frappe.utils import cint, flt, getdate, now_datetime
 
 from thinknxg_aluworks.estimation import service
+from thinknxg_aluworks.estimation.costing import apply_shared_opening_rates, sync_opening_rate_rows
 from thinknxg_aluworks.utils.elevation import elevation_svg
 from thinknxg_aluworks.utils.errors import throw_if_errors
 from thinknxg_aluworks.workflows import events
@@ -136,6 +137,7 @@ class NXGEstimate(Document):
 		self.apply_sheet_defaults(before)
 		self.check_project_rate_permission(before)
 		self.apply_project_rate_defaults(before)
+		self.sync_opening_rates(before)
 		self.apply_conversion_rate(before)
 		if self.is_new():
 			last = frappe.db.sql("select max(version) from `tabNXG Estimate` where enquiry = %s", self.enquiry)[0][0]
@@ -187,18 +189,71 @@ class NXGEstimate(Document):
 			if not edited:
 				self.set(key, defaults[key])
 
+	OPENING_RATE_KEYS = (
+		"project_opening", "opening_ref", "opening_series", "labour_quantity", "labour_per_opening", "labour_rate",
+		"transport_quantity", "transport_per_opening", "transport_amount", "individual",
+	)
+
+	def sync_opening_rates(self, before):
+		"""One Opening Rates row for every opening. Rates start from the cost sheet (never written back to it), stay as the user set them, and
+		Labour Rate / Transport Amount are always quantity x rate."""
+		defaults, shared_default = service.opening_rate_context(self.enquiry, self.cost_sheet)
+		rows = sync_opening_rate_rows(
+			defaults, [r.as_dict() for r in self.opening_rates],
+			{k: flt(self.get(k)) for k in ("labour_per_opening", "transport_per_opening")}, shared_default,
+			shared_before=before and {k: flt(before.get(k)) for k in ("labour_per_opening", "transport_per_opening")},
+			before_rows=before and [r.as_dict() for r in before.opening_rates],
+			sheet_changed=before is not None and before.cost_sheet != self.cost_sheet,
+			bulk=bool(self.flags.get("bulk_opening_rates")),
+		)
+		self.set("opening_rates", [])
+		for row in rows:
+			self.append("opening_rates", {k: row.get(k) for k in self.OPENING_RATE_KEYS})
+
+	@frappe.whitelist()
+	def apply_shared_rates(self, scope="All Openings", opening_series=None, openings=None, labour_quantity=None, labour_per_opening=None,
+						   transport_quantity=None, transport_per_opening=None, overwrite=0):
+		"""Apply the same quantity and rates to all openings, one series or selected openings, and save. Openings whose rates were typed for
+		them (individual) keep them unless `overwrite`."""
+		self.check_permission("write")
+		if self.is_new():
+			frappe.throw(_("Save the estimate first; its openings are listed when it is saved"))
+		if self.status in self.LOCKED:
+			frappe.throw(_("A {0} estimate is locked. Create a new version instead.").format(self.status.lower()))
+		if not set(frappe.get_roles()) & {"Costing Manager", "thinkNXG Administrator", "System Manager"}:
+			frappe.throw(_("Only a Costing Manager can change the rates of a project"))
+		if isinstance(openings, str):
+			openings = json.loads(openings or "[]")
+		values = {"labour_quantity": labour_quantity, "labour_per_opening": labour_per_opening,
+				  "transport_quantity": transport_quantity, "transport_per_opening": transport_per_opening}
+		try:
+			rows, applied, skipped = apply_shared_opening_rates(
+				[r.as_dict() for r in self.opening_rates], scope, values, series=opening_series, openings=openings, overwrite=cint(overwrite))
+		except ValueError as e:
+			frappe.throw(_(str(e)))
+		self.set("opening_rates", [])
+		for row in rows:
+			self.append("opening_rates", {k: row.get(k) for k in self.OPENING_RATE_KEYS})
+		self.flags.bulk_opening_rates = True
+		try:
+			self.save()
+		finally:
+			self.flags.bulk_opening_rates = False
+		return {"applied": applied, "skipped": skipped}
+
 	def project_rates_snapshot(self, doc):
 		rows = lambda table, keys: [tuple(flt(r.get(k)) if isinstance(r.get(k), (int, float)) else r.get(k) for k in keys) for r in doc.get(table)]
 		return (
 			[flt(doc.get(k)) for k in self.PROJECT_RATE_FIELDS],
 			rows("rate_overrides", ("rate_for", "profile", "hardware", "glass_specification", "item", "technology", "rate_basis", "rate")),
-			rows("opening_rates", ("opening_series", "labour_quantity", "labour_per_opening", "transport_quantity", "transport_per_opening")),
+			rows("opening_rates", ("project_opening", "opening_series", "labour_quantity", "labour_per_opening", "transport_quantity", "transport_per_opening")),
 		)
 
 	def check_project_rate_permission(self, before):
 		"""Only a Costing Manager (or an administrator) changes the rates of a project; the cost sheet stays as it is."""
 		if before is None:
-			changed = bool(self.rate_overrides or self.opening_rates or flt(self.labour_quantity) or flt(self.transport_quantity))
+			typed_rows = [r for r in self.opening_rates if not r.project_opening or r.individual or flt(r.labour_quantity) or flt(r.transport_quantity)]
+			changed = bool(self.rate_overrides or typed_rows or flt(self.labour_quantity) or flt(self.transport_quantity))
 		else:
 			changed = self.project_rates_snapshot(before) != self.project_rates_snapshot(self)
 		if changed and not set(frappe.get_roles()) & {"Costing Manager", "thinkNXG Administrator", "System Manager"}:

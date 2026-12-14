@@ -156,11 +156,12 @@ def project_rate_errors(overrides, opening_rates, labour_per_opening=0, transpor
 	seen = set()
 	for i, r in enumerate(opening_rates or [], 1):
 		series = (r.get("opening_series") or "").strip()
-		if not series:
+		key = r.get("project_opening") or series
+		if not key:
 			errors.append(f"Opening rate row {i}: enter the opening series")
-		elif series in seen:
-			errors.append(f"Opening rate row {i}: series {series} appears twice")
-		seen.add(series)
+		elif key in seen:
+			errors.append(f"Opening rate row {i}: {r.get('opening_ref') or key} appears twice")
+		seen.add(key)
 		if any(_flt(r.get(k)) < 0 for k in ("labour_quantity", "labour_per_opening", "transport_quantity", "transport_per_opening")):
 			errors.append(f"Opening rate row {i}: quantities and rates cannot be negative")
 	if any(_flt(v) < 0 for v in (labour_per_opening, transport_per_opening, labour_quantity, transport_quantity)):
@@ -204,11 +205,13 @@ def lump_plan(units, labour, transport, opening_rates, conversion):
 
 	units: [{key, series, quantity, area_sqm}] (every costed opening). labour / transport: {"quantity", "rate"} for the whole estimate
 	(rates in cost sheet currency); opening_rates: [{opening_series, labour_quantity, labour_per_opening, transport_quantity, transport_per_opening}].
-	Labour Rate = Labour Quantity x Labour per Opening; Transport Amount = Transport Quantity x Transport per Opening. A series row replaces the
-	estimate's values for the openings of that series. Labour is spread over the units of its group, transport over their area (units when
+	Labour Rate = Labour Quantity x Labour per Opening; Transport Amount = Transport Quantity x Transport per Opening. An opening's own row
+	(project_opening) replaces the estimate's values for that opening; a row of an older estimate that names only a series does the same for
+	the openings of that series that have no row of their own. Labour is spread over the units of its group, transport over their area (units when
 	there is no area). Returns ({key: {"labour": per unit amount, "transport": per unit amount}}, {"labour_rate", "transport_rate", "unmatched"}).
 	"""
-	rows = {(r.get("opening_series") or "").strip(): r for r in opening_rates or [] if (r.get("opening_series") or "").strip()}
+	by_opening = {r["project_opening"]: r for r in opening_rates or [] if r.get("project_opening")}
+	rows = {(r.get("opening_series") or "").strip(): r for r in opening_rates or [] if not r.get("project_opening") and (r.get("opening_series") or "").strip()}
 	plan = {u["key"]: {} for u in units}
 	totals = {"labour_rate": 0.0, "transport_rate": 0.0, "unmatched": [r for r in rows if r not in {u["series"] for u in units}]}
 	for kind, head, qty_key, rate_key, weight in (
@@ -217,8 +220,10 @@ def lump_plan(units, labour, transport, opening_rates, conversion):
 	):
 		groups = {}
 		for u in units:
-			row = rows.get(u["series"])
-			if row and _flt(row.get(qty_key)) > 0:
+			own, row = by_opening.get(u["key"]), rows.get(u["series"])
+			if own and _flt(own.get(qty_key)) > 0:  # the opening's own row: its quantity x its rate is the amount of this opening alone
+				groups[("opening", u["key"])] = (_flt(own.get(qty_key)) * _flt(own.get(rate_key)), [u])
+			elif row and _flt(row.get(qty_key)) > 0:
 				groups.setdefault(u["series"], (_flt(row.get(qty_key)) * _flt(row.get(rate_key)), []))[1].append(u)
 			elif _flt(head.get("quantity")) > 0:
 				groups.setdefault("", (_flt(head.get("quantity")) * _flt(head.get("rate")), []))[1].append(u)
@@ -235,6 +240,100 @@ def lump_plan(units, labour, transport, opening_rates, conversion):
 				plan[u["key"]][kind] = per_weight * w / u["quantity"] if u["quantity"] else 0.0
 	totals["labour_rate"], totals["transport_rate"] = money(totals["labour_rate"]), money(totals["transport_rate"])
 	return plan, totals
+
+
+RATE_KEYS = ("labour_quantity", "labour_per_opening", "transport_quantity", "transport_per_opening")
+
+
+def opening_rate_amounts(row):
+	"""Labour Rate = Labour Quantity x Labour per Opening; Transport Amount = Transport Quantity x Transport per Opening (cost sheet currency)."""
+	row["labour_rate"] = money(_flt(row.get("labour_quantity")) * _flt(row.get("labour_per_opening")))
+	row["transport_amount"] = money(_flt(row.get("transport_quantity")) * _flt(row.get("transport_per_opening")))
+	return row
+
+
+def sync_opening_rate_rows(defaults, rows, shared, shared_default, shared_before=None, before_rows=None, sheet_changed=False, bulk=False):
+	"""The Opening Rates table: one row for every opening, in the order of the openings.
+
+	defaults: [{project_opening, opening_ref, opening_series, labour_per_opening, transport_per_opening}] - what the cost sheet pays for each
+	opening (its technology's row). rows: the table as it is. shared: the estimate's own Labour / Transport per Opening; shared_default: what the
+	cost sheet gives the estimate; shared_before: the estimate's own rates when it was last saved; before_rows: the table as last saved
+	(None for a new estimate); sheet_changed: the cost sheet was changed; bulk: the rows were just set by Apply Rates.
+
+	A new row starts from the shared rates when the user changed them, otherwise from the cost sheet. Quantities and rates the user entered stay.
+	A row the user changed by hand is marked individual and no shared change touches it. Any other row follows the cost sheet when the sheet
+	changes, and follows the shared rate when that changes (when it still had the old shared rate). Rows of closed openings are dropped; rows
+	that name only a series (older estimates) are kept as they are. Returns the new rows.
+	"""
+	shared_set = any(_flt(shared.get(k)) != _flt(shared_default.get(k)) for k in ("labour_per_opening", "transport_per_opening"))
+	rate_pairs = (("labour_per_opening", "labour_per_opening"), ("transport_per_opening", "transport_per_opening"))
+	target = lambda d, k: _flt(shared.get(k)) if shared_set else _flt(d.get(k))
+	own = {r["project_opening"]: r for r in rows if r.get("project_opening")}
+	saved = {r["project_opening"]: r for r in before_rows or [] if r.get("project_opening")}
+	result = []
+	for d in defaults:
+		name = d["project_opening"]
+		row = dict(own.get(name) or {})
+		known = bool(row)
+		row.update(project_opening=name, opening_ref=d.get("opening_ref"), opening_series=d.get("opening_series"))
+		for k in RATE_KEYS:
+			row[k] = _flt(row.get(k))
+		if not known:
+			row.update(labour_per_opening=target(d, "labour_per_opening"), transport_per_opening=target(d, "transport_per_opening"), individual=0)
+		else:
+			old = saved.get(name)
+			typed = False
+			if not bulk:
+				typed = any(row[k] != _flt(old.get(k)) for k in RATE_KEYS) if old else (
+					row["labour_quantity"] > 0 or row["transport_quantity"] > 0
+					or any(row[k] != target(d, k) for k, _ in rate_pairs))
+			if typed:
+				row["individual"] = 1
+			if not _flt(row.get("individual")):
+				for k, key in rate_pairs:
+					if sheet_changed:
+						row[k] = target(d, key)
+					elif shared_before and _flt(shared.get(key)) != _flt(shared_before.get(key)) and row[k] == _flt(shared_before.get(key)):
+						row[k] = _flt(shared.get(key))
+			row["individual"] = 1 if _flt(row.get("individual")) else 0
+		result.append(opening_rate_amounts(row))
+	result.extend(opening_rate_amounts(dict(r)) for r in rows if not r.get("project_opening"))
+	return result
+
+
+def apply_shared_opening_rates(rows, scope, values, series=None, openings=None, overwrite=False):
+	"""Set the same quantity / rate on several openings at once. `scope`: "All Openings", "Series" (the series given) or "Selected Openings"
+	(the opening names given). `values` holds only what is to be applied: any of labour_quantity, labour_per_opening, transport_quantity,
+	transport_per_opening. A row set by hand (individual) is left alone unless `overwrite`; an overwritten row is a shared row again.
+	Returns (rows, applied, skipped_individual)."""
+	if scope not in ("All Openings", "Series", "Selected Openings"):
+		raise ValueError("Apply to all openings, a series or selected openings")
+	values = {k: _flt(v) for k, v in (values or {}).items() if k in RATE_KEYS and v not in (None, "")}
+	if not values:
+		raise ValueError("Enter at least one quantity or rate to apply")
+	if any(v < 0 for v in values.values()):
+		raise ValueError("Quantities and rates cannot be negative")
+	chosen = set(openings or [])
+	if scope == "Series" and not (series or "").strip():
+		raise ValueError("Choose the series")
+	if scope == "Selected Openings" and not chosen:
+		raise ValueError("Select the openings")
+	applied = skipped = 0
+	out = []
+	for r in rows:
+		row = dict(r)
+		hit = row.get("project_opening") and (
+			scope == "All Openings" or (scope == "Series" and (row.get("opening_series") or "").strip() == series.strip())
+			or (scope == "Selected Openings" and row["project_opening"] in chosen))
+		if hit:
+			if _flt(row.get("individual")) and not overwrite:
+				skipped += 1
+			else:
+				row.update(values)
+				row["individual"] = 0
+				applied += 1
+		out.append(opening_rate_amounts(row))
+	return out, applied, skipped
 
 
 def profile_rate(rates, profile, technology):

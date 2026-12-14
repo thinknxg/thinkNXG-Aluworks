@@ -2,7 +2,7 @@
  "actions": [],
  "allow_import": 1,
  "allow_rename": 1,
- "creation": "2026-12-14 20:00:00.000000",
+ "creation": "2026-12-14 22:00:00.000000",
  "description": "The estimate of an enquiry: a BOQ over its openings (from approved configurations), a bill of materials and the cost build-up. Versioned.",
  "doctype": "DocType",
  "document_type": "Document",
@@ -312,8 +312,7 @@
    "fieldname": "est_opening_rates",
    "fieldtype": "Section Break",
    "label": "Opening Rates",
-   "collapsible": 1,
-   "description": "Different labour or transport for the openings of one series; they replace the values above for those openings."
+   "description": "One row for every opening. Each starts from the cost sheet (or the shared rates above); change a row for that opening only, or use Apply Rates to set the rates of all openings, a series or selected openings at once."
   },
   {
    "fieldname": "opening_rates",
@@ -616,7 +615,7 @@
  "icon": "calculator",
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-12-14 20:00:00.000000",
+ "modified": "2026-12-14 22:00:00.000000",
  "modified_by": "Administrator",
  "module": "Aluworks Estimation",
  "name": "NXG Estimate",

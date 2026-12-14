@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.29.0
+
+Opening-wise Labour and Transport rates in the estimate. The Opening Rates table now has one row for every opening of the estimate (it is filled in when the estimate is saved and follows the openings), with Labour Quantity, Labour per Opening, Labour Rate, Transport Quantity, Transport per Opening and Transport Amount. Labour Rate = Labour Quantity x Labour per Opening and Transport Amount = Transport Quantity x Transport per Opening, always, in the cost sheet currency (the estimate converts the totals as before). The per-opening rates start from the cost sheet row of the opening's technology and are never written back to it.
+
+- **Individual rates:** type a quantity or rate on an opening and it is marked Individual; later changes to shared rates, a new cost sheet or Apply Rates leave it as it is.
+- **Shared rates:** change Labour per Opening or Transport per Opening at the top of the estimate and every opening still on the old shared rate follows; or use **Apply Rates** on the table to set quantity and rates for all openings, one series or the openings you tick. Openings with their own rates are skipped unless you tick Overwrite.
+- **Older estimates:** a row that names only a series keeps working for the openings of that series that have no row of their own; an opening's own row comes first, then the series row, then the estimate-wide quantity, then the cost sheet. With no quantity entered the cost sheet prices labour and transport as before.
+- Run `bench migrate` after updating (new columns on the Opening Rates table).
+
 ## 1.28.1
 
 Demo data shows the newer features: the GGA cost sheet has an Aluminium technology rate; the Al Marjan Bay Resort estimate carries its own Aluminium rate and a contingency amount (entered as a Costing Manager); the first Gulf Tower window configuration has a typed hardware quantity (one spare handle set) that is kept on the approved configuration; the demo check confirms purchase orders carry their BOQ or requirement. Sites that already loaded the demo get the cost sheet rate added the next time the demo is loaded.

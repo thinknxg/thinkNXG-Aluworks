@@ -17,11 +17,16 @@ class NXGEstimateOpeningRate(Document):
 
 		from frappe.types import DF
 
-		opening_series: DF.Data
+		project_opening: DF.Link | None
+		opening_ref: DF.Data | None
+		opening_series: DF.Data | None
 		labour_quantity: DF.Float
 		labour_per_opening: DF.Currency
+		labour_rate: DF.Currency
 		transport_quantity: DF.Float
 		transport_per_opening: DF.Currency
+		transport_amount: DF.Currency
+		individual: DF.Check
 	# end: auto-generated types
 
 	pass

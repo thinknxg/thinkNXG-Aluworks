@@ -390,6 +390,128 @@ def full_input(**kw):
 	return data
 
 
+def three_openings(**kw):
+	data = full_input(**kw)
+	base = data["openings"][0]
+	data["openings"] = [dict(base, name=f"OPN-{i}", opening_ref=f"W{i}", quantity=1, opening_series="MW01") for i in (1, 2, 3)]
+	return data
+
+
+DEFAULTS = [
+	{"project_opening": f"OPN-{i}", "opening_ref": f"W{i}", "opening_series": "MW01" if i < 3 else "MW02", "labour_per_opening": 40.0, "transport_per_opening": 4.0}
+	for i in (1, 2, 3)
+]
+SHARED = {"labour_per_opening": 40.0, "transport_per_opening": 4.0}
+
+
+class TestOpeningRates(unittest.TestCase):
+	def test_every_opening_can_have_its_own_labour_and_transport(self):
+		data = three_openings()
+		data["opening_rates"] = [
+			{"project_opening": "OPN-1", "labour_quantity": 1, "labour_per_opening": 100, "transport_quantity": 1, "transport_per_opening": 25},
+			{"project_opening": "OPN-2", "labour_quantity": 1, "labour_per_opening": 150, "transport_quantity": 1, "transport_per_opening": 35},
+			{"project_opening": "OPN-3", "labour_quantity": 1, "labour_per_opening": 120, "transport_quantity": 1, "transport_per_opening": 30},
+		]
+		out = C.build_estimate(data)
+		self.assertEqual(out["errors"], [])
+		self.assertEqual([i["unit_labour"] for i in out["items"]], [100.0, 150.0, 120.0])
+		self.assertEqual([i["unit_transport"] for i in out["items"]], [25.0, 35.0, 30.0])
+		self.assertEqual((out["lump"]["labour_rate"], out["lump"]["transport_rate"]), (370.0, 90.0))
+
+	def test_quantity_times_rate_is_the_amount_of_the_opening(self):
+		data = three_openings()
+		data["opening_rates"] = [{"project_opening": "OPN-1", "labour_quantity": 2, "labour_per_opening": 50, "transport_quantity": 25, "transport_per_opening": 4}]
+		out = C.build_estimate(data)
+		self.assertEqual((out["items"][0]["unit_labour"], out["items"][0]["unit_transport"]), (100.0, 100.0))
+		self.assertEqual(C.opening_rate_amounts({"labour_quantity": 25, "labour_per_opening": 4, "transport_quantity": 25, "transport_per_opening": 4})["transport_amount"], 100.0)
+
+	def test_an_opening_row_beats_a_series_row_and_the_estimate(self):
+		data = three_openings(labour={"quantity": 3, "rate": 10})
+		data["opening_rates"] = [
+			{"opening_series": "MW01", "labour_quantity": 1, "labour_per_opening": 60},  # older estimate: a series row
+			{"project_opening": "OPN-2", "labour_quantity": 1, "labour_per_opening": 150},
+		]
+		out = C.build_estimate(data)
+		self.assertEqual(out["errors"], [])
+		self.assertEqual(out["lump"]["labour_rate"], 210.0)  # series row spread over OPN-1 and OPN-3 (60), plus OPN-2 (150)
+		self.assertEqual(out["items"][1]["unit_labour"], 150.0)
+
+	def test_the_same_opening_twice_is_an_error(self):
+		data = three_openings()
+		data["opening_rates"] = [{"project_opening": "OPN-1"}, {"project_opening": "OPN-1"}]
+		self.assertTrue(C.build_estimate(data)["errors"])
+
+	def test_a_row_is_made_for_every_opening_from_the_cost_sheet(self):
+		rows = C.sync_opening_rate_rows(DEFAULTS, [], SHARED, SHARED)
+		self.assertEqual([r["project_opening"] for r in rows], ["OPN-1", "OPN-2", "OPN-3"])
+		self.assertTrue(all(r["labour_per_opening"] == 40 and r["transport_per_opening"] == 4 and not r["individual"] for r in rows))
+		self.assertTrue(all(r["labour_rate"] == 0 and r["transport_amount"] == 0 for r in rows))  # no quantity yet
+
+	def test_a_new_row_starts_from_the_shared_rates_when_the_user_changed_them(self):
+		rows = C.sync_opening_rate_rows(DEFAULTS, [], {"labour_per_opening": 55.0, "transport_per_opening": 4.0}, SHARED)
+		self.assertEqual([r["labour_per_opening"] for r in rows], [55.0] * 3)
+
+	def test_typed_quantities_and_rates_survive_and_mark_the_opening_individual(self):
+		saved = C.sync_opening_rate_rows(DEFAULTS, [], SHARED, SHARED)
+		typed = [dict(r) for r in saved]
+		typed[1].update(labour_quantity=3, labour_per_opening=150)
+		rows = C.sync_opening_rate_rows(DEFAULTS, typed, SHARED, SHARED, shared_before=SHARED, before_rows=saved)
+		self.assertEqual((rows[1]["labour_quantity"], rows[1]["labour_per_opening"], rows[1]["labour_rate"], rows[1]["individual"]), (3, 150, 450.0, 1))
+		self.assertEqual((rows[0]["individual"], rows[2]["individual"]), (0, 0))
+		again = C.sync_opening_rate_rows(DEFAULTS, rows, SHARED, SHARED, shared_before=SHARED, before_rows=rows)  # saving again changes nothing
+		self.assertEqual(again, rows)
+
+	def test_a_changed_shared_rate_reaches_the_shared_openings_only(self):
+		saved = C.sync_opening_rate_rows(DEFAULTS, [], SHARED, SHARED)
+		typed = [dict(r) for r in saved]
+		typed[1].update(labour_per_opening=150)
+		saved = C.sync_opening_rate_rows(DEFAULTS, typed, SHARED, SHARED, shared_before=SHARED, before_rows=saved)
+		now = {"labour_per_opening": 45.0, "transport_per_opening": 4.0}
+		rows = C.sync_opening_rate_rows(DEFAULTS, saved, now, SHARED, shared_before=SHARED, before_rows=saved)
+		self.assertEqual([r["labour_per_opening"] for r in rows], [45.0, 150.0, 45.0])
+
+	def test_a_new_cost_sheet_resets_shared_openings_but_not_individual_ones(self):
+		saved = C.sync_opening_rate_rows(DEFAULTS, [], SHARED, SHARED)
+		typed = [dict(r) for r in saved]
+		typed[0].update(transport_per_opening=9)
+		saved = C.sync_opening_rate_rows(DEFAULTS, typed, SHARED, SHARED, shared_before=SHARED, before_rows=saved)
+		new_defaults = [dict(d, labour_per_opening=70.0, transport_per_opening=7.0) for d in DEFAULTS]
+		new_shared = {"labour_per_opening": 70.0, "transport_per_opening": 7.0}
+		rows = C.sync_opening_rate_rows(new_defaults, saved, new_shared, new_shared, shared_before=SHARED, before_rows=saved, sheet_changed=True)
+		self.assertEqual([(r["labour_per_opening"], r["transport_per_opening"]) for r in rows], [(40.0, 9.0), (70.0, 7.0), (70.0, 7.0)])
+
+	def test_rows_of_closed_openings_go_and_older_series_rows_stay(self):
+		old = {"opening_series": "MW01", "labour_quantity": 2, "labour_per_opening": 50}
+		rows = C.sync_opening_rate_rows(DEFAULTS[:2], [old, {"project_opening": "OPN-9", "labour_quantity": 1}], SHARED, SHARED)
+		self.assertEqual([r.get("project_opening") for r in rows], ["OPN-1", "OPN-2", None])
+		self.assertEqual(rows[2]["labour_rate"], 100.0)
+
+	def test_apply_to_all_a_series_or_selected_openings(self):
+		rows = C.sync_opening_rate_rows(DEFAULTS, [], SHARED, SHARED)
+		out, applied, skipped = C.apply_shared_opening_rates(rows, "All Openings", {"labour_quantity": 1, "labour_per_opening": 100})
+		self.assertEqual((applied, skipped), (3, 0))
+		self.assertEqual([r["labour_rate"] for r in out], [100.0] * 3)
+		self.assertEqual([r["transport_per_opening"] for r in out], [4.0] * 3)  # what was not given stays
+		out, applied, _ = C.apply_shared_opening_rates(rows, "Series", {"transport_quantity": 2, "transport_per_opening": 10}, series="MW02")
+		self.assertEqual((applied, [r["transport_amount"] for r in out]), (1, [0.0, 0.0, 20.0]))
+		out, applied, _ = C.apply_shared_opening_rates(rows, "Selected Openings", {"labour_quantity": 1}, openings=["OPN-1", "OPN-3"])
+		self.assertEqual((applied, [r["labour_rate"] for r in out]), (2, [40.0, 0.0, 40.0]))
+
+	def test_apply_keeps_individual_openings_unless_overwrite_is_chosen(self):
+		rows = C.sync_opening_rate_rows(DEFAULTS, [], SHARED, SHARED)
+		rows[1].update(individual=1, labour_per_opening=150)
+		out, applied, skipped = C.apply_shared_opening_rates(rows, "All Openings", {"labour_per_opening": 100})
+		self.assertEqual((applied, skipped, [r["labour_per_opening"] for r in out]), (2, 1, [100.0, 150.0, 100.0]))
+		out, applied, skipped = C.apply_shared_opening_rates(rows, "All Openings", {"labour_per_opening": 100}, overwrite=True)
+		self.assertEqual((applied, skipped, out[1]["individual"], out[1]["labour_per_opening"]), (3, 0, 0, 100.0))
+
+	def test_apply_needs_something_to_apply_and_somewhere_to_apply_it(self):
+		rows = C.sync_opening_rate_rows(DEFAULTS, [], SHARED, SHARED)
+		for args in (("All Openings", {}), ("Series", {"labour_quantity": 1}), ("Selected Openings", {"labour_quantity": 1}), ("All Openings", {"labour_quantity": -1}), ("Nowhere", {"labour_quantity": 1})):
+			with self.assertRaises(ValueError):
+				C.apply_shared_opening_rates(rows, *args)
+
+
 class TestEstimateComponents(unittest.TestCase):
 	def test_labour_transport_contingency_build_up(self):
 		out = C.build_estimate(full_input(contingency_percent=5))

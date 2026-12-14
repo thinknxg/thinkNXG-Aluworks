@@ -14,6 +14,79 @@ function nxg_est_sheet_defaults(frm) {
   });
 }
 
+function nxg_est_row_amounts(row) {
+  row.labour_rate = flt(row.labour_quantity) * flt(row.labour_per_opening);
+  row.transport_amount = flt(row.transport_quantity) * flt(row.transport_per_opening);
+}
+
+function nxg_est_shared_changed(frm, field) {
+  // the shared rate changed: openings that follow it (not typed for the opening, and still at the old shared rate) follow it now; the server does the same on save
+  const old = (frm.__shared_rates || {})[field];
+  (frm.doc.opening_rates || []).forEach((row) => {
+    if (row.project_opening && !row.individual && flt(row[field]) === flt(old)) {
+      row[field] = frm.doc[field];
+      nxg_est_row_amounts(row);
+    }
+  });
+  frm.__shared_rates = Object.assign({}, frm.__shared_rates, { [field]: frm.doc[field] });
+  frm.refresh_field("opening_rates");
+}
+
+function nxg_est_opening_rates(frm) {
+  frm.__shared_rates = { labour_per_opening: frm.doc.labour_per_opening, transport_per_opening: frm.doc.transport_per_opening };
+  const grid = frm.get_field("opening_rates").grid;
+  grid.cannot_add_rows = true;
+  grid.wrapper.find(".grid-add-row").hide();
+  if (frm.is_new() || frm.doc.status !== "Draft" && frm.doc.status !== "Costed") return;
+  if (grid.__apply_button) return;
+  grid.__apply_button = grid.add_custom_button(__("Apply Rates"), () => nxg_est_apply_rates(frm));
+}
+
+function nxg_est_apply_rates(frm) {
+  const run = () => {
+    const rows = frm.doc.opening_rates || [];
+    const picked = grid_selected(frm);
+    const series = [...new Set(rows.filter((r) => r.project_opening && r.opening_series).map((r) => r.opening_series))];
+    const d = new frappe.ui.Dialog({
+      title: __("Apply Rates to Openings"),
+      fields: [
+        { fieldname: "scope", label: __("Apply To"), fieldtype: "Select", reqd: 1, default: picked.length ? "Selected Openings" : "All Openings",
+          options: ["All Openings", "Series", "Selected Openings"].join("\n") },
+        { fieldname: "opening_series", label: __("Series"), fieldtype: "Select", options: ["", ...series].join("\n"), depends_on: "eval:doc.scope=='Series'", mandatory_depends_on: "eval:doc.scope=='Series'" },
+        { fieldname: "selected", label: __("Selected Openings"), fieldtype: "HTML", depends_on: "eval:doc.scope=='Selected Openings'",
+          options: `<div class="text-muted small">${picked.length ? picked.map((r) => frappe.utils.escape_html(r.opening_ref || r.project_opening)).join(", ") : __("Tick the rows in the Opening Rates table first.")}</div>` },
+        { fieldtype: "Section Break", label: __("Leave empty what should stay as it is") },
+        { fieldname: "labour_quantity", label: __("Labour Quantity"), fieldtype: "Float" },
+        { fieldname: "labour_per_opening", label: __("Labour per Opening"), fieldtype: "Currency", options: "cost_sheet_currency" },
+        { fieldtype: "Column Break" },
+        { fieldname: "transport_quantity", label: __("Transport Quantity"), fieldtype: "Float" },
+        { fieldname: "transport_per_opening", label: __("Transport per Opening"), fieldtype: "Currency", options: "cost_sheet_currency" },
+        { fieldtype: "Section Break" },
+        { fieldname: "overwrite", label: __("Overwrite openings with their own rates"), fieldtype: "Check",
+          description: __("Openings whose rates were typed for them are skipped unless this is ticked.") },
+      ],
+      primary_action_label: __("Apply"),
+      primary_action(v) {
+        const args = { scope: v.scope, opening_series: v.opening_series, overwrite: v.overwrite ? 1 : 0,
+          openings: JSON.stringify(picked.map((r) => r.project_opening)) };
+        ["labour_quantity", "labour_per_opening", "transport_quantity", "transport_per_opening"].forEach((k) => { if (v[k] !== undefined && v[k] !== null && v[k] !== "") args[k] = v[k]; });
+        frm.call({ doc: frm.doc, method: "apply_shared_rates", args }).then((r) => {
+          d.hide();
+          const m = r.message || {};
+          frappe.show_alert({ message: __("Applied to {0} openings. {1} with their own rates were left as they are.", [m.applied, m.skipped]), indicator: "green" });
+          frm.reload_doc();
+        });
+      },
+    });
+    d.show();
+  };
+  if (frm.is_dirty()) frm.save().then(run); else run();
+}
+
+function grid_selected(frm) {
+  return frm.get_field("opening_rates").grid.get_selected_children().filter((r) => r.project_opening);
+}
+
 function nxg_est_summary(frm) {
   frm.dashboard.clear_headline();
   if (frm.is_new() || !frm.doc.total_selling) return;
@@ -178,6 +251,7 @@ frappe.ui.form.on("NXG Estimate", {
       frm.add_custom_button(__("Detailed Cost Sheet"), () => frappe.set_route("query-report", "NXG Estimate Cost Sheet Lines", { estimate: frm.doc.name }), __("View"));
       nxg_est_summary(frm);
     }
+    nxg_est_opening_rates(frm);
     frm.toggle_enable(["cost_sheet", "estimate_date", "conversion_rate", "overhead_percent", "margin_percent", "contingency_percent", "contingency_amount", "rate_overrides", "labour_quantity", "labour_per_opening", "transport_quantity", "transport_per_opening", "opening_rates", "notes", "revision_reason"], !locked);
   },
   enquiry(frm) {
@@ -191,6 +265,8 @@ frappe.ui.form.on("NXG Estimate", {
     });
   },
   cost_sheet(frm) { nxg_est_sheet_defaults(frm); },
+  labour_per_opening(frm) { nxg_est_shared_changed(frm, "labour_per_opening"); },
+  transport_per_opening(frm) { nxg_est_shared_changed(frm, "transport_per_opening"); },
   estimate_date(frm) {
     if (!frm.doc.cost_sheet) return;
     frappe.call({ method: "thinknxg_aluworks.api.estimation.fetch_conversion_rate", args: { cost_sheet: frm.doc.cost_sheet, estimate_date: frm.doc.estimate_date } })
@@ -199,4 +275,18 @@ frappe.ui.form.on("NXG Estimate", {
   setup(frm) {
     frm.set_query("cost_sheet", () => ({ filters: { docstatus: 1, company: frm.doc.company || undefined } }));
   },
+});
+
+// a row typed by hand is individual; Labour Rate and Transport Amount are always quantity x rate
+const nxg_est_row_edit = (frm, cdt, cdn) => {
+  const row = locals[cdt][cdn];
+  row.individual = 1;
+  nxg_est_row_amounts(row);
+  frm.refresh_field("opening_rates");
+};
+frappe.ui.form.on("NXG Estimate Opening Rate", {
+  labour_quantity: nxg_est_row_edit,
+  labour_per_opening: nxg_est_row_edit,
+  transport_quantity: nxg_est_row_edit,
+  transport_per_opening: nxg_est_row_edit,
 });
