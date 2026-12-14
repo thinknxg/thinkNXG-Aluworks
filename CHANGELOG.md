@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.28.1
+
+Demo data shows the newer features: the GGA cost sheet has an Aluminium technology rate; the Al Marjan Bay Resort estimate carries its own Aluminium rate and a contingency amount (entered as a Costing Manager); the first Gulf Tower window configuration has a typed hardware quantity (one spare handle set) that is kept on the approved configuration; the demo check confirms purchase orders carry their BOQ or requirement. Sites that already loaded the demo get the cost sheet rate added the next time the demo is loaded.
+
 ## 1.28.0
 
 thinkNXG ERP documents inside the Aluworks modules (see NATIVE_NAVIGATION.md). Each module's sidebar and the workspace list the thinkNXG ERP documents and reports of that module in a section of their own; a document with an Aluworks equivalent (Quotation, Lead, Delivery Note, Quality Inspection, Work Order and so on) has no menu entry. Purchasing documents carry the BOQ and requirement they came from, quotations and sales orders the estimate, work orders the production order, opening and configuration; Connections panels show the links both ways. Opening a thinkNXG ERP document from Aluworks keeps the Aluworks sidebar. The desk, login pages, Help menu, e-mail footer and browser title say thinkNXG and thinkNXG ERP. Run `bench migrate` after updating: the sidebars and dock carry a new date so they are re-imported.

@@ -130,6 +130,13 @@ class Runner:
 				"layout_template": layout, "colour_finish": D.FINISHES[fin][0], "glass_specification": glass,
 			})
 			doc.insert()
+			if pkey == "P1" and ref == p["openings"][0][0]:
+				# a quantity typed in by the designer (one spare handle set); it is kept whenever the configuration is calculated again
+				row = next((c for c in doc.components if c.component_kind == "Hardware"), None)
+				if row:
+					row.qty = flt(row.qty) + 1
+					doc.flags.ignore_permissions = True
+					doc.save()
 			workflow("NXG Product Configuration", doc.name, "Approve")
 			s["configs"][ref] = doc.name
 			if pkey == "P1" and ref == p["openings"][0][0]:
@@ -140,8 +147,27 @@ class Runner:
 
 	def estimate(self, pkey, p):
 		s = self.S(pkey)
-		doc = frappe.get_doc({"doctype": "NXG Estimate", "enquiry": s["enquiry"], "cost_sheet": self.sheet, "estimate_date": frappe.utils.today(), "notes": "Priced from the GGA 2026 rate card."})
-		doc.insert()
+		values = {"doctype": "NXG Estimate", "enquiry": s["enquiry"], "cost_sheet": self.sheet, "estimate_date": frappe.utils.today(), "notes": "Priced from the GGA 2026 rate card."}
+		if p["until"] == "approval":
+			# project-specific pricing: one Aluminium rate for every profile of this estimate, a contingency amount, and labour/transport quantities per opening series
+			values.update({
+				"notes": "Priced from the GGA 2026 rate card, with this project's own aluminium rate and contingency.",
+				"contingency_amount": 2500,
+				"rate_overrides": [{"rate_for": "Profile Technology", "technology": "Aluminium", "rate_basis": "Per Kg", "rate": round(D.PROFILE_COST_RATE_KG * 1.04, 2),
+									"reason": "Aluminium billet price rise since the rate card date"}],
+			})
+		doc = frappe.get_doc(values)
+		doc.flags.ignore_permissions = True
+		if values.get("rate_overrides"):
+			# only a Costing Manager may change a project's rates
+			previous = frappe.session.user
+			frappe.set_user(self.users["costing"])
+			try:
+				doc.insert()
+			finally:
+				frappe.set_user(previous)
+		else:
+			doc.insert()
 		s["estimate"] = doc.name
 		frappe.db.set_value("NXG Enquiry", s["enquiry"], "status", "Estimation")
 

@@ -348,7 +348,13 @@ def setup_cost_sheet(lookup, valid_from):
 	"""Submitted AED cost sheet valid from `valid_from` covering every profile, hardware, glass, accessory and finish."""
 	name = "GGA Rates 2026"
 	if frappe.db.exists("NXG Cost Sheet", {"sheet_name": name, "docstatus": 1}):
-		return frappe.db.get_value("NXG Cost Sheet", {"sheet_name": name, "docstatus": 1})
+		existing = frappe.db.get_value("NXG Cost Sheet", {"sheet_name": name, "docstatus": 1})
+		if not frappe.db.exists("NXG Cost Sheet Rate", {"parent": existing, "rate_for": "Profile Technology"}):
+			# a sheet loaded by an earlier version: add the technology rate directly (the sheet is submitted)
+			idx = frappe.db.count("NXG Cost Sheet Rate", {"parent": existing}) + 1
+			frappe.get_doc({"doctype": "NXG Cost Sheet Rate", "parent": existing, "parenttype": "NXG Cost Sheet", "parentfield": "rates", "idx": idx,
+							"rate_for": "Profile Technology", "technology": "Aluminium", "rate_basis": "Per Kg", "rate": D.PROFILE_COST_RATE_KG}).db_insert()
+		return existing
 	rates = []
 	for code, *_ in D.PROFILES:
 		rates.append({"rate_for": "Profile", "profile": lookup["profiles"][code], "rate_basis": "Per Kg", "rate": D.PROFILE_COST_RATE_KG})
@@ -358,6 +364,8 @@ def setup_cost_sheet(lookup, valid_from):
 		rates.append({"rate_for": "Glass", "glass_specification": spec[0], "rate_basis": "Per m2", "rate": round(spec[9] * 1.1, 2)})
 	for code, desc, uom, rate in D.ACCESSORIES:
 		rates.append({"rate_for": "Accessory", "item": code, "rate_basis": "Each", "rate": round(rate * 1.1, 2)})
+	# one rate for every Aluminium profile (an estimate may override it for its own project)
+	rates.append({"rate_for": "Profile Technology", "technology": "Aluminium", "rate_basis": "Per Kg", "rate": D.PROFILE_COST_RATE_KG})
 	doc = frappe.get_doc({
 		"doctype": "NXG Cost Sheet", "sheet_name": name, "company": company_name(), "currency": "AED", "valid_from": valid_from,
 		"overhead_percent": D.OVERHEAD_PCT, "margin_percent": D.MARGIN_PCT, "glass_wastage_percent": D.GLASS_WASTAGE_PCT,

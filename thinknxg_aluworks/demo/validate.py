@@ -65,6 +65,11 @@ def run():
 	for b in frappe.get_all("NXG Project Budget", {"revision_no": [">", 0], "status": "Approved"}, ["name", "total_budget", "revision_no"]):
 		first = frappe.get_all("NXG Budget Revision", {"parent": b.name}, ["total_before"], order_by="revision_no asc", limit=1)
 		check(first and flt(b.total_budget) > flt(first[0].total_before), f"{b.name}: revised budget {flt(b.total_budget):,.2f} is above the original {flt(first[0].total_before if first else 0):,.2f}")
+	check(frappe.db.count("NXG Configuration Component", {"qty_edited": 1}) > 0, "a typed component quantity is kept on an approved configuration")
+	check(frappe.db.count("NXG Estimate Rate Override", {"rate_for": "Profile Technology"}) > 0, "an estimate carries its own technology rate")
+	check(frappe.db.count("NXG Cost Sheet Rate", {"rate_for": "Profile Technology"}) > 0, "the cost sheet has a technology rate")
+	pos = frappe.get_all("Purchase Order", {"docstatus": 1}, ["name", "nxg_boq", "nxg_requirement"])
+	check(pos and all(po.nxg_boq or po.nxg_requirement for po in pos), f"all {len(pos)} purchase orders carry the BOQ or requirement they were raised for")
 	for t in ("NXG Cutting Plan", "NXG Material Requirement", "Purchase Order", "Purchase Receipt", "Purchase Invoice", "Delivery Note", "Sales Invoice", "Payment Entry"):
 		check(count(t) > 0, f"{t}: {count(t)} records")
 	print("\n".join(notes[-12:]))
