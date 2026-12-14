@@ -299,7 +299,7 @@ for p, d in report_docs.items():
         for k in d:
             check(k in allowed, f"report {d['name']}: key {k!r} is not a Report field")
 for p, d in pf_docs.items():
-    check(d["doc_type"] in own, f"print format {d['name']}: doc_type {d['doc_type']} unknown")
+    check(d["doc_type"] in own or d["doc_type"] in KNOWN, f"print format {d['name']}: doc_type {d['doc_type']} unknown")
     check(d["print_format_type"] == "Jinja" and d["standard"] == "Yes" and d["custom_format"] == 1, f"print format {d['name']}: must be a standard custom Jinja format")
     try:
         import jinja2
@@ -315,6 +315,8 @@ for p, d in pf_docs.items():
         for k in d:
             check(k in allowed, f"print format {d['name']}: key {k!r} is not a Print Format field")
     # fields referenced by the sheet must exist on the survey doctype / its child
+    if d["doc_type"] not in own:
+        continue  # a format for a thinkNXG ERP document (Impact formats): its fields are not ours to check
     sv = {f["fieldname"] for f in own[d["doc_type"]][1]["fields"]}
     cd = {f["fieldname"] for f in own["NXG Site Measurement"][1]["fields"]} | {"idx"}
     for ref in re.findall(r"\bdoc\.(\w+)", d["html"]):
