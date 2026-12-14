@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.29.1
+
+Demo data: the Al Marjan Bay Resort estimate gives its first two openings their own labour and transport rates (quantity x rate); its other openings follow the cost sheet. The demo check confirms each own row is quantity x rate.
+
 ## 1.29.0
 
 Opening-wise Labour and Transport rates in the estimate. The Opening Rates table now has one row for every opening of the estimate (it is filled in when the estimate is saved and follows the openings), with Labour Quantity, Labour per Opening, Labour Rate, Transport Quantity, Transport per Opening and Transport Amount. Labour Rate = Labour Quantity x Labour per Opening and Transport Amount = Transport Quantity x Transport per Opening, always, in the cost sheet currency (the estimate converts the totals as before). The per-opening rates start from the cost sheet row of the opening's technology and are never written back to it.

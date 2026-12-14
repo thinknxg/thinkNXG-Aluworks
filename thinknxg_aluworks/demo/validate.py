@@ -67,6 +67,10 @@ def run():
 		check(first and flt(b.total_budget) > flt(first[0].total_before), f"{b.name}: revised budget {flt(b.total_budget):,.2f} is above the original {flt(first[0].total_before if first else 0):,.2f}")
 	check(frappe.db.count("NXG Configuration Component", {"qty_edited": 1}) > 0, "a typed component quantity is kept on an approved configuration")
 	check(frappe.db.count("NXG Estimate Rate Override", {"rate_for": "Profile Technology"}) > 0, "an estimate carries its own technology rate")
+	own = frappe.get_all("NXG Estimate Opening Rate", filters={"individual": 1, "parenttype": "NXG Estimate"},
+						 fields=["labour_quantity", "labour_per_opening", "labour_rate", "transport_quantity", "transport_per_opening", "transport_amount"])
+	check(len(own) >= 2 and all(abs(r.labour_rate - r.labour_quantity * r.labour_per_opening) < 0.01 and abs(r.transport_amount - r.transport_quantity * r.transport_per_opening) < 0.01 for r in own),
+		  "estimate openings carry their own labour and transport rates, each quantity x rate")
 	check(frappe.db.count("NXG Cost Sheet Rate", {"rate_for": "Profile Technology"}) > 0, "the cost sheet has a technology rate")
 	pos = frappe.get_all("Purchase Order", {"docstatus": 1}, ["name", "nxg_boq", "nxg_requirement"])
 	check(pos and all(po.nxg_boq or po.nxg_requirement for po in pos), f"all {len(pos)} purchase orders carry the BOQ or requirement they were raised for")

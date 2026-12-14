@@ -153,6 +153,11 @@ class Runner:
 			values.update({
 				"notes": "Priced from the GGA 2026 rate card, with this project's own aluminium rate and contingency.",
 				"contingency_amount": 2500,
+				# the first two openings carry their own labour and transport (quantity x rate); the others follow the cost sheet
+				"opening_rates": [
+					{"project_opening": s["openings"][o[0]], "labour_quantity": lq, "labour_per_opening": lr, "transport_quantity": 1, "transport_per_opening": tr}
+					for o, (lq, lr, tr) in zip(p["openings"][:2], ((2, 180, 60), (2, 210, 85)))
+				],
 				"rate_overrides": [{"rate_for": "Profile Technology", "technology": "Aluminium", "rate_basis": "Per Kg", "rate": round(D.PROFILE_COST_RATE_KG * 1.04, 2),
 									"reason": "Aluminium billet price rise since the rate card date"}],
 			})
