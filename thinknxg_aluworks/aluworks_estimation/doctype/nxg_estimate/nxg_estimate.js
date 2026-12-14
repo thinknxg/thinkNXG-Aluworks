@@ -178,7 +178,7 @@ frappe.ui.form.on("NXG Estimate", {
       frm.add_custom_button(__("Detailed Cost Sheet"), () => frappe.set_route("query-report", "NXG Estimate Cost Sheet Lines", { estimate: frm.doc.name }), __("View"));
       nxg_est_summary(frm);
     }
-    frm.toggle_enable(["cost_sheet", "estimate_date", "conversion_rate", "overhead_percent", "margin_percent", "contingency_percent", "notes", "revision_reason"], !locked);
+    frm.toggle_enable(["cost_sheet", "estimate_date", "conversion_rate", "overhead_percent", "margin_percent", "contingency_percent", "contingency_amount", "rate_overrides", "labour_quantity", "labour_per_opening", "transport_quantity", "transport_per_quantity", "opening_rates", "notes", "revision_reason"], !locked);
   },
   enquiry(frm) {
     if (!frm.doc.enquiry || frm.doc.cost_sheet) return;

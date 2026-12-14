@@ -4,7 +4,7 @@ import frappe
 from frappe import _
 from frappe.utils import flt, getdate
 
-from thinknxg_aluworks.estimation.costing import build_estimate, profile_wastage_for
+from thinknxg_aluworks.estimation.costing import build_estimate, default_lump_rates, index_rates, override_key, profile_wastage_for
 
 COMPONENT_FIELDS = [
 	"element", "panel_no", "component_kind", "profile_role", "description", "qty", "length_mm", "width_mm", "height_mm",
@@ -125,13 +125,33 @@ def tax_percent_for(company):
 	return flt(frappe.db.get_value("NXG Tax Profile", company, "vat_rate")) if company and frappe.db.exists("NXG Tax Profile", company) else 0.0
 
 
-def calculate(enquiry, cost_sheet, conversion_rate, overhead_percent, margin_percent, contingency_percent=0, tax_percent=0):
+def calculate(enquiry, cost_sheet, conversion_rate, overhead_percent, margin_percent, contingency_percent=0, tax_percent=0, project=None):
+	"""`project`: the rates of this estimate only - rate_overrides, labour {quantity, rate}, transport {quantity, rate}, opening_rates, contingency_amount."""
 	data = load_inputs(enquiry)
 	sheet = frappe.get_doc("NXG Cost Sheet", cost_sheet).as_dict()
 	return build_estimate({
 		**data, "sheet": sheet, "conversion_rate": conversion_rate, "overhead_percent": overhead_percent, "margin_percent": margin_percent,
-		"contingency_percent": contingency_percent, "tax_percent": tax_percent,
+		"contingency_percent": contingency_percent, "tax_percent": tax_percent, **(project or {}),
 	})
+
+
+def default_project_rates(enquiry, cost_sheet):
+	"""The cost sheet's Labour per Opening and Transport per Quantity for this enquiry's openings (cost sheet currency)."""
+	data = load_inputs(enquiry)
+	sheet = frappe.get_doc("NXG Cost Sheet", cost_sheet).as_dict()
+	technologies = {c.get("technology") for c in data["configs"].values()}
+	return default_lump_rates(index_rates(sheet, 1)["process"], technologies)
+
+
+def sheet_rate(cost_sheet, row):
+	"""What the cost sheet itself pays for the item of a rate override row (0 when it does not price it)."""
+	key = override_key(row)
+	if not key:
+		return 0.0
+	for r in frappe.get_doc("NXG Cost Sheet", cost_sheet).rates:
+		if override_key(r.as_dict()) == key:
+			return flt(r.rate)
+	return 0.0
 
 
 def configuration_snapshot(enquiry):

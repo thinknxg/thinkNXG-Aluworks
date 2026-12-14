@@ -407,6 +407,66 @@ class TestEstimateComponents(unittest.TestCase):
 		self.assertAlmostEqual(i["unit_cost"], direct + i["unit_contingency"] + i["unit_overhead"], places=2)
 		self.assertAlmostEqual(i["unit_selling"], i["unit_cost"] * 1.2, places=2)
 
+	def test_a_contingency_amount_is_spread_over_the_direct_cost(self):
+		out = C.build_estimate(full_input(contingency_amount=50))
+		self.assertEqual(out["errors"], [])
+		self.assertAlmostEqual(out["totals"]["total_contingency"], 50, delta=0.05)
+		base = C.build_estimate(full_input())["totals"]
+		self.assertAlmostEqual(out["totals"]["total_material"], base["total_material"])
+		direct = sum(out["totals"][k] for k in ("total_material", "total_fabrication", "total_labour", "total_installation", "total_transport"))
+		self.assertAlmostEqual(out["totals"]["total_cost"], (direct + 50) * 1.10, delta=0.1)  # overhead is charged on direct + contingency
+
+	def test_a_contingency_amount_replaces_the_percentage(self):
+		with_both = C.build_estimate(full_input(contingency_percent=9, contingency_amount=20))["totals"]
+		amount_only = C.build_estimate(full_input(contingency_amount=20))["totals"]
+		self.assertEqual(with_both["total_contingency"], amount_only["total_contingency"])
+		self.assertAlmostEqual(with_both["total_contingency"], 20, delta=0.05)
+
+	def test_a_contingency_amount_follows_the_direct_cost_of_each_opening(self):
+		data = full_input(contingency_amount=60)
+		data["openings"].append({"name": "OPN-2", "opening_ref": "W2", "floor": "1", "room": "Hall", "quantity": 1, "configuration": "CFG-2"})
+		data["configs"]["CFG-2"] = dict(data["configs"]["CFG-1"], width_mm=2000, height_mm=2000)
+		out = C.build_estimate(data)
+		self.assertEqual(out["errors"], [])
+		a, b = out["items"]
+		share = lambda i: i["unit_contingency"] * i["quantity"]
+		direct = lambda i: (i["unit_material"] + i["unit_fabrication"] + i["unit_labour"] + i["unit_installation"] + i["unit_transport"]) * i["quantity"]
+		self.assertAlmostEqual(share(a) / direct(a), share(b) / direct(b), places=2)
+		self.assertAlmostEqual(share(a) + share(b), 60, delta=0.05)
+
+	def test_a_contingency_amount_cannot_be_negative_or_have_nothing_to_spread_over(self):
+		self.assertTrue(C.build_estimate(full_input(contingency_amount=-1))["errors"])
+		empty = estimate_input(contingency_amount=10)
+		empty["configs"]["CFG-1"]["components"] = []
+		empty["sheet"]["process_rates"] = []
+		self.assertTrue(C.build_estimate(empty)["errors"])
+
+	def test_labour_and_transport_rate_are_quantity_times_rate(self):
+		out = C.build_estimate(full_input(labour={"quantity": 10, "rate": 7}, transport={"quantity": 3, "rate": 20}))
+		self.assertEqual(out["errors"], [])
+		self.assertEqual((out["lump"]["labour_rate"], out["lump"]["transport_rate"]), (70.0, 60.0))
+		self.assertAlmostEqual(out["totals"]["total_labour"], 70.0, delta=0.05)
+		self.assertAlmostEqual(out["totals"]["total_transport"], 60.0, delta=0.05)
+		converted = C.build_estimate(full_input(labour={"quantity": 10, "rate": 7}, conversion_rate=0.5))
+		self.assertAlmostEqual(converted["totals"]["total_labour"], 35.0, delta=0.05)
+
+	def test_an_opening_series_rate_replaces_the_estimate_rate_for_its_openings(self):
+		data = full_input(labour={"quantity": 10, "rate": 7})
+		data["openings"][0]["opening_series"] = "MW01"
+		data["opening_rates"] = [{"opening_series": "MW01", "labour_quantity": 2, "labour_per_opening": 50}]
+		out = C.build_estimate(data)
+		self.assertAlmostEqual(out["totals"]["total_labour"], 100.0, delta=0.05)
+		self.assertEqual(out["lump"]["labour_rate"], 100.0)
+
+	def test_a_material_override_changes_this_estimate_only(self):
+		sheet_before = [dict(r) for r in estimate_input()["sheet"]["rates"]]
+		data = estimate_input()
+		base = C.build_estimate(data)["totals"]["total_material"]
+		data["rate_overrides"] = [{"rate_for": "Glass", "glass_specification": "G1", "rate": GLASS_RATE["rate"] * 2}]
+		out = C.build_estimate(data)
+		self.assertGreater(out["totals"]["total_material"], base)
+		self.assertEqual(data["sheet"]["rates"], sheet_before)  # the cost sheet is not touched
+
 	def test_new_charges_are_zero_when_the_sheet_has_none(self):
 		out = C.build_estimate(estimate_input())
 		(i,) = out["items"]

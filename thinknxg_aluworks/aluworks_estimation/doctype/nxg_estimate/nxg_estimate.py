@@ -42,7 +42,16 @@ class NXGEstimate(Document):
 		overhead_percent: DF.Percent
 		margin_percent: DF.Percent
 		contingency_percent: DF.Percent
+		contingency_amount: DF.Currency
 		tax_percent: DF.Percent
+		rate_overrides: DF.Table[NXGEstimateRateOverride]
+		labour_quantity: DF.Float
+		labour_per_opening: DF.Currency
+		labour_rate: DF.Currency
+		transport_quantity: DF.Float
+		transport_per_quantity: DF.Currency
+		transport_rate: DF.Currency
+		opening_rates: DF.Table[NXGEstimateOpeningRate]
 		sections: DF.Table[NXGEstimateSection]
 		items: DF.Table[NXGEstimateOpening]
 		item_costs: DF.Table[NXGEstimateItemCost]
@@ -125,6 +134,8 @@ class NXGEstimate(Document):
 		self.check_enquiry()
 		self.check_cost_sheet()
 		self.apply_sheet_defaults(before)
+		self.check_project_rate_permission(before)
+		self.apply_project_rate_defaults(before)
 		self.apply_conversion_rate(before)
 		if self.is_new():
 			last = frappe.db.sql("select max(version) from `tabNXG Estimate` where enquiry = %s", self.enquiry)[0][0]
@@ -164,6 +175,37 @@ class NXGEstimate(Document):
 			if not edited and (before is not None or self.get(key) is None):
 				self.set(key, sheet[key])
 
+	PROJECT_RATE_FIELDS = ("labour_quantity", "labour_per_opening", "transport_quantity", "transport_per_quantity")
+
+	def apply_project_rate_defaults(self, before):
+		"""Labour per Opening and Transport per Quantity start from the cost sheet and stay as the user sets them for this project."""
+		if before and before.cost_sheet == self.cost_sheet and (self.labour_per_opening is not None or self.transport_per_quantity is not None):
+			return
+		defaults = service.default_project_rates(self.enquiry, self.cost_sheet)
+		for key in ("labour_per_opening", "transport_per_quantity"):
+			edited = before is not None and flt(self.get(key)) != flt(before.get(key))
+			if not edited:
+				self.set(key, defaults[key])
+
+	def project_rates_snapshot(self, doc):
+		rows = lambda table, keys: [tuple(flt(r.get(k)) if isinstance(r.get(k), (int, float)) else r.get(k) for k in keys) for r in doc.get(table)]
+		return (
+			[flt(doc.get(k)) for k in self.PROJECT_RATE_FIELDS],
+			rows("rate_overrides", ("rate_for", "profile", "hardware", "glass_specification", "item", "rate_basis", "rate")),
+			rows("opening_rates", ("opening_series", "labour_quantity", "labour_per_opening", "transport_quantity", "transport_per_quantity")),
+		)
+
+	def check_project_rate_permission(self, before):
+		"""Only a Costing Manager (or an administrator) changes the rates of a project; the cost sheet stays as it is."""
+		if before is None:
+			changed = bool(self.rate_overrides or self.opening_rates or flt(self.labour_quantity) or flt(self.transport_quantity))
+		else:
+			changed = self.project_rates_snapshot(before) != self.project_rates_snapshot(self)
+		if changed and not set(frappe.get_roles()) & {"Costing Manager", "thinkNXG Administrator", "System Manager"}:
+			frappe.throw(_("Only a Costing Manager can change the rates of a project"))
+		for row in self.rate_overrides:
+			row.sheet_rate = service.sheet_rate(self.cost_sheet, row.as_dict())
+
 	def apply_conversion_rate(self, before):
 		moved = before is None or before.cost_sheet != self.cost_sheet or getdate(before.estimate_date) != getdate(self.estimate_date)
 		typed = before is not None and flt(before.conversion_rate) != flt(self.conversion_rate)
@@ -182,7 +224,13 @@ class NXGEstimate(Document):
 	def recalculate(self):
 		self.tax_percent = service.tax_percent_for(self.company)
 		result = service.calculate(
-			self.enquiry, self.cost_sheet, self.conversion_rate, self.overhead_percent, self.margin_percent, self.contingency_percent, self.tax_percent
+			self.enquiry, self.cost_sheet, self.conversion_rate, self.overhead_percent, self.margin_percent, self.contingency_percent, self.tax_percent,
+			project={
+				"rate_overrides": [r.as_dict() for r in self.rate_overrides], "opening_rates": [r.as_dict() for r in self.opening_rates],
+				"labour": {"quantity": flt(self.labour_quantity), "rate": flt(self.labour_per_opening)},
+				"transport": {"quantity": flt(self.transport_quantity), "rate": flt(self.transport_per_quantity)},
+				"contingency_amount": flt(self.contingency_amount),
+			},
 		)
 		throw_if_errors(result["errors"], _("Estimate Error"))
 		typed = {r.project_opening: r.description for r in self.items if r.description}  # entered by the user, so kept
@@ -200,6 +248,7 @@ class NXGEstimate(Document):
 			self.append("materials", {k: row.get(k) for k in self.MATERIAL_KEYS})
 		for key in self.TOTAL_KEYS:
 			self.set(key, result["totals"][key])
+		self.labour_rate, self.transport_rate = result["lump"]["labour_rate"], result["lump"]["transport_rate"]
 		self.warnings = "\n".join(result["warnings"])
 		self._derived_status = "Costed" if not result["unpriced_count"] else "Draft"
 		self.inputs_snapshot = self.snapshot_json()
@@ -211,7 +260,10 @@ class NXGEstimate(Document):
 			"engine": "1.1", "calculated_on": str(now_datetime()), "cost_sheet": sheet and sheet.name, "cost_sheet_valid_from": sheet and str(sheet.valid_from),
 			"cost_sheet_modified": sheet and str(sheet.modified), "cost_sheet_currency": self.cost_sheet_currency, "company_currency": self.currency,
 			"conversion_rate": flt(self.conversion_rate), "overhead_percent": flt(self.overhead_percent), "margin_percent": flt(self.margin_percent),
-			"contingency_percent": flt(self.contingency_percent), "tax_percent": flt(self.tax_percent),
+			"contingency_percent": flt(self.contingency_percent), "contingency_amount": flt(self.contingency_amount), "tax_percent": flt(self.tax_percent),
+			"project_rates": {"labour_quantity": flt(self.labour_quantity), "labour_per_opening": flt(self.labour_per_opening),
+							  "transport_quantity": flt(self.transport_quantity), "transport_per_quantity": flt(self.transport_per_quantity),
+							  "material_overrides": len(self.rate_overrides), "opening_rates": len(self.opening_rates)},
 			"configurations": {row.project_opening: row.configuration for row in self.items},
 		}, indent=1)
 

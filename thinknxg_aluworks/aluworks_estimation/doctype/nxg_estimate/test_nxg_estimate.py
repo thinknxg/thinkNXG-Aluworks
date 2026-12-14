@@ -323,6 +323,63 @@ class TestNXGEstimate(IntegrationTestCase):
 		self.assertAlmostEqual(est.total_contingency, direct * 0.04, delta=0.05)
 		self.assertAlmostEqual(est.total_cost, direct + est.total_contingency + est.total_overhead, delta=0.05)
 
+	def test_a_contingency_amount_is_kept_on_the_estimate(self):
+		sheet = self._full_sheet()
+		est = frappe.get_doc({"doctype": "NXG Estimate", "enquiry": self.enquiry, "cost_sheet": sheet.name, "contingency_amount": 75}).insert()
+		self.assertAlmostEqual(est.total_contingency, 75, delta=0.05)
+		est.contingency_amount = 0
+		est.save()
+		self.assertAlmostEqual(est.total_contingency, (est.total_material + est.total_fabrication + est.total_labour + est.total_installation + est.total_transport) * 0.04, delta=0.05)
+
+	def test_project_rates_start_from_the_cost_sheet_and_leave_it_unchanged(self):
+		sheet = self._full_sheet()
+		est = self._estimate(cost_sheet=sheet.name)
+		row = [r for r in sheet.process_rates if r.technology in ("All", "Aluminium")][0]
+		self.assertEqual(frappe.utils.flt(est.labour_per_opening), frappe.utils.flt(row.labour_per_opening))
+		self.assertEqual(frappe.utils.flt(est.transport_per_quantity), frappe.utils.flt(row.transport_per_quantity))
+		est.labour_quantity = 4
+		est.labour_per_opening = 25
+		est.transport_quantity = 2
+		est.transport_per_quantity = 30
+		est.save()
+		self.assertEqual((est.labour_rate, est.transport_rate), (100, 60))
+		self.assertAlmostEqual(est.total_labour, 100, delta=0.05)
+		self.assertAlmostEqual(est.total_transport, 60, delta=0.05)
+		self.assertEqual(frappe.db.get_value("NXG Cost Sheet Process Rate", row.name, "labour_per_opening"), 2)  # the cost sheet keeps its own rate
+		other = self._estimate(cost_sheet=sheet.name)
+		self.assertEqual(other.labour_rate, 0)  # another estimate of the project keeps the sheet's rates
+
+	def test_a_material_rate_override_is_priced_in_this_estimate_only(self):
+		sheet = self._full_sheet()
+		plain = self._estimate(cost_sheet=sheet.name)
+		glass = [r for r in sheet.rates if r.rate_for == "Glass"][0]
+		est = frappe.get_doc("NXG Estimate", plain.name)
+		est.append("rate_overrides", {"rate_for": "Glass", "glass_specification": glass.glass_specification, "rate": glass.rate * 3, "reason": "Supplier quote"})
+		est.save()
+		self.assertGreater(est.total_material, plain.total_material)
+		self.assertEqual(est.rate_overrides[0].sheet_rate, glass.rate)
+		self.assertEqual(frappe.db.get_value("NXG Cost Sheet Rate", glass.name, "rate"), glass.rate)
+		est.rate_overrides = []
+		est.save()
+		self.assertAlmostEqual(est.total_material, plain.total_material, places=2)
+
+	def test_only_a_costing_manager_changes_project_rates(self):
+		from thinknxg_aluworks.tests.wf_support import act_as
+
+		sheet = self._full_sheet()
+		est = self._estimate(cost_sheet=sheet.name)
+		act_as(self, "Estimation Engineer")
+		est = frappe.get_doc("NXG Estimate", est.name)
+		est.labour_quantity = 3
+		self.assertRaises(frappe.ValidationError, est.save)
+		est.reload()
+		est.contingency_amount = 10  # a contingency amount is an ordinary estimate input
+		est.save()
+		act_as(self, "Costing Manager")
+		est = frappe.get_doc("NXG Estimate", est.name)
+		est.labour_quantity = 3
+		est.save()
+
 	def test_changing_a_dimension_recalculates_the_estimate(self):
 		sheet = self._full_sheet()
 		before = self._estimate(cost_sheet=sheet.name)

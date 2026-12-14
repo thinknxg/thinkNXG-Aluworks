@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.25.0
+
+Project-specific rates on the Estimate. The cost sheet stays the default; nothing here changes it or another estimate.
+
+- **Material Rate Overrides:** a table on the estimate replaces the cost sheet rate (and optionally the basis) of a profile, hardware item, glass or accessory for this estimate only. Each row shows the cost sheet rate beside the project rate and takes a reason.
+- **Labour:** Labour Rate = Labour Quantity x Labour per Opening. Labour per Opening starts from the cost sheet's conversion rate for the estimate's technology and can be changed per estimate.
+- **Transport:** Transport Rate = Transport Quantity x Transport per Quantity. Transport per Quantity starts from the cost sheet (new field *Transport per Quantity* on its conversion rates) and can be changed per estimate. Leave a quantity empty to keep pricing from the cost sheet as before, so existing estimates are unchanged.
+- **Opening Rates:** a row per opening series (for example MW01) with its own labour and transport quantity and rate, used instead of the estimate's values for those openings.
+- **Contingency Amount:** enter a fixed contingency for the estimate; it replaces Contingency % and is spread over the openings in proportion to their direct cost.
+- Only a Costing Manager (or an administrator) can change project rates. Totals, the cost sheet lines and the bill of materials recalculate from them whenever the estimate is saved.
+
 ## 1.24.0
 
 All approvals now run on native Workflows instead of custom code. Affects NXG Product Configuration, NXG Estimate, NXG Quotation, NXG Project BOQ, NXG Project Budget, NXG Project Revision, NXG BOQ Revision Request and NXG Budget Revision Request. See `docs/APPROVAL_WORKFLOWS.md`.

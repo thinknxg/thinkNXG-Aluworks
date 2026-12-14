@@ -1,0 +1,72 @@
+{
+ "actions": [],
+ "creation": "2026-12-14 14:00:00.000000",
+ "description": "Labour and transport for the openings of one series, used instead of the estimate's own labour and transport for those openings.",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "opening_series",
+  "labour_quantity",
+  "labour_per_opening",
+  "transport_quantity",
+  "transport_per_quantity"
+ ],
+ "fields": [
+  {
+   "fieldname": "opening_series",
+   "fieldtype": "Data",
+   "label": "Opening Series",
+   "reqd": 1,
+   "in_list_view": 1,
+   "description": "The series of the survey openings, for example MW01."
+  },
+  {
+   "fieldname": "labour_quantity",
+   "fieldtype": "Float",
+   "label": "Labour Quantity",
+   "in_list_view": 1,
+   "non_negative": 1,
+   "precision": "3"
+  },
+  {
+   "fieldname": "labour_per_opening",
+   "fieldtype": "Currency",
+   "label": "Labour per Opening",
+   "options": "currency",
+   "in_list_view": 1,
+   "non_negative": 1
+  },
+  {
+   "fieldname": "transport_quantity",
+   "fieldtype": "Float",
+   "label": "Transport Quantity",
+   "in_list_view": 1,
+   "non_negative": 1,
+   "precision": "3"
+  },
+  {
+   "fieldname": "transport_per_quantity",
+   "fieldtype": "Currency",
+   "label": "Transport per Quantity",
+   "options": "currency",
+   "in_list_view": 1,
+   "non_negative": 1
+  }
+ ],
+ "icon": "layout-grid",
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-14 14:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Aluworks Estimation",
+ "name": "NXG Estimate Opening Rate",
+ "owner": "Administrator",
+ "permissions": [],
+ "row_format": "Dynamic",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 0,
+ "istable": 1,
+ "editable_grid": 1
+}

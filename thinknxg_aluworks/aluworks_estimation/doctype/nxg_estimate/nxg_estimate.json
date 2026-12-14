@@ -2,7 +2,7 @@
  "actions": [],
  "allow_import": 1,
  "allow_rename": 1,
- "creation": "2026-12-14 00:00:00.000000",
+ "creation": "2026-12-14 14:00:00.000000",
  "description": "The estimate of an enquiry: a BOQ over its openings (from approved configurations), a bill of materials and the cost build-up. Versioned.",
  "doctype": "DocType",
  "document_type": "Document",
@@ -27,7 +27,19 @@
   "overhead_percent",
   "margin_percent",
   "contingency_percent",
+  "contingency_amount",
   "tax_percent",
+  "est_project_rates",
+  "rate_overrides",
+  "labour_quantity",
+  "labour_per_opening",
+  "labour_rate",
+  "est_cb_pr",
+  "transport_quantity",
+  "transport_per_quantity",
+  "transport_rate",
+  "est_opening_rates",
+  "opening_rates",
   "est_sections",
   "sections",
   "est_items",
@@ -212,12 +224,102 @@
    "description": "Taken from the cost sheet; change it here for this estimate only."
   },
   {
+   "fieldname": "contingency_amount",
+   "fieldtype": "Currency",
+   "label": "Contingency Amount",
+   "options": "currency",
+   "non_negative": 1,
+   "description": "A fixed contingency for this estimate, in the estimate currency. When entered it replaces Contingency %; it is spread over the openings in proportion to their direct cost."
+  },
+  {
    "fieldname": "tax_percent",
    "fieldtype": "Percent",
    "label": "Tax %",
    "read_only": 1,
    "no_copy": 1,
    "description": "The VAT rate of the company's Tax Profile. Quotations use the same rate."
+  },
+  {
+   "fieldname": "est_project_rates",
+   "fieldtype": "Section Break",
+   "label": "Project Rates",
+   "collapsible": 1,
+   "description": "Rates for this estimate only. Costing Manager changes them; the cost sheet and other estimates keep theirs."
+  },
+  {
+   "fieldname": "rate_overrides",
+   "fieldtype": "Table",
+   "label": "Material Rate Overrides",
+   "options": "NXG Estimate Rate Override",
+   "description": "A rate here replaces the cost sheet's for this estimate."
+  },
+  {
+   "fieldname": "labour_quantity",
+   "fieldtype": "Float",
+   "label": "Labour Quantity",
+   "precision": "3",
+   "non_negative": 1,
+   "description": "Enter a quantity (for example the number of openings) to price labour on this estimate: Labour Rate = Labour Quantity x Labour per Opening. Leave empty to use the cost sheet's labour."
+  },
+  {
+   "fieldname": "labour_per_opening",
+   "fieldtype": "Currency",
+   "label": "Labour per Opening",
+   "options": "cost_sheet_currency",
+   "non_negative": 1,
+   "description": "Cost sheet currency. Starts from the cost sheet; change it for this project."
+  },
+  {
+   "fieldname": "labour_rate",
+   "fieldtype": "Currency",
+   "label": "Labour Rate",
+   "options": "currency",
+   "read_only": 1,
+   "no_copy": 1,
+   "description": "Labour Quantity x Labour per Opening (including the opening rates below), in the estimate currency."
+  },
+  {
+   "fieldname": "est_cb_pr",
+   "fieldtype": "Column Break",
+   "label": ""
+  },
+  {
+   "fieldname": "transport_quantity",
+   "fieldtype": "Float",
+   "label": "Transport Quantity",
+   "precision": "3",
+   "non_negative": 1,
+   "description": "Enter a quantity (trips, loads) to price transport on this estimate: Transport Rate = Transport Quantity x Transport per Quantity. Leave empty to use the cost sheet's transport."
+  },
+  {
+   "fieldname": "transport_per_quantity",
+   "fieldtype": "Currency",
+   "label": "Transport per Quantity",
+   "options": "cost_sheet_currency",
+   "non_negative": 1,
+   "description": "Cost sheet currency. Starts from the cost sheet; change it for this project."
+  },
+  {
+   "fieldname": "transport_rate",
+   "fieldtype": "Currency",
+   "label": "Transport Rate",
+   "options": "currency",
+   "read_only": 1,
+   "no_copy": 1,
+   "description": "Transport Quantity x Transport per Quantity (including the opening rates below), in the estimate currency."
+  },
+  {
+   "fieldname": "est_opening_rates",
+   "fieldtype": "Section Break",
+   "label": "Opening Rates",
+   "collapsible": 1,
+   "description": "Different labour or transport for the openings of one series; they replace the values above for those openings."
+  },
+  {
+   "fieldname": "opening_rates",
+   "fieldtype": "Table",
+   "label": "Opening Rates",
+   "options": "NXG Estimate Opening Rate"
   },
   {
    "fieldname": "est_sections",
@@ -514,7 +616,7 @@
  "icon": "calculator",
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-12-14 00:00:00.000000",
+ "modified": "2026-12-14 14:00:00.000000",
  "modified_by": "Administrator",
  "module": "Aluworks Estimation",
  "name": "NXG Estimate",

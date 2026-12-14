@@ -31,7 +31,7 @@ UNIT = {"Per Metre": "m", "Per Kg": "kg", "Per m2": "m2", "Each": "nos"}
 PROCESS_TECHNOLOGIES = ("All", "Aluminium", "uPVC", "Wood")
 PROCESS_FIELDS = (
 	"fabrication_per_sqm", "fabrication_per_opening", "installation_per_sqm", "installation_per_opening",
-	"labour_per_sqm", "labour_per_opening", "transport_per_sqm", "transport_per_opening",
+	"labour_per_sqm", "labour_per_opening", "transport_per_sqm", "transport_per_opening", "transport_per_quantity",
 )
 CHARGE_KINDS = ("Fabrication", "Labour", "Installation", "Transport")
 NO_FINISH_ROLES = ("Gasket", "Reinforcement")
@@ -131,6 +131,109 @@ def index_rates(sheet, conversion_rate):
 
 def pick_process(process, technology):
 	return process.get(technology) or process.get("All")
+
+
+# ---------------------------------------------------------------- project rates (overrides on one estimate)
+def override_key(row):
+	"""(rate_for, item) of a rate override row, or None when the row names nothing."""
+	field = RATE_FIELD.get(row.get("rate_for"))
+	return (row["rate_for"], row[field]) if field and row.get(field) else None
+
+
+def project_rate_errors(overrides, opening_rates, labour_per_opening=0, transport_per_quantity=0, labour_quantity=0, transport_quantity=0):
+	"""Problems in the project rates of an estimate: negative figures, a row naming nothing, the same rate or series twice."""
+	errors, seen = [], set()
+	for i, r in enumerate(overrides or [], 1):
+		key = override_key(r)
+		if not key:
+			errors.append(f"Rate override row {i}: choose the {RATE_LABEL.get(r.get('rate_for'), 'item').lower()}")
+		elif key in seen:
+			errors.append(f"Rate override row {i}: {key[1]} is overridden twice")
+		else:
+			seen.add(key)
+		if _flt(r.get("rate")) < 0:
+			errors.append(f"Rate override row {i}: the rate cannot be negative")
+	seen = set()
+	for i, r in enumerate(opening_rates or [], 1):
+		series = (r.get("opening_series") or "").strip()
+		if not series:
+			errors.append(f"Opening rate row {i}: enter the opening series")
+		elif series in seen:
+			errors.append(f"Opening rate row {i}: series {series} appears twice")
+		seen.add(series)
+		if any(_flt(r.get(k)) < 0 for k in ("labour_quantity", "labour_per_opening", "transport_quantity", "transport_per_quantity")):
+			errors.append(f"Opening rate row {i}: quantities and rates cannot be negative")
+	if any(_flt(v) < 0 for v in (labour_per_opening, transport_per_quantity, labour_quantity, transport_quantity)):
+		errors.append("Labour and transport quantities and rates cannot be negative")
+	return errors
+
+
+def apply_rate_overrides(sheet, overrides):
+	"""A copy of the cost sheet with the estimate's rate overrides applied. The sheet itself is never changed.
+	An override replaces the rate (and the basis when it gives one) of the same item; an item the sheet does not price is added."""
+	rows = [dict(r) for r in sheet.get("rates") or []]
+	index = {override_key(r): n for n, r in enumerate(rows) if override_key(r)}
+	for o in overrides or []:
+		key = override_key(o)
+		if not key:
+			continue
+		if key in index:
+			row = rows[index[key]]
+			row["rate"] = _flt(o.get("rate"))
+			if o.get("rate_basis"):
+				row["rate_basis"] = o["rate_basis"]
+		else:
+			row = {"rate_for": o["rate_for"], RATE_FIELD[o["rate_for"]]: key[1], "rate": _flt(o.get("rate")), "rate_basis": o.get("rate_basis") or BASES[o["rate_for"]][0]}
+			index[key] = len(rows)
+			rows.append(row)
+	return {**sheet, "rates": rows}
+
+
+def default_lump_rates(process, technologies):
+	"""The cost sheet's default Labour per Opening and Transport per Quantity (cost sheet currency, unconverted) for an estimate:
+	the row of its technology when every opening has the same one, otherwise the row for All."""
+	techs = {t for t in technologies if t}
+	row = pick_process(process, next(iter(techs))) if len(techs) == 1 else process.get("All")
+	row = row or {}
+	return {"labour_per_opening": _flt(row.get("labour_per_opening")), "transport_per_quantity": _flt(row.get("transport_per_quantity"))}
+
+
+def lump_plan(units, labour, transport, opening_rates, conversion):
+	"""Spread the estimate's labour and transport over its openings.
+
+	units: [{key, series, quantity, area_sqm}] (every costed opening). labour / transport: {"quantity", "rate"} for the whole estimate
+	(rates in cost sheet currency); opening_rates: [{opening_series, labour_quantity, labour_per_opening, transport_quantity, transport_per_quantity}].
+	Labour Rate = Labour Quantity x Labour per Opening; Transport Rate = Transport Quantity x Transport per Quantity. A series row replaces the
+	estimate's values for the openings of that series. Labour is spread over the units of its group, transport over their area (units when
+	there is no area). Returns ({key: {"labour": per unit amount, "transport": per unit amount}}, {"labour_rate", "transport_rate", "unmatched"}).
+	"""
+	rows = {(r.get("opening_series") or "").strip(): r for r in opening_rates or [] if (r.get("opening_series") or "").strip()}
+	plan = {u["key"]: {} for u in units}
+	totals = {"labour_rate": 0.0, "transport_rate": 0.0, "unmatched": [r for r in rows if r not in {u["series"] for u in units}]}
+	for kind, head, qty_key, rate_key, weight in (
+		("labour", labour, "labour_quantity", "labour_per_opening", lambda u: u["quantity"]),
+		("transport", transport, "transport_quantity", "transport_per_quantity", lambda u: u["area_sqm"] * u["quantity"]),
+	):
+		groups = {}
+		for u in units:
+			row = rows.get(u["series"])
+			if row and _flt(row.get(qty_key)) > 0:
+				groups.setdefault(u["series"], (_flt(row.get(qty_key)) * _flt(row.get(rate_key)), []))[1].append(u)
+			elif _flt(head.get("quantity")) > 0:
+				groups.setdefault("", (_flt(head.get("quantity")) * _flt(head.get("rate")), []))[1].append(u)
+		for total, members in groups.values():
+			total *= conversion
+			totals[kind + "_rate"] += total
+			weights = [weight(u) for u in members]
+			if sum(weights) <= 0:
+				weights = [u["quantity"] for u in members]
+			if sum(weights) <= 0:
+				continue
+			per_weight = total / sum(weights)
+			for u, w in zip(members, weights):
+				plan[u["key"]][kind] = per_weight * w / u["quantity"] if u["quantity"] else 0.0
+	totals["labour_rate"], totals["transport_rate"] = money(totals["labour_rate"]), money(totals["transport_rate"])
+	return plan, totals
 
 
 # ---------------------------------------------------------------- materials of one configuration
@@ -407,7 +510,7 @@ def process_charges(area_sqm, process):
 	}
 
 
-def price_opening(lines, area_sqm, process, overhead_percent, margin_percent, contingency_percent=0):
+def price_opening(lines, area_sqm, process, overhead_percent, margin_percent, contingency_percent=0, has_process=None):
 	"""Cost build-up for one unit. `process` is the picked conversion row (company currency) or None.
 
 	direct	  = material + fabrication + labour + installation + transport
@@ -424,7 +527,7 @@ def price_opening(lines, area_sqm, process, overhead_percent, margin_percent, co
 	overhead = (direct + contingency) * _flt(overhead_percent) / 100.0
 	cost = direct + contingency + overhead
 	margin = cost * _flt(margin_percent) / 100.0
-	unpriced = sum(1 for l in lines if not l["priced"]) + (0 if process else 1)
+	unpriced = sum(1 for l in lines if not l["priced"]) + (0 if (process if has_process is None else has_process) else 1)
 	return {
 		"unit_material": money(material), "unit_fabrication": money(fab), "unit_labour": money(lab), "unit_installation": money(inst),
 		"unit_transport": money(trans), "unit_contingency": money(contingency), "unit_overhead": money(overhead),
@@ -534,7 +637,37 @@ def build_estimate(inp):
 		out["errors"].append("The enquiry has no active openings to estimate")
 	if out["errors"]:
 		return out
-	rates = index_rates(inp["sheet"], conversion)
+	amount = _flt(inp.get("contingency_amount"))
+	if amount < 0:
+		out["errors"].append("The contingency amount cannot be negative")
+		return out
+	if amount > 0:
+		# A lump sum is spread over the openings in proportion to their direct cost, which is the same as one percentage of the direct cost.
+		base = build_estimate({**inp, "contingency_amount": 0, "contingency_percent": 0})
+		if base["errors"]:
+			return base
+		direct = sum(base["totals"][k] for k in ("total_material", "total_fabrication", "total_labour", "total_installation", "total_transport"))
+		if direct <= 0:
+			out["errors"].append("A contingency amount needs a direct cost to spread it over; price the openings first")
+			return out
+		inp = {**inp, "contingency_percent": amount / direct * 100.0, "contingency_amount": 0}
+		out["contingency_amount"] = amount
+	project_errors = project_rate_errors(inp.get("rate_overrides"), inp.get("opening_rates"), *(_flt((inp.get(k) or {}).get(f)) for k, f in (
+		("labour", "rate"), ("transport", "rate"), ("labour", "quantity"), ("transport", "quantity"))))
+	if project_errors:
+		out["errors"].extend(project_errors)
+		return out
+	rates = index_rates(apply_rate_overrides(inp["sheet"], inp.get("rate_overrides")), conversion)
+	units = []
+	for o in openings:
+		c = (inp.get("configs") or {}).get(o.get("configuration")) if o.get("configuration") else None
+		if c:
+			units.append({"key": o.get("name"), "series": (o.get("opening_series") or "").strip(), "quantity": int(_flt(o.get("quantity"))),
+						  "area_sqm": _flt(c.get("width_mm")) * _flt(c.get("height_mm")) / 1e6})
+	plan, lump = lump_plan(units, inp.get("labour") or {}, inp.get("transport") or {}, inp.get("opening_rates"), conversion)
+	out["lump"] = lump
+	for series in lump["unmatched"]:
+		out["warnings"].append(f"Opening rates: no costed opening has the series {series}")
 	overhead, margin = _flt(inp.get("overhead_percent")), _flt(inp.get("margin_percent"))
 	contingency = _flt(inp.get("contingency_percent"))
 	per_opening, no_config, missing_process = [], 0, set()
@@ -560,9 +693,17 @@ def build_estimate(inp):
 		process = pick_process(rates["process"], tech)
 		if not process:
 			missing_process.add(tech or "unknown")
-		priced = price_opening(lines, area, process, overhead, margin, contingency)
+		found = bool(process)
+		project = plan.get(o.get("name")) or {}
+		if project:  # labour or transport entered on the estimate replaces the cost sheet's for this opening
+			process = dict(process or {})
+			if "labour" in project:
+				process.update(labour_per_sqm=0.0, labour_per_opening=project["labour"])
+			if "transport" in project:
+				process.update(transport_per_sqm=0.0, transport_per_opening=project["transport"])
+		priced = price_opening(lines, area, process, overhead, margin, contingency, has_process=found)
 		remarks = "; ".join(dict.fromkeys(l["note"] for l in lines if not l["priced"] and l["note"]))
-		if not process:
+		if not found:
 			remarks = "; ".join(x for x in (remarks, f"No fabrication or installation rate for {tech}") if x)
 		row.update(
 			configuration=o.get("configuration"), technology=tech, width_mm=_flt(cfg.get("width_mm")), height_mm=_flt(cfg.get("height_mm")),
@@ -570,7 +711,7 @@ def build_estimate(inp):
 			**priced,
 		)
 		out["items"].append(row)
-		for cl in item_cost_lines(lines, area, process):
+		for cl in item_cost_lines(lines, area, process if (found or project) else None):
 			out["item_costs"].append({
 				"project_opening": o.get("name"), "opening_ref": o.get("opening_ref"), "section": row["section"], "opening_quantity": qty,
 				**cl, "total_amount": money(cl["unit_amount"] * qty),

@@ -1,6 +1,6 @@
 {
  "actions": [],
- "creation": "2026-12-14 00:00:00.000000",
+ "creation": "2026-12-14 14:00:00.000000",
  "description": "Fabrication, labour, installation and transport rates for one material technology.",
  "doctype": "DocType",
  "engine": "InnoDB",
@@ -13,7 +13,8 @@
   "labour_per_sqm",
   "labour_per_opening",
   "transport_per_sqm",
-  "transport_per_opening"
+  "transport_per_opening",
+  "transport_per_quantity"
  ],
  "fields": [
   {
@@ -86,12 +87,20 @@
    "label": "Transport per Opening",
    "options": "currency",
    "non_negative": 1
+  },
+  {
+   "fieldname": "transport_per_quantity",
+   "fieldtype": "Currency",
+   "label": "Transport per Quantity",
+   "options": "currency",
+   "non_negative": 1,
+   "description": "The default for an estimate's Transport Per Quantity (a trip, a load or a lot). Used only when the estimate enters a Transport Quantity."
   }
  ],
  "icon": "settings",
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-12-14 00:00:00.000000",
+ "modified": "2026-12-14 14:00:00.000000",
  "modified_by": "Administrator",
  "module": "Aluworks Estimation",
  "name": "NXG Cost Sheet Process Rate",
