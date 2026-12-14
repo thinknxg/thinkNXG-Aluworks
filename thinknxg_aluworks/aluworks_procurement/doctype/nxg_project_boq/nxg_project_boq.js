@@ -82,27 +82,16 @@ frappe.ui.form.on("NXG BOQ Item", {
   },
 });
 
-function nxg_b_act(frm, action, reason) {
-  return frappe.call({ method: "thinknxg_aluworks.api.boq.act", args: { boq: frm.doc.name, action, reason }, freeze: true }).then(() => frm.reload_doc());
-}
-function nxg_b_ask(frm, action, title) {
-  frappe.prompt({ fieldname: "reason", fieldtype: "Small Text", label: __("Reason"), reqd: 1 }, (v) => nxg_b_act(frm, action, v.reason), title, __("Continue"));
-}
-
 frappe.ui.form.on("NXG Project BOQ", {
+  before_workflow_action(frm) {
+    return nxg_wf_reason(frm, {
+      Reject: { field: "rejection_reason", label: "Why is the BOQ rejected?" },
+      Revise: { field: "revision_reason", label: "Why is the approved BOQ revised?" },
+    });
+  },
   refresh(frm) {
     if (frm.is_new() || frm.is_dirty()) return;
-    const s = frm.doc.status;
-    const step = (label, action, primary) => { const b = frm.add_custom_button(label, () => nxg_b_act(frm, action)); if (primary) b.addClass("btn-primary"); return b; };
-    if (s === "Draft") step(__("Send for Review"), "submit_review", true);
-    if (s === "Pending Review") { step(__("Send for Approval"), "send_approval", true); frm.add_custom_button(__("Reject"), () => nxg_b_ask(frm, "reject", __("Reject BOQ")), __("Actions")); }
-    if (s === "Pending Approval") { step(__("Approve"), "approve", true); frm.add_custom_button(__("Reject"), () => nxg_b_ask(frm, "reject", __("Reject BOQ")), __("Actions")); }
-    if (s === "Rejected") step(__("Reopen"), "reopen", true);
-    if (s === "Approved") frm.add_custom_button(__("Revise"), () => nxg_b_ask(frm, "revise", __("Revise BOQ")), __("Actions"));
-    if (["Draft", "Pending Review", "Pending Approval", "Approved", "Rejected"].includes(s)) {
-      frm.add_custom_button(__("Cancel BOQ"), () => frappe.confirm(__("Cancel this BOQ? Its requirements become available to another BOQ."), () => nxg_b_act(frm, "cancel_boq")), __("Actions"));
-    }
-    if (["Approved", "Material Request Created", "Partially Procured"].includes(s)) {
+    if (["Approved", "Material Request Created", "Partially Procured"].includes(frm.doc.status)) {
       frm.add_custom_button(__("Create Material Request"), () => frappe.call({ method: "thinknxg_aluworks.api.boq.create_material_request", args: { boq: frm.doc.name }, freeze: true }).then((r) => {
         const name = (r.message || {}).material_request;
         if (name) frappe.set_route("Form", "Material Request", name);

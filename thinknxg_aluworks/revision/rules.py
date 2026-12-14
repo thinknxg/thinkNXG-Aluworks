@@ -3,32 +3,7 @@
 EDITABLE = ("Draft", "Rejected")
 ACTIVE = ("Draft", "Pending Approval")
 OPEN_STATUSES = ("Approved",)
-PREPARE_ROLES = ("Project Manager", "Costing Manager", "Accounts User", "Management User")
-APPROVE_ROLES = ("Management User",)
 ALWAYS = ("thinkNXG Administrator", "System Manager")
-
-TRANSITIONS = {
-	"submit_approval": (("Draft",), "Pending Approval"),
-	"approve": (("Pending Approval",), "Approved"),
-	"reject": (("Pending Approval",), "Rejected"),
-	"reopen": (("Rejected",), "Draft"),
-	"close": (("Approved",), "Closed"),
-	"cancel": (("Draft", "Pending Approval", "Rejected", "Approved"), "Cancelled"),
-}
-
-
-def next_status(status, action):
-	allowed, target = TRANSITIONS.get(action, ((), None))
-	return target if status in allowed else None
-
-
-def may(action, roles):
-	roles = set(roles)
-	if roles & set(ALWAYS):
-		return True
-	if action in ("approve", "reject"):
-		return bool(roles & set(APPROVE_ROLES))
-	return bool(roles & set(PREPARE_ROLES))
 
 
 def next_number(existing):

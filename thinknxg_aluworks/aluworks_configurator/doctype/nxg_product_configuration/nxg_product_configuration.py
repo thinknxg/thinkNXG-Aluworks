@@ -7,6 +7,7 @@ from frappe.model.document import Document
 
 import json
 
+from thinknxg_aluworks.workflows import events
 from thinknxg_aluworks.calculators.pipeline import COMPONENT_KEYS
 from thinknxg_aluworks.calculators.service import run_configuration
 from thinknxg_aluworks.utils.elevation import elevation_svg
@@ -58,6 +59,8 @@ class NXGProductConfiguration(Document):
 		before = self.get_doc_before_save()
 		if before and before.status in self.LOCKED:
 			frappe.throw(_("A {0} configuration is locked. Create a new version instead.").format(before.status.lower()))
+		if events.is_state_change(self):
+			return  # a workflow action only moves the state; the configuration is not calculated again
 		self.apply_opening_defaults()
 		result = run_configuration(self.engine_input())
 		throw_if_errors(result["errors"], _("Configuration Error"))
@@ -67,7 +70,7 @@ class NXGProductConfiguration(Document):
 		self.geometry_json = json.dumps(result["geometry"])
 		self.update(result["summary"])
 		self.warnings = "\n".join(result["warnings"])
-		self.status = "Configured" if not result["unresolved"] else "Draft"
+		self._derived_status = "Configured" if not result["unresolved"] else "Draft"
 		if self.is_new():
 			last = frappe.db.sql("select max(version) from `tabNXG Product Configuration` where project_opening = %s", self.project_opening)[0][0]
 			self.version = (last or 0) + 1
@@ -112,16 +115,22 @@ class NXGProductConfiguration(Document):
 		self.product_system = self.product_system or opening.product_system
 		self.product_series = self.product_series or opening.product_series
 
-	def approve(self):
-		if self.status != "Configured":
-			frappe.throw(_("Only a Configured configuration (no unresolved components) can be approved"))
-		others = frappe.get_all(
+	def on_update(self):
+		events.set_derived(self, getattr(self, "_derived_status", None), ("Draft", "Configured"))
+
+	def workflow_before(self, old, new):
+		if new == "Approved":
+			self.approved_by, self.approved_on = frappe.session.user, frappe.utils.now_datetime()
+
+	def workflow_after(self, old, new):
+		"""Approving a configuration supersedes the earlier approved version of the opening and makes this the opening's configuration."""
+		if new != "Approved":
+			return
+		for name in frappe.get_all(
 			"NXG Product Configuration",
 			filters={"project_opening": self.project_opening, "status": "Approved", "name": ["!=", self.name]}, pluck="name",
-		)
-		for name in others:
+		):
 			frappe.db.set_value("NXG Product Configuration", name, "status", "Superseded")
-		self.db_set({"status": "Approved", "approved_by": frappe.session.user, "approved_on": frappe.utils.now_datetime()})
 		frappe.db.set_value(
 			"NXG Project Opening", self.project_opening,
 			{"active_configuration": self.name, "product_system": self.product_system, "product_series": self.product_series},

@@ -4,14 +4,17 @@ from thinknxg_aluworks.budget import revision_rules as R
 
 
 class TestBudgetRevisionRules(unittest.TestCase):
-	def test_workflow_and_roles(self):
-		self.assertEqual(R.next_status("Draft", "submit_approval"), "Pending Approval")
-		self.assertEqual(R.next_status("Pending Approval", "approve"), "Applied")
-		self.assertIsNone(R.next_status("Applied", "cancel"))
-		self.assertTrue(R.may("approve", ["Management User"]))
-		self.assertFalse(R.may("approve", ["Accounts User"]))
-		self.assertTrue(R.may("submit_approval", ["Accounts User"]))
-		self.assertFalse(R.may("submit_approval", ["Sales User"]))
+	def test_workflow_path_and_roles(self):
+		from thinknxg_aluworks.workflows import definitions as D
+
+		T = "NXG Budget Revision Request"
+		self.assertEqual(D.next_state(T, "Draft", "Send for Approval"), "Pending Approval")
+		self.assertEqual(D.next_state(T, "Pending Approval", "Approve"), "Applied")
+		self.assertIsNone(D.next_state(T, "Applied", "Cancel"))
+		self.assertIn("Management User", D.roles_for(T, "Pending Approval", "Approve"))
+		self.assertNotIn("Accounts User", D.roles_for(T, "Pending Approval", "Approve"))
+		self.assertIn("Accounts User", D.roles_for(T, "Draft", "Send for Approval"))
+		self.assertNotIn("Sales User", D.roles_for(T, "Draft", "Send for Approval"))
 
 	def test_line_figures(self):
 		self.assertEqual(R.line_figures(1000, 1250), {"change_amount": 250.0, "change_percent": 25.0, "change_type": "Increased"})

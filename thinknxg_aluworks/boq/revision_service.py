@@ -16,11 +16,6 @@ def user_roles(user=None):
 	return frappe.get_roles(user or frappe.session.user)
 
 
-def check_role(action):
-	if not rules.may(action, user_roles()):
-		frappe.throw(_("You are not allowed to do this on a BOQ Revision Request"))
-
-
 def lock_boq(boq):
 	frappe.db.sql("select name from `tabNXG Project BOQ` where name = %s for update", boq)
 

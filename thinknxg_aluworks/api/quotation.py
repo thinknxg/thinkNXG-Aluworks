@@ -1,8 +1,6 @@
 import frappe
 from frappe import _
 
-APPROVER_ROLES = ("Sales Manager", "thinkNXG Administrator", "System Manager")
-
 
 def _doc(quotation, ptype="write"):
 	doc = frappe.get_doc("NXG Quotation", quotation)
@@ -39,21 +37,6 @@ def create_quotation_from_estimate(estimate, another=0):
 		return {"existing": existing}
 	enq = frappe.db.get_value("NXG Enquiry", est.enquiry, ["customer_name", "project_name"], as_dict=True) or {}
 	return {"values": {"enquiry": est.enquiry, "estimate": estimate, "company": est.company, "customer_name": enq.get("customer_name"), "project_name": enq.get("project_name")}}
-
-
-@frappe.whitelist()
-def request_approval(quotation):
-	doc = _doc(quotation)
-	doc.request_approval()
-	return doc.status
-
-
-@frappe.whitelist()
-def approve_quotation(quotation):
-	frappe.only_for(APPROVER_ROLES)
-	doc = _doc(quotation)
-	doc.approve()
-	return doc.status
 
 
 @frappe.whitelist()

@@ -97,11 +97,6 @@ frappe.ui.form.on("NXG Product Configuration", {
         .then((r) => nxg_cfg_render(frm, { svg: r.message, warnings: (frm.doc.warnings || "").split("\n").filter(Boolean), errors: [], summary: frm.doc }));
     });
     if (frm.is_new()) return;
-    if (frm.doc.status === "Configured") {
-      frm.add_custom_button(__("Approve"), () =>
-        frappe.confirm(__("Approve this configuration for the opening? An earlier approved version will be superseded."), () =>
-          frappe.call({ method: "thinknxg_aluworks.api.configurator.approve_configuration", args: { configuration: frm.doc.name }, freeze: true }).then(() => frm.reload_doc())));
-    }
     frm.add_custom_button(__("New Version"), () =>
       frappe.call({ method: "thinknxg_aluworks.api.configurator.new_version", args: { configuration: frm.doc.name } }).then((r) => {
         frappe.model.sync(r.message);

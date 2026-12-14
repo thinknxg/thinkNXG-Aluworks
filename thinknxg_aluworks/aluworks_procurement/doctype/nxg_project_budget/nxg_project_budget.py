@@ -8,6 +8,7 @@ from frappe.model.document import Document
 from frappe.utils import flt
 
 from thinknxg_aluworks.budget import rules, service
+from thinknxg_aluworks.workflows import events
 
 
 class NXGProjectBudget(Document):
@@ -46,6 +47,7 @@ class NXGProjectBudget(Document):
 		revisions: DF.Table[NXGBudgetRevision]
 		remarks: DF.SmallText | None
 		rejection_reason: DF.SmallText | None
+		revision_reason: DF.SmallText | None
 	# end: auto-generated types
 
 	def validate(self):
@@ -86,55 +88,28 @@ class NXGProjectBudget(Document):
 		if service.snapshot(old) != service.snapshot(self):
 			frappe.throw(_("This budget is {0}. Its lines cannot be changed. Revise it first.").format(old.status.lower()))
 
-	def _go(self, action, **kw):
-		service.check_role(action)
-		target = rules.next_status(self.status, action)
-		if not target:
-			frappe.throw(_("A {0} budget cannot do this").format(self.status.lower()))
-		self.status = target
-		for k, v in kw.items():
-			self.set(k, v)
-		self.flags.system_update = True
-		try:
-			self.save()
-		finally:
-			self.flags.system_update = False
-		return self.status
-
-	def submit_review(self):
-		if not self.lines:
-			frappe.throw(_("Add budget lines before sending the budget for review"))
-		return self._go("submit_review", prepared_by=frappe.session.user)
-
-	def send_approval(self):
-		if flt(self.total_budget) <= 0:
-			frappe.throw(_("The budget has no amount"))
-		return self._go("send_approval", checked_by=frappe.session.user)
-
-	def approve(self):
-		return self._go("approve", approved_by=frappe.session.user, rejection_reason=None)
-
-	def reject(self, reason=None):
-		if not (reason or "").strip():
-			frappe.throw(_("Give a reason for rejecting the budget"))
-		return self._go("reject", rejection_reason=reason)
-
-	def reopen(self):
-		return self._go("reopen")
-
-	def revise(self, reason=None):
-		if not (reason or "").strip():
-			frappe.throw(_("Give a reason for revising the budget"))
-		self.append("revisions", {"revision_no": flt(self.revision_no) + 1, "revised_by": frappe.session.user, "revised_on": frappe.utils.now_datetime(),
-								  "reason": reason, "total_before": self.total_budget})
-		self.revision_no = flt(self.revision_no) + 1
-		return self._go("revise", approved_by=None, checked_by=None)
-
-	def close_budget(self):
-		return self._go("close")
-
-	def cancel_budget(self):
-		return self._go("cancel")
+	def workflow_before(self, old, new):
+		"""The business rules of each state change; roles and the allowed moves belong to the budget workflow."""
+		if new == "Pending Review":
+			if not self.lines:
+				frappe.throw(_("Add budget lines before sending the budget for review"))
+			self.prepared_by = frappe.session.user
+		elif new == "Pending Approval":
+			if flt(self.total_budget) <= 0:
+				frappe.throw(_("The budget has no amount"))
+			self.checked_by = frappe.session.user
+		elif new == "Approved":
+			self.approved_by, self.rejection_reason = frappe.session.user, None
+		elif new == "Rejected":
+			if not (self.rejection_reason or "").strip():
+				frappe.throw(_("Give a reason for rejecting the budget"))
+		elif new == "Draft" and old == "Approved":
+			if not (self.revision_reason or "").strip():
+				frappe.throw(_("Give a reason for revising the budget"))
+			self.append("revisions", {"revision_no": flt(self.revision_no) + 1, "revised_by": frappe.session.user, "revised_on": frappe.utils.now_datetime(),
+									  "reason": self.revision_reason.strip(), "total_before": self.total_budget})
+			self.revision_no = flt(self.revision_no) + 1
+			self.approved_by = self.checked_by = self.revision_reason = None
 
 	def update_from_boq(self):
 		changes = service.update_from_boq(self)

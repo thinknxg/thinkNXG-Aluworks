@@ -32,7 +32,7 @@ class TestNXGEstimate(IntegrationTestCase):
 		).insert().name
 
 	def _approved(self, opening, **kw):
-		from thinknxg_aluworks.api.configurator import approve_configuration
+		from thinknxg_aluworks.workflows.service import apply as workflow
 
 		values = {
 			"doctype": "NXG Product Configuration", "project_opening": opening, "product_system": "SAMPLE Aluminium Sliding Window",
@@ -40,7 +40,7 @@ class TestNXGEstimate(IntegrationTestCase):
 		}
 		values.update(kw)
 		cfg = frappe.get_doc(values).insert()
-		approve_configuration(cfg.name)
+		workflow("NXG Product Configuration", cfg.name, "Approve")
 		return cfg.name
 
 	def _estimate(self, **kw):
@@ -129,7 +129,7 @@ class TestNXGEstimate(IntegrationTestCase):
 		self.assertEqual(three.version, 2)
 
 	def test_missing_rates_keep_the_estimate_in_draft(self):
-		from thinknxg_aluworks.api.estimation import approve_estimate
+		from thinknxg_aluworks.workflows.service import apply as workflow
 
 		sheet = self._sheet([]).insert()
 		sheet.rates = []
@@ -141,7 +141,7 @@ class TestNXGEstimate(IntegrationTestCase):
 		self.assertEqual(est.status, "Draft")
 		self.assertGreater(est.unpriced_count, 0)
 		self.assertTrue(est.warnings)
-		self.assertRaises(frappe.ValidationError, approve_estimate, est.name)
+		self.assertRaises(frappe.ValidationError, workflow, "NXG Estimate", est.name, "Approve")
 
 	def test_opening_without_approved_configuration_is_unpriced(self):
 		self._opening("W2", 1000, 1000)
@@ -150,10 +150,11 @@ class TestNXGEstimate(IntegrationTestCase):
 		self.assertTrue(any(i.remarks == "No approved configuration" for i in est.items))
 
 	def test_approve_locks_supersedes_and_links_enquiry(self):
-		from thinknxg_aluworks.api.estimation import approve_estimate, new_version
+		from thinknxg_aluworks.api.estimation import new_version
+		from thinknxg_aluworks.workflows.service import apply as workflow
 
 		first = self._estimate()
-		approve_estimate(first.name)
+		workflow("NXG Estimate", first.name, "Approve")
 		self.assertEqual(frappe.db.get_value("NXG Enquiry", self.enquiry, "active_estimate"), first.name)
 		locked = frappe.get_doc("NXG Estimate", first.name)
 		locked.notes = "change"
@@ -161,20 +162,20 @@ class TestNXGEstimate(IntegrationTestCase):
 		second = new_version(first.name)
 		second.insert()
 		self.assertEqual(second.version, 2)
-		approve_estimate(second.name)
+		workflow("NXG Estimate", second.name, "Approve")
 		self.assertEqual(frappe.db.get_value("NXG Estimate", first.name, "status"), "Superseded")
 		self.assertEqual(frappe.db.get_value("NXG Enquiry", self.enquiry, "active_estimate"), second.name)
 
 	def test_approval_refused_when_configuration_changed(self):
-		from thinknxg_aluworks.api.estimation import approve_estimate
+		from thinknxg_aluworks.workflows.service import apply as workflow
 
 		est = self._estimate()
 		self._approved(self.opening)
-		self.assertRaises(frappe.ValidationError, approve_estimate, est.name)
+		self.assertRaises(frappe.ValidationError, workflow, "NXG Estimate", est.name, "Approve")
 		est.reload()
 		est.save()
 		self.assertNotEqual(est.items[0].configuration, self.config)
-		approve_estimate(est.name)
+		workflow("NXG Estimate", est.name, "Approve")
 
 	def test_overhead_and_margin_can_be_overridden(self):
 		base = self._estimate()
@@ -332,14 +333,19 @@ class TestNXGEstimate(IntegrationTestCase):
 		self.assertEqual(after.version, before.version + 1)
 
 	def test_estimate_workflow_submit_reject_and_revise(self):
-		from thinknxg_aluworks.api.estimation import new_version, reject_estimate, submit_estimate
+		from thinknxg_aluworks.api.estimation import new_version
+		from thinknxg_aluworks.workflows.service import apply as workflow
 
 		est = self._estimate()
-		self.assertEqual(submit_estimate(est.name), "Submitted")
+		self.assertEqual(workflow("NXG Estimate", est.name, "Submit for Approval"), "Submitted")
 		locked = frappe.get_doc("NXG Estimate", est.name)
+		locked.notes = "edited while waiting for approval"
 		self.assertRaises(frappe.ValidationError, locked.save)
-		self.assertRaises(frappe.ValidationError, reject_estimate, est.name, "  ")
-		self.assertEqual(reject_estimate(est.name, "Rates are out of date"), "Rejected")
+		self.assertRaises(frappe.ValidationError, workflow, "NXG Estimate", est.name, "Reject")  # a reason is needed first
+		locked = frappe.get_doc("NXG Estimate", est.name)
+		locked.rejection_reason = "Rates are out of date"
+		locked.save()  # only the approval tracking may change on a locked estimate
+		self.assertEqual(workflow("NXG Estimate", est.name, "Reject"), "Rejected")
 		rejected = frappe.get_doc("NXG Estimate", est.name)
 		self.assertEqual((rejected.rejected_by, rejected.rejection_reason), (frappe.session.user, "Rates are out of date"))
 		draft = new_version(est.name, "Refreshed rates")
@@ -350,24 +356,25 @@ class TestNXGEstimate(IntegrationTestCase):
 		self.assertEqual(frappe.db.get_value("NXG Estimate", est.name, "status"), "Rejected")
 
 	def test_a_revision_never_changes_the_approved_estimate(self):
-		from thinknxg_aluworks.api.estimation import approve_estimate, new_version
+		from thinknxg_aluworks.api.estimation import new_version
+		from thinknxg_aluworks.workflows.service import apply as workflow
 
 		est = self._estimate()
-		approve_estimate(est.name)
+		workflow("NXG Estimate", est.name, "Approve")
 		approved_total = frappe.db.get_value("NXG Estimate", est.name, "total_selling")
 		revised = new_version(est.name, "Bigger scope")
 		revised.insert()
 		again = frappe.get_doc("NXG Estimate", est.name)
 		self.assertEqual((again.status, again.total_selling), ("Approved", approved_total))
-		approve_estimate(revised.name)
+		workflow("NXG Estimate", revised.name, "Approve")
 		self.assertEqual(frappe.db.get_value("NXG Estimate", est.name, "status"), "Superseded")
 		self.assertEqual(frappe.db.get_value("NXG Estimate", est.name, "total_selling"), approved_total)
 
 	def test_approved_estimate_keeps_its_figures_when_a_newer_sheet_exists(self):
-		from thinknxg_aluworks.api.estimation import approve_estimate
+		from thinknxg_aluworks.workflows.service import apply as workflow
 
 		est = self._estimate()
-		approve_estimate(est.name)
+		workflow("NXG Estimate", est.name, "Approve")
 		before = frappe.db.get_value("NXG Estimate", est.name, ["total_selling", "total_material", "cost_sheet"], as_dict=True)
 		self._full_sheet()
 		after = frappe.db.get_value("NXG Estimate", est.name, ["total_selling", "total_material", "cost_sheet"], as_dict=True)
@@ -421,10 +428,10 @@ class TestNXGEstimate(IntegrationTestCase):
 		self.assertRaises(frappe.ValidationError, breakdown, {})
 
 	def test_quotation_total_matches_the_approved_estimate(self):
-		from thinknxg_aluworks.api.estimation import approve_estimate
+		from thinknxg_aluworks.workflows.service import apply as workflow
 
 		est = self._estimate()
-		approve_estimate(est.name)
+		workflow("NXG Estimate", est.name, "Approve")
 		q = frappe.get_doc({"doctype": "NXG Quotation", "enquiry": self.enquiry, "estimate": est.name, "customer_name": "_Test Est"}).insert()
 		self.assertAlmostEqual(q.total_list, est.total_selling, delta=0.05)
 		self.assertAlmostEqual(q.total_cost, est.total_cost, delta=0.05)

@@ -10,7 +10,7 @@ class TestNXGProjectBOQ(IntegrationTestCase):
 		frappe.db.rollback()
 
 	def setUp(self):
-		from thinknxg_aluworks.api.estimation import approve_estimate
+		from thinknxg_aluworks.workflows.service import apply as workflow
 		from thinknxg_aluworks.setup.sample_data import load_sample_masters
 
 		load_sample_masters()
@@ -28,15 +28,15 @@ class TestNXGProjectBOQ(IntegrationTestCase):
 			{"doctype": "NXG Project Opening", "enquiry": self.enquiry, "opening_ref": "W1", "floor": "1", "product_category": "Window",
 			 "width_mm": 1800, "height_mm": 1200, "quantity": 2}
 		).insert().name
-		from thinknxg_aluworks.api.configurator import approve_configuration
+		from thinknxg_aluworks.workflows.service import apply as workflow
 
 		cfg = frappe.get_doc(
 			{"doctype": "NXG Product Configuration", "project_opening": opening, "product_system": "SAMPLE Aluminium Sliding Window",
 			 "product_series": "SAMPLE Aluminium Sliding Window-S1", "layout_template": "2 Panel Sliding", "glass_specification": "SAMPLE 6mm Clear"}
 		).insert()
-		approve_configuration(cfg.name)
+		workflow("NXG Product Configuration", cfg.name, "Approve")
 		self.estimate = frappe.get_doc({"doctype": "NXG Estimate", "enquiry": self.enquiry, "cost_sheet": sheet}).insert()
-		approve_estimate(self.estimate.name)
+		workflow("NXG Estimate", self.estimate.name, "Approve")
 		if not frappe.db.exists("Price List", {"selling": 1, "enabled": 1, "currency": self.currency}):
 			frappe.get_doc({"doctype": "Price List", "price_list_name": "_Test NXG Selling", "currency": self.currency, "selling": 1, "enabled": 1}).insert()
 
@@ -265,19 +265,25 @@ class TestNXGProjectBOQ(IntegrationTestCase):
 		for row in boq.items:
 			row.rate = 10
 		boq.save()
-		boq.submit_review()
-		boq.send_approval()
-		boq.approve()
+		self._do(boq, "Send for Review")
+		self._do(boq, "Send for Approval")
+		self._do(boq, "Approve")
 		boq.reload()
 		return req, boq
 
 	def _as(self, roles):
-		"""Act as someone holding exactly these roles (the role check reads service.user_roles)."""
-		from unittest import mock
+		"""Act as a real user holding exactly these roles; the workflow reads the roles of the signed-in user."""
+		from thinknxg_aluworks.tests.wf_support import act_as
 
-		patcher = mock.patch("thinknxg_aluworks.boq.service.user_roles", return_value=list(roles))
-		patcher.start()
-		self.addCleanup(patcher.stop)
+		act_as(self, *roles)
+
+	def _do(self, doc, action, **values):
+		"""Take a workflow action as the signed-in user (values such as a reason are saved first), then reload the document."""
+		from thinknxg_aluworks.workflows.service import apply
+
+		apply(doc.doctype, doc.name, action, **values)
+		doc.reload()
+		return doc.status
 
 	def tearDown(self):
 		frappe.db.rollback()
@@ -285,15 +291,15 @@ class TestNXGProjectBOQ(IntegrationTestCase):
 	def test_workflow_runs_in_order_and_records_people(self):
 		req = self._planned()
 		boq = self._boq(req)
-		self.assertRaises(frappe.ValidationError, boq.approve)
-		boq.submit_review()
+		self.assertRaises(frappe.ValidationError, self._do, boq, "Approve")
+		self._do(boq, "Send for Review")
 		self.assertEqual(boq.status, "Pending Review")
-		self.assertRaises(frappe.ValidationError, boq.send_approval)  # nothing is priced yet, unless the items carry a rate
+		self.assertRaises(frappe.ValidationError, self._do, boq, "Send for Approval")  # nothing is priced yet, unless the items carry a rate
 		for row in boq.items:
 			row.rate = 5
 		boq.save()
-		boq.send_approval()
-		boq.approve()
+		self._do(boq, "Send for Approval")
+		self._do(boq, "Approve")
 		self.assertEqual(boq.status, "Approved")
 		self.assertEqual(boq.approved_by, "Administrator")
 
@@ -305,16 +311,16 @@ class TestNXGProjectBOQ(IntegrationTestCase):
 		boq.save()
 		boq.reload()
 		self.assertGreater(boq.unpriced_items, 0)
-		boq.submit_review()
-		self.assertRaises(frappe.ValidationError, boq.send_approval)
+		self._do(boq, "Send for Review")
+		self.assertRaises(frappe.ValidationError, self._do, boq, "Send for Approval")
 
 	def test_rows_are_frozen_after_review_and_revise_reopens_them(self):
 		req, boq = self._approved()
 		boq.items[0].additional_qty = 5
 		self.assertRaises(frappe.ValidationError, boq.save)
 		boq.reload()
-		self.assertRaises(frappe.ValidationError, boq.revise)  # a reason is needed
-		boq.revise("Client added a window")
+		self.assertRaises(frappe.ValidationError, self._do, boq, "Revise")  # a reason is needed
+		self._do(boq, "Revise", revision_reason="Client added a window")
 		self.assertEqual(boq.status, "Draft")
 		self.assertEqual(boq.revision_no, 1)
 		self.assertEqual(len(boq.revisions), 1)
@@ -324,11 +330,11 @@ class TestNXGProjectBOQ(IntegrationTestCase):
 	def test_reject_needs_a_reason_and_reopens(self):
 		req = self._planned()
 		boq = self._boq(req)
-		boq.submit_review()
-		self.assertRaises(frappe.ValidationError, boq.reject)
-		boq.reject("Quantities look high")
+		self._do(boq, "Send for Review")
+		self.assertRaises(frappe.ValidationError, self._do, boq, "Reject")
+		self._do(boq, "Reject", rejection_reason="Quantities look high")
 		self.assertEqual(boq.status, "Rejected")
-		boq.reopen()
+		self._do(boq, "Reopen")
 		self.assertEqual(boq.status, "Draft")
 
 	def test_a_designer_cannot_approve_and_a_purchase_manager_is_limited(self):
@@ -337,16 +343,31 @@ class TestNXGProjectBOQ(IntegrationTestCase):
 		for row in boq.items:
 			row.rate = 10
 		boq.save()
-		boq.submit_review()
-		boq.send_approval()
+		self._do(boq, "Send for Review")
+		self._do(boq, "Send for Approval")
 		boq.reload()
 		self._as(["Design Engineer"])
-		self.assertRaises(frappe.ValidationError, boq.approve)
+		self.assertRaises(frappe.ValidationError, self._do, boq, "Approve")
 		self._as(["Purchase Manager"])
-		self.assertRaises(frappe.ValidationError, boq.approve)  # no limit set
+		self.assertRaises(frappe.ValidationError, self._do, boq, "Approve")  # no limit set
 		frappe.db.set_single_value("NXG Aluworks Settings", "boq_purchase_approval_limit", boq.total_amount + 1)
-		boq.approve()
+		self._do(boq, "Approve")
 		self.assertEqual(boq.status, "Approved")
+
+	def test_every_approval_has_an_active_native_workflow(self):
+		from thinknxg_aluworks.workflows import definitions
+
+		for doctype in definitions.WORKFLOWS:
+			name = frappe.db.get_value("Workflow", {"document_type": doctype, "is_active": 1}, "name")
+			self.assertTrue(name, doctype)
+			self.assertEqual(frappe.db.get_value("Workflow", name, "workflow_state_field"), "status")
+			self.assertEqual(frappe.db.get_value("Workflow", name, "send_email_alert"), 0)
+
+	def test_the_state_changes_are_recorded_as_workflow_comments_and_people(self):
+		req, boq = self._approved()
+		comments = frappe.get_all("Comment", filters={"reference_doctype": "NXG Project BOQ", "reference_name": boq.name, "comment_type": "Workflow"}, pluck="content")
+		self.assertGreaterEqual(len(comments), 3)
+		self.assertTrue(boq.prepared_by and boq.checked_by and boq.approved_by)
 
 	def test_material_request_is_created_from_an_approved_boq_only(self):
 		req, boq = self._approved()
@@ -406,12 +427,12 @@ class TestNXGProjectBOQ(IntegrationTestCase):
 		req, boq = self._approved()
 		boq.create_material_request()
 		boq.reload()
-		self.assertRaises(frappe.ValidationError, boq.cancel_boq)
-		self.assertRaises(frappe.ValidationError, boq.revise, "why")
+		self.assertRaises(frappe.ValidationError, self._do, boq, "Cancel")
+		self.assertRaises(frappe.ValidationError, self._do, boq, "Revise", revision_reason="why")
 
 	def test_cancelling_frees_the_requirement_for_another_boq(self):
 		req, boq = self._approved()
-		boq.cancel_boq()
+		self._do(boq, "Cancel")
 		self.assertEqual(boq.status, "Cancelled")
 		from thinknxg_aluworks.boq import service
 
@@ -425,11 +446,16 @@ class TestNXGProjectBOQ(IntegrationTestCase):
 		return frappe.get_doc("NXG Project Budget", create_budget_from_boq(boq.name)), boq
 
 	def _budget_as(self, roles):
-		from unittest import mock
+		from thinknxg_aluworks.tests.wf_support import act_as
 
-		patcher = mock.patch("thinknxg_aluworks.budget.service.user_roles", return_value=list(roles))
-		patcher.start()
-		self.addCleanup(patcher.stop)
+		act_as(self, *roles)
+
+	def _do(self, doc, action, **values):
+		from thinknxg_aluworks.workflows.service import apply
+
+		apply(doc.doctype, doc.name, action, **values)
+		doc.reload()
+		return doc.status
 
 	def test_budget_is_built_from_the_approved_boq(self):
 		budget, boq = self._budget()
@@ -480,29 +506,29 @@ class TestNXGProjectBOQ(IntegrationTestCase):
 	def test_budget_workflow_roles(self):
 		budget, _boq = self._budget()
 		self._budget_as(["Project Manager"])
-		budget.submit_review()
-		self.assertRaises(frappe.ValidationError, budget.send_approval)  # a Project Manager does not send it on
+		self._do(budget, "Send for Review")
+		self.assertRaises(frappe.ValidationError, self._do, budget, "Send for Approval")  # a Project Manager does not send it on
 		self._budget_as(["Accounts User"])
-		budget.send_approval()
-		self.assertRaises(frappe.ValidationError, budget.approve)
+		self._do(budget, "Send for Approval")
+		self.assertRaises(frappe.ValidationError, self._do, budget, "Approve")
 		self._budget_as(["Design Engineer"])
-		self.assertRaises(frappe.ValidationError, budget.approve)
+		self.assertRaises((frappe.ValidationError, frappe.PermissionError), self._do, budget, "Approve")  # no access to budgets at all
 		self._budget_as(["Management User"])
-		budget.approve()
+		self._do(budget, "Approve")
 		self.assertEqual(budget.status, "Approved")
-		self.assertEqual(budget.approved_by, "Administrator")
+		self.assertEqual(budget.approved_by, frappe.session.user)
 
 	def test_budget_lines_freeze_and_revise_logs_the_change(self):
 		budget, _boq = self._budget()
-		budget.submit_review()
-		budget.send_approval()
-		budget.approve()
+		self._do(budget, "Send for Review")
+		self._do(budget, "Send for Approval")
+		self._do(budget, "Approve")
 		budget.lines[0].budget_amount = budget.lines[0].budget_amount + 1
 		self.assertRaises(frappe.ValidationError, budget.save)
 		budget.reload()
-		self.assertRaises(frappe.ValidationError, budget.revise)
+		self.assertRaises(frappe.ValidationError, self._do, budget, "Revise")
 		before = budget.total_budget
-		budget.revise("Client added a window")
+		self._do(budget, "Revise", revision_reason="Client added a window")
 		self.assertEqual((budget.status, budget.revision_no, len(budget.revisions)), ("Draft", 1, 1))
 		self.assertEqual(budget.revisions[0].total_before, before)
 		budget.lines[0].budget_amount = budget.lines[0].budget_amount + 1
@@ -550,18 +576,18 @@ class TestNXGProjectBOQ(IntegrationTestCase):
 		from thinknxg_aluworks.api.budget import create_budget_from_boq
 
 		budget, boq = self._budget()
-		budget.submit_review()
-		budget.send_approval()
-		budget.approve()
-		budget.close_budget()
+		self._do(budget, "Send for Review")
+		self._do(budget, "Send for Approval")
+		self._do(budget, "Approve")
+		self._do(budget, "Close")
 		self.assertEqual(budget.status, "Closed")
 		self.assertTrue(create_budget_from_boq(boq.name))
 
 	def _approved_budget(self, action="Warn"):
 		budget, boq = self._budget()
-		budget.submit_review()
-		budget.send_approval()
-		budget.approve()
+		self._do(budget, "Send for Review")
+		self._do(budget, "Send for Approval")
+		self._do(budget, "Approve")
 		frappe.db.set_value("NXG Project Budget", budget.name, "over_budget_action", action)
 		budget.reload()
 		return budget, boq
@@ -655,9 +681,9 @@ class TestNXGProjectBOQ(IntegrationTestCase):
 		if not [l for l in budget.lines if l.budget_head == "Installation"]:
 			budget.append("lines", {"budget_head": "Installation", "description": "Installation", "budget_amount": 1000, "source": "Manual"})
 			budget.save()
-		budget.submit_review()
-		budget.send_approval()
-		budget.approve()
+		self._do(budget, "Send for Review")
+		self._do(budget, "Send for Approval")
+		self._do(budget, "Approve")
 		gl = frappe.new_doc("GL Entry")
 		gl.update({"account": account, "debit": 250, "credit": 0, "project": budget.project, "company": boq.company, "posting_date": frappe.utils.today(), "is_cancelled": 0})
 		gl.db_insert()
@@ -887,19 +913,25 @@ class TestNXGProjectBOQ(IntegrationTestCase):
 		self.assertTrue(chart["data"]["labels"])
 
 	def _brev_as(self, roles):
-		from unittest import mock
+		from thinknxg_aluworks.tests.wf_support import act_as
 
-		patcher = mock.patch("thinknxg_aluworks.boq.revision_service.user_roles", return_value=list(roles))
-		patcher.start()
-		self.addCleanup(patcher.stop)
+		act_as(self, *roles)
+
+	def _do(self, doc, action, **values):
+		from thinknxg_aluworks.workflows.service import apply
+
+		apply(doc.doctype, doc.name, action, **values)
+		doc.reload()
+		return doc.status
 
 	def _brev(self, boq, reason="Client changed the glazing"):
 		return frappe.get_doc({"doctype": "NXG BOQ Revision Request", "boq": boq.name, "reason": reason}).insert(ignore_permissions=True)
 
 	def _brev_apply(self, rev):
 		self._brev_as(["Management User"])
-		rev.submit_approval()
-		rev.approve()
+		self._do(rev, "Send for Approval")
+		self._do(rev, "Approve")
+		frappe.set_user("Administrator")
 		return rev
 
 	def test_a_new_revision_lists_every_boq_row_unchanged(self):
@@ -911,7 +943,7 @@ class TestNXGProjectBOQ(IntegrationTestCase):
 		self.assertAlmostEqual(rev.previous_total, boq.total_amount, places=2)
 		self.assertEqual(rev.net_variation, 0)
 		with self.assertRaises(frappe.ValidationError):
-			rev.submit_approval()  # nothing changed
+			self._do(rev, "Send for Approval")  # nothing changed
 
 	def test_changes_are_classified_and_priced_on_the_server(self):
 		req, boq = self._approved()
@@ -1028,9 +1060,9 @@ class TestNXGProjectBOQ(IntegrationTestCase):
 		rev.items[0].new_qty = rev.items[0].old_qty + 1
 		rev.save()
 		self._brev_as(["Project Manager"])
-		rev.submit_approval()
+		self._do(rev, "Send for Approval")
 		with self.assertRaises(frappe.ValidationError):
-			rev.approve()
+			self._do(rev, "Approve")
 		self.assertEqual(rev.status, "Pending Approval")
 
 	def test_a_pending_revision_cannot_be_edited_and_a_rejected_one_can_be_reopened(self):
@@ -1039,15 +1071,15 @@ class TestNXGProjectBOQ(IntegrationTestCase):
 		rev.items[0].new_qty = rev.items[0].old_qty + 1
 		rev.save()
 		self._brev_as(["Management User"])
-		rev.submit_approval()
+		self._do(rev, "Send for Approval")
 		rev.items[0].new_qty = rev.items[0].old_qty + 9
 		with self.assertRaises(frappe.ValidationError):
 			rev.save()
 		rev.reload()
 		with self.assertRaises(frappe.ValidationError):
-			rev.reject(" ")
-		rev.reject("Not agreed")
-		rev.reopen()
+			self._do(rev, "Reject", rejection_reason=" ")
+		self._do(rev, "Reject", rejection_reason="Not agreed")
+		self._do(rev, "Reopen")
 		self.assertEqual(rev.status, "Draft")
 
 	def test_a_boq_that_changed_after_preparation_is_not_overwritten(self):
@@ -1056,10 +1088,10 @@ class TestNXGProjectBOQ(IntegrationTestCase):
 		rev.items[0].new_qty = rev.items[0].old_qty + 1
 		rev.save()
 		self._brev_as(["Management User"])
-		rev.submit_approval()
+		self._do(rev, "Send for Approval")
 		frappe.db.set_value("NXG BOQ Item", rev.items[0].boq_row, "rate", rev.items[0].old_rate + 50)
 		with self.assertRaises(frappe.ValidationError):
-			rev.approve()
+			self._do(rev, "Approve")
 		self.assertEqual(frappe.db.get_value("NXG BOQ Revision Request", rev.name, "status"), "Pending Approval")
 
 	def test_an_applied_revision_is_part_of_the_history(self):
@@ -1071,7 +1103,7 @@ class TestNXGProjectBOQ(IntegrationTestCase):
 		with self.assertRaises(frappe.ValidationError):
 			rev.delete()
 		with self.assertRaises(frappe.ValidationError):
-			rev.cancel_request()
+			self._do(rev, "Cancel")
 
 	def test_a_revision_books_its_changes_to_an_approved_project_revision(self):
 		req, boq = self._approved()
@@ -1187,19 +1219,25 @@ class TestNXGProjectBOQ(IntegrationTestCase):
 		self.assertTrue(summary)
 
 	def _bev_as(self, roles):
-		from unittest import mock
+		from thinknxg_aluworks.tests.wf_support import act_as
 
-		patcher = mock.patch("thinknxg_aluworks.budget.revision_service.user_roles", return_value=list(roles))
-		patcher.start()
-		self.addCleanup(patcher.stop)
+		act_as(self, *roles)
+
+	def _do(self, doc, action, **values):
+		from thinknxg_aluworks.workflows.service import apply
+
+		apply(doc.doctype, doc.name, action, **values)
+		doc.reload()
+		return doc.status
 
 	def _bev(self, budget, category="Price Escalation", reason="Supplier prices rose"):
 		return frappe.get_doc({"doctype": "NXG Budget Revision Request", "budget": budget.name, "reason": reason, "reason_category": category}).insert(ignore_permissions=True)
 
 	def _bev_apply(self, rev):
 		self._bev_as(["Management User"])
-		rev.submit_approval()
-		rev.approve()
+		self._do(rev, "Send for Approval")
+		self._do(rev, "Approve")
+		frappe.set_user("Administrator")
 		return rev
 
 	def test_a_budget_revision_lists_every_line_unchanged(self):
@@ -1210,7 +1248,7 @@ class TestNXGProjectBOQ(IntegrationTestCase):
 		self.assertTrue(all(r.change_type == "Unchanged" for r in rev.lines))
 		self.assertEqual((rev.revision_type, rev.net_change), ("No Change", 0))
 		with self.assertRaises(frappe.ValidationError):
-			rev.submit_approval()
+			self._do(rev, "Send for Approval")
 
 	def test_applying_a_revision_keeps_the_original_and_the_history(self):
 		budget, boq = self._approved_budget()
@@ -1270,10 +1308,10 @@ class TestNXGProjectBOQ(IntegrationTestCase):
 		rev.lines[0].revised_amount = rev.lines[0].current_amount + 10
 		rev.save()
 		self._bev_as(["Management User"])
-		rev.submit_approval()
+		self._do(rev, "Send for Approval")
 		frappe.db.set_value("NXG Budget Line", rev.lines[0].budget_line, "budget_amount", rev.lines[0].current_amount + 77)
 		with self.assertRaises(frappe.ValidationError):
-			rev.approve()
+			self._do(rev, "Approve")
 
 	def test_only_management_approves_and_one_revision_is_open(self):
 		budget, boq = self._approved_budget()
@@ -1283,9 +1321,9 @@ class TestNXGProjectBOQ(IntegrationTestCase):
 		rev.lines[0].revised_amount = rev.lines[0].current_amount + 1
 		rev.save()
 		self._bev_as(["Accounts User"])
-		rev.submit_approval()
+		self._do(rev, "Send for Approval")
 		with self.assertRaises(frappe.ValidationError):
-			rev.approve()
+			self._do(rev, "Approve")
 
 	def test_an_applied_revision_cannot_be_deleted_or_cancelled(self):
 		budget, boq = self._approved_budget()
@@ -1296,7 +1334,7 @@ class TestNXGProjectBOQ(IntegrationTestCase):
 		with self.assertRaises(frappe.ValidationError):
 			rev.delete()
 		with self.assertRaises(frappe.ValidationError):
-			rev.cancel_request()
+			self._do(rev, "Cancel")
 
 	def test_a_budget_revision_is_proposed_from_a_boq_revision_and_not_applied(self):
 		budget, boq = self._approved_budget()

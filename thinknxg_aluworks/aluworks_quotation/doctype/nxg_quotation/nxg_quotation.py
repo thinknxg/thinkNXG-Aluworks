@@ -10,6 +10,7 @@ from frappe.utils import add_days, cint, flt, getdate, now_datetime
 from thinknxg_aluworks.prospecting import service as prospecting
 from thinknxg_aluworks.quotation import pricing, service, vat
 from thinknxg_aluworks.utils.errors import throw_if_errors
+from thinknxg_aluworks.workflows import events
 
 
 class NXGQuotation(Document):
@@ -86,7 +87,7 @@ class NXGQuotation(Document):
 		self.sync_openings()
 		self.price()
 		self.apply_defaults()
-		if before and before.status in ("Pending Approval", "Approved"):
+		if before and before.status in ("Pending Approval", "Approved") and not events.is_state_change(self):
 			self.reset_approval()
 		if self.is_new():
 			last = frappe.db.sql("select max(version) from `tabNXG Quotation` where enquiry = %s", self.enquiry)[0][0]
@@ -182,20 +183,21 @@ class NXGQuotation(Document):
 			self.taxes_and_charges = service.default_tax_template(self.company)
 
 	def reset_approval(self):
-		self.status = "Draft"
+		"""Editing a quotation that was waiting for or had approval takes the approval away; it goes back to Draft after the save."""
+		self._derived_status = "Draft"
 		self.approved_by = self.approved_on = None
 
-	def request_approval(self):
-		if self.status != "Draft":
-			frappe.throw(_("Only a Draft quotation can be sent for approval"))
-		if not self.approval_required:
-			frappe.throw(_("This quotation is within the limits and needs no approval. Issue it."))
-		self.db_set("status", "Pending Approval")
+	def on_update(self):
+		events.set_derived(self, getattr(self, "_derived_status", None), ("Draft", "Pending Approval", "Approved"))
 
-	def approve(self):
-		if self.status != "Pending Approval":
-			frappe.throw(_("Only a quotation that is Pending Approval can be approved"))
-		self.db_set({"status": "Approved", "approved_by": frappe.session.user, "approved_on": now_datetime()})
+	def workflow_before(self, old, new):
+		"""The business rules of each state change; roles and the allowed moves belong to the quotation workflow."""
+		if new == "Pending Approval" and not self.approval_required:
+			frappe.throw(_("This quotation is within the limits and needs no approval. Issue it."))
+		elif new == "Approved":
+			self.approved_by, self.approved_on = frappe.session.user, now_datetime()
+		elif new == "Draft" and old == "Pending Approval":
+			self.approved_by = self.approved_on = None
 
 	def issue(self):
 		if self.status not in ("Draft", "Approved"):

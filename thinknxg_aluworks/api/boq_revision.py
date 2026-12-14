@@ -1,7 +1,7 @@
 import frappe
 from frappe import _
 
-_ACTIONS = ("submit_approval", "approve", "reject", "reopen", "cancel_request", "reload_rows")
+_ACTIONS = ("reload_rows")
 
 
 @frappe.whitelist()
@@ -16,10 +16,8 @@ def act(request, action, reason=None):
 	if action not in _ACTIONS:
 		frappe.throw(_("Unknown action"))
 	doc = frappe.get_doc("NXG BOQ Revision Request", request)
-	doc.check_permission("read")
-	doc.flags.ignore_permissions = True
-	method = getattr(doc, action)
-	return method(reason) if action == "reject" else method()
+	doc.check_permission("write")
+	return getattr(doc, action)()
 
 
 @frappe.whitelist()

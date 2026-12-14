@@ -4,21 +4,8 @@ EPS = 1e-6
 EDITABLE = ("Draft", "Pending Review")
 ACTIVE = ("Draft", "Pending Review", "Pending Approval", "Approved")
 PREPARE_ROLES = ("Project Manager", "Costing Manager", "Accounts User", "Management User")
-REVIEW_ROLES = ("Accounts User", "Management User")
-APPROVE_ROLES = ("Management User",)
 ALWAYS = ("thinkNXG Administrator", "System Manager")
 OTHER_MATERIALS = "Other materials"
-
-TRANSITIONS = {
-	"submit_review": (("Draft",), "Pending Review"),
-	"send_approval": (("Pending Review",), "Pending Approval"),
-	"approve": (("Pending Approval",), "Approved"),
-	"reject": (("Pending Review", "Pending Approval"), "Rejected"),
-	"reopen": (("Rejected",), "Draft"),
-	"revise": (("Approved",), "Draft"),
-	"close": (("Approved",), "Closed"),
-	"cancel": (("Draft", "Pending Review", "Pending Approval", "Approved", "Rejected"), "Cancelled"),
-}
 
 
 def _f(v):
@@ -28,24 +15,10 @@ def _f(v):
 		return 0.0
 
 
-def next_status(status, action):
-	allowed, target = TRANSITIONS.get(action, ((), None))
-	return target if status in allowed else None
-
-
-def may(action, roles):
+def may_prepare(roles):
+	"""Who may start a budget from a BOQ. Approval itself is the budget workflow, not a rule here."""
 	roles = set(roles)
-	if roles & set(ALWAYS):
-		return True
-	if action in ("submit_review", "reopen", "revise", "cancel", "close"):
-		return bool(roles & set(PREPARE_ROLES))
-	if action == "send_approval":
-		return bool(roles & set(REVIEW_ROLES))
-	if action == "approve":
-		return bool(roles & set(APPROVE_ROLES))
-	if action == "reject":
-		return bool(roles & set(REVIEW_ROLES))
-	return False
+	return bool(roles & set(ALWAYS)) or bool(roles & set(PREPARE_ROLES))
 
 
 def line_balance(budget, committed, actual):

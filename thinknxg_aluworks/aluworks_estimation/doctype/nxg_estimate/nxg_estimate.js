@@ -140,11 +140,11 @@ function nxg_mat_setup(frm) {
 }
 
 frappe.ui.form.on("NXG Estimate", {
+  before_workflow_action(frm) { return nxg_wf_reason(frm, { Reject: { field: "rejection_reason", label: "Why is the estimate rejected?" } }); },
   refresh(frm) {
     nxg_elev_setup(frm);
     nxg_mat_setup(frm);
     const locked = ["Submitted", "Approved", "Rejected", "Superseded"].includes(frm.doc.status);
-    const approver = frappe.user.has_role(["Costing Manager", "thinkNXG Administrator", "System Manager"]);
     frm.set_intro("");
     if (!frm.is_new()) {
       if (frm.doc.status === "Submitted") frm.set_intro(__("This estimate is waiting for approval and is locked."), "blue");
@@ -152,7 +152,6 @@ frappe.ui.form.on("NXG Estimate", {
       else if (locked) frm.set_intro(__("This estimate is {0} and locked. Use New Version to change it.", [frm.doc.status.toLowerCase()]), "blue");
       else if (frm.doc.unpriced_count) frm.set_intro(__("{0} lines have no rate, so this estimate stays in Draft and cannot be approved. See the warnings below.", [frm.doc.unpriced_count]), "orange");
       else if (frm.doc.status === "Costed") frm.set_intro(__("Every line is priced. Review the totals, then submit it for approval."), "green");
-      const call = (method, args) => frappe.call({ method, args: Object.assign({ estimate: frm.doc.name }, args || {}), freeze: true }).then(() => frm.reload_doc());
       if (frm.doc.status === "Approved" && !frm.is_dirty() && frappe.model.can_create("NXG Quotation")) {
         const open_quotation = (another) => frappe.call({
           method: "thinknxg_aluworks.api.quotation.create_quotation_from_estimate", args: { estimate: frm.doc.name, another: another ? 1 : 0 }, freeze: true,
@@ -167,17 +166,6 @@ frappe.ui.form.on("NXG Estimate", {
         });
         frm.add_custom_button(__("Create Quotation"), () => open_quotation(false)).addClass("btn-primary");
         frm.add_custom_button(__("Quotations"), () => frappe.set_route("List", "NXG Quotation", { estimate: frm.doc.name }), __("View"));
-      }
-      if (frm.doc.status === "Costed" && !frm.is_dirty()) {
-        frm.add_custom_button(__("Submit for Approval"), () => call("thinknxg_aluworks.api.estimation.submit_estimate"));
-        if (approver) frm.add_custom_button(__("Approve"), () => call("thinknxg_aluworks.api.estimation.approve_estimate")).addClass("btn-primary");
-      }
-      if (frm.doc.status === "Submitted" && approver) {
-        frm.add_custom_button(__("Approve"), () => call("thinknxg_aluworks.api.estimation.approve_estimate")).addClass("btn-primary");
-      }
-      if (["Costed", "Submitted"].includes(frm.doc.status) && approver && !frm.is_dirty()) {
-        frm.add_custom_button(__("Reject"), () => frappe.prompt([{ fieldname: "reason", label: __("Reason"), fieldtype: "Small Text", reqd: 1 }],
-          (v) => call("thinknxg_aluworks.api.estimation.reject_estimate", { reason: v.reason }), __("Reject Estimate"), __("Reject")), __("Actions"));
       }
       frm.add_custom_button(__("New Version"), () => frappe.prompt([{ fieldname: "reason", label: __("Reason for the new version"), fieldtype: "Small Text" }],
         (v) => frappe.call({ method: "thinknxg_aluworks.api.estimation.new_version", args: { estimate: frm.doc.name, reason: v.reason } })

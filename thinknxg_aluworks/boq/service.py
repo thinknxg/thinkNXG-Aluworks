@@ -226,11 +226,8 @@ def user_roles(user=None):
 	return frappe.get_roles(user or frappe.session.user)
 
 
-def check_role(action, doc):
-	limit = flt(frappe.db.get_single_value("NXG Aluworks Settings", "boq_purchase_approval_limit"))
-	if not rules.may(action, user_roles(), doc.total_amount, limit):
-		if action == "approve" and "Purchase Manager" in user_roles():
-			frappe.throw(_("This BOQ totals more than a Purchase Manager may approve. A Management User must approve it."))
+def check_create_request():
+	if not rules.may_create_request(user_roles()):
 		frappe.throw(_("You are not allowed to do this on a BOQ"))
 
 
@@ -341,7 +338,7 @@ def validate_material_request(doc, method=None):
 
 def create_material_request(doc):
 	"""One draft Material Request for the quantity of each row not yet on a live request. Returns its name, or None when nothing is left."""
-	check_role("create_mr", doc)
+	check_create_request()
 	frappe.db.get_value("NXG Project BOQ", doc.name, "name", for_update=True)  # serialise two clicks on the same BOQ
 	doc.reload()
 	if doc.status not in rules.MR_STATES or doc.status == "Completed":

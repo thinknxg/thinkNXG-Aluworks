@@ -1,11 +1,10 @@
-function nxg_pb_act(frm, action, reason) {
-  return frappe.call({ method: "thinknxg_aluworks.api.budget.act", args: { budget: frm.doc.name, action, reason }, freeze: true }).then(() => frm.reload_doc());
-}
-function nxg_pb_ask(frm, action, title) {
-  frappe.prompt({ fieldname: "reason", fieldtype: "Small Text", label: __("Reason"), reqd: 1 }, (v) => nxg_pb_act(frm, action, v.reason), title, __("Continue"));
-}
-
 frappe.ui.form.on("NXG Project Budget", {
+  before_workflow_action(frm) {
+    return nxg_wf_reason(frm, {
+      Reject: { field: "rejection_reason", label: "Why is the budget rejected?" },
+      Revise: { field: "revision_reason", label: "Why is the approved budget revised?" },
+    });
+  },
   setup(frm) {
     frm.set_query("project", () => ({ filters: frm.doc.company ? { company: frm.doc.company } : {} }));
     frm.set_query("budget_head", "lines", () => ({ filters: { disabled: 0 } }));
@@ -16,18 +15,6 @@ frappe.ui.form.on("NXG Project Budget", {
     const s = frm.doc.status;
     if (!["Draft", "Pending Review"].includes(s)) frm.set_intro(__("This budget is {0}.", [s.toLowerCase()]), "blue");
     if (frm.is_dirty()) return;
-    const step = (label, action) => frm.add_custom_button(label, () => nxg_pb_act(frm, action)).addClass("btn-primary");
-    if (s === "Draft") step(__("Send for Review"), "submit_review");
-    if (s === "Pending Review") { step(__("Send for Approval"), "send_approval"); frm.add_custom_button(__("Reject"), () => nxg_pb_ask(frm, "reject", __("Reject Budget")), __("Actions")); }
-    if (s === "Pending Approval") { step(__("Approve"), "approve"); frm.add_custom_button(__("Reject"), () => nxg_pb_ask(frm, "reject", __("Reject Budget")), __("Actions")); }
-    if (s === "Rejected") step(__("Reopen"), "reopen");
-    if (s === "Approved") {
-      frm.add_custom_button(__("Revise"), () => nxg_pb_ask(frm, "revise", __("Revise Budget")), __("Actions"));
-      frm.add_custom_button(__("Close Budget"), () => frappe.confirm(__("Close this budget? Costs are no longer monitored against it."), () => nxg_pb_act(frm, "close_budget")), __("Actions"));
-    }
-    if (["Draft", "Pending Review", "Pending Approval", "Approved", "Rejected"].includes(s)) {
-      frm.add_custom_button(__("Cancel Budget"), () => frappe.confirm(__("Cancel this budget?"), () => nxg_pb_act(frm, "cancel_budget")), __("Actions"));
-    }
     if (["Draft", "Pending Review"].includes(s) && frm.doc.boq) {
       frm.add_custom_button(__("Update from BOQ"), () => frappe.call({ method: "thinknxg_aluworks.api.budget.update_from_boq", args: { budget: frm.doc.name }, freeze: true }).then((r) => {
         const n = (r.message || []).length;

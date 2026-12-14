@@ -12,6 +12,7 @@ from frappe.utils import flt, getdate, now_datetime
 from thinknxg_aluworks.estimation import service
 from thinknxg_aluworks.utils.elevation import elevation_svg
 from thinknxg_aluworks.utils.errors import throw_if_errors
+from thinknxg_aluworks.workflows import events
 
 
 class NXGEstimate(Document):
@@ -76,6 +77,7 @@ class NXGEstimate(Document):
 	# end: auto-generated types
 
 	LOCKED = ("Submitted", "Approved", "Rejected", "Superseded")
+	TRACKING = ("approved_by", "approved_on", "submitted_by", "submitted_on", "rejected_by", "rejected_on", "rejection_reason")
 
 	def onload(self):
 		"""Elevation drawings of the configurations the openings use, drawn from the stored geometry so panel numbers and
@@ -115,7 +117,11 @@ class NXGEstimate(Document):
 	def validate(self):
 		before = self.get_doc_before_save()
 		if before and before.status in self.LOCKED:
-			frappe.throw(_("A {0} estimate is locked. Create a new version instead.").format(before.status.lower()))
+			if not events.only_changed(self, self.TRACKING):
+				frappe.throw(_("A {0} estimate is locked. Create a new version instead.").format(before.status.lower()))
+			return  # only the approval tracking or the state changed: nothing to calculate again
+		if events.is_state_change(self):
+			return  # a workflow action only moves the state; the estimate is not calculated again
 		self.check_enquiry()
 		self.check_cost_sheet()
 		self.apply_sheet_defaults(before)
@@ -195,7 +201,7 @@ class NXGEstimate(Document):
 		for key in self.TOTAL_KEYS:
 			self.set(key, result["totals"][key])
 		self.warnings = "\n".join(result["warnings"])
-		self.status = "Costed" if not result["unpriced_count"] else "Draft"
+		self._derived_status = "Costed" if not result["unpriced_count"] else "Draft"
 		self.inputs_snapshot = self.snapshot_json()
 
 	def snapshot_json(self):
@@ -217,31 +223,33 @@ class NXGEstimate(Document):
 			return _("The openings or their approved configurations changed after this estimate was calculated. Save the estimate to recalculate it.")
 		return None
 
-	def submit_for_approval(self):
-		if self.status != "Costed":
-			frappe.throw(_("Only a Costed estimate (every line priced) can be submitted for approval"))
-		reason = self.stale_reason()
-		if reason:
-			frappe.throw(reason)
-		self.db_set({"status": "Submitted", "submitted_by": frappe.session.user, "submitted_on": now_datetime()})
+	def on_update(self):
+		events.set_derived(self, getattr(self, "_derived_status", None), ("Draft", "Costed"))
 
-	def reject(self, reason):
-		if self.status not in ("Costed", "Submitted"):
-			frappe.throw(_("Only a Costed or Submitted estimate can be rejected"))
-		if not (reason or "").strip():
-			frappe.throw(_("Say why the estimate is rejected"))
-		self.db_set({"status": "Rejected", "rejected_by": frappe.session.user, "rejected_on": now_datetime(), "rejection_reason": reason.strip()})
+	def workflow_before(self, old, new):
+		if new == "Submitted":
+			reason = self.stale_reason()
+			if reason:
+				frappe.throw(reason)
+			self.submitted_by, self.submitted_on = frappe.session.user, now_datetime()
+		elif new == "Approved":
+			sheet = frappe.db.get_value("NXG Cost Sheet", self.cost_sheet, "docstatus")
+			if sheet != 1:
+				frappe.throw(_("Cost Sheet {0} is no longer submitted").format(self.cost_sheet))
+			reason = self.stale_reason()
+			if reason:
+				frappe.throw(reason)
+			self.approved_by, self.approved_on = frappe.session.user, now_datetime()
+		elif new == "Rejected":
+			if not (self.rejection_reason or "").strip():
+				frappe.throw(_("Say why the estimate is rejected"))
+			self.rejection_reason = self.rejection_reason.strip()
+			self.rejected_by, self.rejected_on = frappe.session.user, now_datetime()
 
-	def approve(self):
-		if self.status not in ("Costed", "Submitted"):
-			frappe.throw(_("Only a Costed estimate (every line priced) can be approved"))
-		sheet = frappe.db.get_value("NXG Cost Sheet", self.cost_sheet, "docstatus")
-		if sheet != 1:
-			frappe.throw(_("Cost Sheet {0} is no longer submitted").format(self.cost_sheet))
-		reason = self.stale_reason()
-		if reason:
-			frappe.throw(reason)
+	def workflow_after(self, old, new):
+		"""Approving an estimate supersedes the earlier approved one of the enquiry and makes this the enquiry's estimate."""
+		if new != "Approved":
+			return
 		for name in frappe.get_all("NXG Estimate", filters={"enquiry": self.enquiry, "status": "Approved", "name": ["!=", self.name]}, pluck="name"):
 			frappe.db.set_value("NXG Estimate", name, "status", "Superseded")
-		self.db_set({"status": "Approved", "approved_by": frappe.session.user, "approved_on": now_datetime()})
 		frappe.db.set_value("NXG Enquiry", self.enquiry, "active_estimate", self.name)

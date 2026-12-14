@@ -45,7 +45,7 @@ Exact rights per DocType: see `PERMISSIONS.md`.
 
 **Create the BOQ.** Plan the Material Requirement of the Sales Order, then press **Create BOQ** on it (or **Get Materials** inside a BOQ). Only the shortage not yet requested is fetched. Add extra items or an **Additional Qty** for wastage and spares. Rates come from the Item (last purchase, valuation, buying price, cost sheet); a rate you type is kept and marked Manual. **Refresh Shortage** shows what changed in the requirements and applies only the lines you tick.
 
-**Approve.** Send for Review, then for Approval; a Management User approves (a Purchase Manager can approve small BOQs up to the limit in Aluworks Settings). Every item needs a rate. Rows freeze after review; use **Revise** with a reason to change an approved BOQ.
+**Approve.** Send for Review, then for Approval; a Management User approves (a Purchase Manager can approve small BOQs up to the limit in Aluworks Settings). Every item needs a rate. Rows freeze after review; use **Revise** with a reason to change an approved BOQ. Approval buttons are standard Workflow actions in the form toolbar (see APPROVAL_WORKFLOWS.md); Reject and Revise ask for a reason first.
 
 **Buy.** On an approved BOQ press **Create Material Request**. A second click makes nothing; a cancelled request gives its quantity back. The BOQ shows requested, ordered and received quantities per row and moves to Material Request Created, Partially Procured and Completed by itself.
 

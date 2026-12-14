@@ -3,39 +3,13 @@
 EPS = 0.005
 EDITABLE = ("Draft", "Rejected")
 OPEN = ("Draft", "Pending Approval")
-PREPARE_ROLES = ("Project Manager", "Costing Manager", "Accounts User", "Management User")
-APPROVE_ROLES = ("Management User",)
-ALWAYS = ("thinkNXG Administrator", "System Manager")
 REASONS = ("Client Variation", "Design Change", "Scope Addition", "Scope Omission", "Price Escalation", "Reallocation", "Contingency Release", "Other")
-
-TRANSITIONS = {
-	"submit_approval": (("Draft",), "Pending Approval"),
-	"approve": (("Pending Approval",), "Applied"),
-	"reject": (("Pending Approval",), "Rejected"),
-	"reopen": (("Rejected",), "Draft"),
-	"cancel": (("Draft", "Pending Approval", "Rejected"), "Cancelled"),
-}
-
 
 def _f(v):
 	try:
 		return float(v or 0)
 	except (TypeError, ValueError):
 		return 0.0
-
-
-def next_status(status, action):
-	allowed, target = TRANSITIONS.get(action, ((), None))
-	return target if status in allowed else None
-
-
-def may(action, roles):
-	roles = set(roles)
-	if roles & set(ALWAYS):
-		return True
-	if action in ("approve", "reject"):
-		return bool(roles & set(APPROVE_ROLES))
-	return bool(roles & set(PREPARE_ROLES))
 
 
 def line_figures(current, revised, is_new=False):

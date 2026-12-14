@@ -12,8 +12,8 @@ def user_roles(user=None):
 	return frappe.get_roles(user or frappe.session.user)
 
 
-def check_role(action):
-	if not rules.may(action, user_roles()):
+def check_prepare():
+	if not rules.may_prepare(user_roles()):
 		frappe.throw(_("You are not allowed to do this on a budget"))
 
 
@@ -61,7 +61,7 @@ def _estimate_rows(boq):
 
 def create_from_boq(boq):
 	"""A Draft budget for the project of an approved BOQ, one Materials line per item group."""
-	check_role("submit_review")
+	check_prepare()
 	doc = frappe.get_doc("NXG Project BOQ", boq)
 	if doc.status not in boq_rules.MR_STATES:
 		frappe.throw(_("{0} is {1}. A budget is built from an approved BOQ.").format(boq, doc.status.lower()))

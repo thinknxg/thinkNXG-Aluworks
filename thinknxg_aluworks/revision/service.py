@@ -18,11 +18,6 @@ def user_roles(user=None):
 	return frappe.get_roles(user or frappe.session.user)
 
 
-def check_role(action):
-	if not rules.may(action, user_roles()):
-		frappe.throw(_("You are not allowed to do this on a Project Revision"))
-
-
 def lock_project(project):
 	"""Serialise revision creation per project, so two users cannot take the same number."""
 	frappe.db.sql("select name from `tabProject` where name = %s for update", project)

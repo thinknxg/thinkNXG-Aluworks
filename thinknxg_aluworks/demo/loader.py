@@ -13,6 +13,8 @@ from datetime import timedelta
 import frappe
 from frappe.utils import flt
 
+from thinknxg_aluworks.workflows.service import apply as workflow
+
 from . import data as D
 from . import masters as M
 from .clock import set_time, simulated_clock
@@ -120,8 +122,6 @@ class Runner:
 		s["openings"] = {key: numbers[number] for key, number in s["refmap"].items()}
 
 	def configure(self, pkey, p):
-		from thinknxg_aluworks.api.configurator import approve_configuration
-
 		s = self.S(pkey)
 		for o in p["openings"]:
 			ref, bld, floor, room, cat, sk, layout, w, h, qty, glass, fin, *_ = o
@@ -130,7 +130,7 @@ class Runner:
 				"layout_template": layout, "colour_finish": D.FINISHES[fin][0], "glass_specification": glass,
 			})
 			doc.insert()
-			approve_configuration(doc.name)
+			workflow("NXG Product Configuration", doc.name, "Approve")
 			s["configs"][ref] = doc.name
 			if pkey == "P1" and ref == p["openings"][0][0]:
 				from thinknxg_aluworks.api.configurator import save_template
@@ -146,9 +146,7 @@ class Runner:
 		frappe.db.set_value("NXG Enquiry", s["enquiry"], "status", "Estimation")
 
 	def approve_estimate(self, pkey, p):
-		from thinknxg_aluworks.api.estimation import approve_estimate
-
-		approve_estimate(self.S(pkey)["estimate"])
+		workflow("NXG Estimate", self.S(pkey)["estimate"], "Approve")
 
 	def quote(self, pkey, p):
 		s = self.S(pkey)
@@ -162,14 +160,10 @@ class Runner:
 		s["quotation"] = doc.name
 
 	def request_approval(self, pkey, p):
-		from thinknxg_aluworks.api.quotation import request_approval
-
-		request_approval(self.S(pkey)["quotation"])
+		workflow("NXG Quotation", self.S(pkey)["quotation"], "Request Approval")
 
 	def approve_quote(self, pkey, p):
-		from thinknxg_aluworks.api.quotation import approve_quotation
-
-		approve_quotation(self.S(pkey)["quotation"])
+		workflow("NXG Quotation", self.S(pkey)["quotation"], "Approve")
 
 	def issue(self, pkey, p):
 		from thinknxg_aluworks.api.quotation import issue_quotation
@@ -260,19 +254,19 @@ class Runner:
 		if not s.get("short"):
 			return
 		s["boq"] = api.create_boq_from_requirement(s["req"])
-		api.act(s["boq"], "submit_review")
+		workflow("NXG Project BOQ", s["boq"], "Send for Review")
 
 	def boq_review(self, pkey, p):
 		from thinknxg_aluworks.api import boq as api
 
 		if self.S(pkey).get("boq"):
-			api.act(self.S(pkey)["boq"], "send_approval")
+			workflow("NXG Project BOQ", self.S(pkey)["boq"], "Send for Approval")
 
 	def boq_approve(self, pkey, p):
 		from thinknxg_aluworks.api import boq as api
 
 		if self.S(pkey).get("boq"):
-			api.act(self.S(pkey)["boq"], "approve")
+			workflow("NXG Project BOQ", self.S(pkey)["boq"], "Approve")
 
 	def boq_request(self, pkey, p):
 		from thinknxg_aluworks.api import boq as api
@@ -292,19 +286,19 @@ class Runner:
 			s["budget"] = api.create_budget_from_boq(s["boq"])
 			if isinstance(s["budget"], dict):
 				s["budget"] = s["budget"].get("name") or s["budget"].get("budget")
-			api.act(s["budget"], "submit_review")
+			workflow("NXG Project Budget", s["budget"], "Send for Review")
 
 	def budget_review(self, pkey, p):
 		from thinknxg_aluworks.api import budget as api
 
 		if self.S(pkey).get("budget"):
-			api.act(self.S(pkey)["budget"], "send_approval")
+			workflow("NXG Project Budget", self.S(pkey)["budget"], "Send for Approval")
 
 	def budget_approve(self, pkey, p):
 		from thinknxg_aluworks.api import budget as api
 
 		if self.S(pkey).get("budget"):
-			api.act(self.S(pkey)["budget"], "approve")
+			workflow("NXG Project Budget", self.S(pkey)["budget"], "Approve")
 
 	def budget_refresh(self, pkey, p):
 		from thinknxg_aluworks.api import budget as api
@@ -531,13 +525,13 @@ class Runner:
 		doc = frappe.get_doc({"doctype": "NXG Project Revision", "project": project, "revision_type": "Client Variation",
 							  "reason": "Client asked for extra fixed panels on the lower floor.", "summary": "Additional glazed panels."}).insert()
 		s["project_revision"] = doc.name
-		api.act(doc.name, "submit_approval")
+		workflow("NXG Project Revision", doc.name, "Send for Approval")
 
 	def revision_scope_approve(self, pkey, p):
 		from thinknxg_aluworks.api import revision as api
 
 		if self.S(pkey).get("project_revision"):
-			api.act(self.S(pkey)["project_revision"], "approve")
+			workflow("NXG Project Revision", self.S(pkey)["project_revision"], "Approve")
 
 	def revision_boq(self, pkey, p):
 		"""The design engineer raises the quantity of the first BOQ row under the approved revision."""
@@ -553,13 +547,13 @@ class Runner:
 		row.new_qty = round(row.old_qty * 1.15, 2)
 		doc.save()
 		s["boq_revision"] = name
-		api.act(name, "submit_approval")
+		workflow("NXG BOQ Revision Request", name, "Send for Approval")
 
 	def revision_boq_approve(self, pkey, p):
 		from thinknxg_aluworks.api import boq_revision as api
 
 		if self.S(pkey).get("boq_revision"):
-			api.act(self.S(pkey)["boq_revision"], "approve")
+			workflow("NXG BOQ Revision Request", self.S(pkey)["boq_revision"], "Approve")
 
 	def revision_budget(self, pkey, p):
 		"""Accounts proposes the budget change the BOQ revision justifies."""
@@ -568,13 +562,13 @@ class Runner:
 		s = self.S(pkey)
 		if s.get("boq_revision"):
 			s["budget_revision"] = api.create_for_boq_revision(s["boq_revision"])
-			api.act(s["budget_revision"], "submit_approval")
+			workflow("NXG Budget Revision Request", s["budget_revision"], "Send for Approval")
 
 	def revision_budget_approve(self, pkey, p):
 		from thinknxg_aluworks.api import budget_revision as api
 
 		if self.S(pkey).get("budget_revision"):
-			api.act(self.S(pkey)["budget_revision"], "approve")
+			workflow("NXG Budget Revision Request", self.S(pkey)["budget_revision"], "Approve")
 
 	def revision_cost(self, pkey, p):
 		"""Site labour booked to the project, tagged with the Budget Head and the Project Revision, so the Project P&L has attributed figures."""
@@ -611,7 +605,7 @@ class Runner:
 		row = doc.items[min(1, len(doc.items) - 1)]
 		row.new_qty = round(row.old_qty * 1.1, 2)
 		doc.save()
-		api.act(name, "submit_approval")
+		workflow("NXG BOQ Revision Request", name, "Send for Approval")
 
 	# ------------------------------------------------------------------ timeline
 	def events(self, pkey, p):

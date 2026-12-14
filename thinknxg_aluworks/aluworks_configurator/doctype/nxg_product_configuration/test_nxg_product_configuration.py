@@ -97,7 +97,7 @@ class TestNXGProductConfiguration(IntegrationTestCase):
 		self.assertTrue(all(not c.finish_rate and not c.colour_finish for c in cfg.components))
 
 	def test_a_changed_sheet_rate_shows_on_an_open_draft_but_not_on_an_approved_configuration(self):
-		from thinknxg_aluworks.api.configurator import approve_configuration
+		from thinknxg_aluworks.workflows.service import apply as workflow
 
 		finish = "SAMPLE Black RAL 9005"
 		sheet = self._finish_sheet([{"colour_finish": finish, "profile_role": "Frame", "rate_basis": "Per Metre", "rate": 0.7}])
@@ -107,7 +107,7 @@ class TestNXGProductConfiguration(IntegrationTestCase):
 		draft = frappe.get_doc("NXG Product Configuration", cfg.name)
 		draft.run_method("onload")
 		self.assertTrue(all(c.finish_rate == 0.9 for c in draft.components if c.profile_role == "Frame" and c.component_kind == "Profile"))
-		approve_configuration(cfg.name)
+		workflow("NXG Product Configuration", cfg.name, "Approve")
 		locked = frappe.get_doc("NXG Product Configuration", cfg.name)
 		locked.run_method("onload")
 		self.assertTrue(all(c.finish_rate == 0.7 for c in locked.components if c.profile_role == "Frame" and c.component_kind == "Profile"))
@@ -121,10 +121,11 @@ class TestNXGProductConfiguration(IntegrationTestCase):
 		self.assertRaises(frappe.ValidationError, self._config(layout_template=layout.name).insert)
 
 	def test_approve_supersedes_and_updates_opening(self):
-		from thinknxg_aluworks.api.configurator import approve_configuration, new_version
+		from thinknxg_aluworks.api.configurator import new_version
+		from thinknxg_aluworks.workflows.service import apply as workflow
 
 		first = self._config().insert()
-		approve_configuration(first.name)
+		workflow("NXG Product Configuration", first.name, "Approve")
 		self.assertEqual(frappe.db.get_value("NXG Project Opening", self.opening, "active_configuration"), first.name)
 		locked = frappe.get_doc("NXG Product Configuration", first.name)
 		locked.width_mm = 1700
@@ -132,16 +133,16 @@ class TestNXGProductConfiguration(IntegrationTestCase):
 		second = new_version(first.name)
 		second.insert()
 		self.assertEqual(second.version, 2)
-		approve_configuration(second.name)
+		workflow("NXG Product Configuration", second.name, "Approve")
 		self.assertEqual(frappe.db.get_value("NXG Product Configuration", first.name, "status"), "Superseded")
 		self.assertEqual(frappe.db.get_value("NXG Project Opening", self.opening, "active_configuration"), second.name)
 
 	def test_unresolved_blocks_approval(self):
-		from thinknxg_aluworks.api.configurator import approve_configuration
+		from thinknxg_aluworks.workflows.service import apply as workflow
 
 		cfg = self._config(glass_specification=None).insert()
 		self.assertEqual(cfg.status, "Draft")
-		self.assertRaises(frappe.ValidationError, approve_configuration, cfg.name)
+		self.assertRaises(frappe.ValidationError, workflow, "NXG Product Configuration", cfg.name, "Approve")
 
 	def test_preview_does_not_save(self):
 		from thinknxg_aluworks.api.configurator import preview_configuration
@@ -202,10 +203,11 @@ class TestNXGProductConfiguration(IntegrationTestCase):
 		self.assertNotEqual(widths[0], widths[1])
 
 	def test_drawing_edit_is_refused_on_a_locked_configuration(self):
-		from thinknxg_aluworks.api.configurator import approve_configuration, editor_config_edit
+		from thinknxg_aluworks.api.configurator import editor_config_edit
+		from thinknxg_aluworks.workflows.service import apply as workflow
 
 		cfg = self._config().insert()
-		approve_configuration(cfg.name)
+		workflow("NXG Product Configuration", cfg.name, "Approve")
 		out = editor_config_edit(frappe.get_doc("NXG Product Configuration", cfg.name).as_dict(), {"type": "reset_all"})
 		self.assertTrue(out["errors"])
 		self.assertNotIn("divisions", out)

@@ -4,19 +4,20 @@ from thinknxg_aluworks.boq import revision_rules as R
 
 
 class TestBoqRevisionRules(unittest.TestCase):
-	def test_workflow(self):
-		self.assertEqual(R.next_status("Draft", "submit_approval"), "Pending Approval")
-		self.assertEqual(R.next_status("Pending Approval", "approve"), "Applied")
-		self.assertEqual(R.next_status("Pending Approval", "reject"), "Rejected")
-		self.assertIsNone(R.next_status("Applied", "cancel"))
-		self.assertIsNone(R.next_status("Draft", "approve"))
+	def test_workflow_path_and_roles(self):
+		from thinknxg_aluworks.workflows import definitions as D
 
-	def test_roles(self):
-		self.assertTrue(R.may("approve", ["Management User"]))
-		self.assertTrue(R.may("approve", ["Purchase Manager"]))
-		self.assertFalse(R.may("approve", ["Project Manager"]))
-		self.assertTrue(R.may("submit_approval", ["Project Manager"]))
-		self.assertFalse(R.may("submit_approval", ["Sales User"]))
+		T = "NXG BOQ Revision Request"
+		self.assertEqual(D.next_state(T, "Draft", "Send for Approval"), "Pending Approval")
+		self.assertEqual(D.next_state(T, "Pending Approval", "Approve"), "Applied")
+		self.assertEqual(D.next_state(T, "Pending Approval", "Reject"), "Rejected")
+		self.assertIsNone(D.next_state(T, "Applied", "Cancel"))
+		self.assertIsNone(D.next_state(T, "Draft", "Approve"))
+		self.assertIn("Management User", D.roles_for(T, "Pending Approval", "Approve"))
+		self.assertIn("Purchase Manager", D.roles_for(T, "Pending Approval", "Approve"))
+		self.assertNotIn("Project Manager", D.roles_for(T, "Pending Approval", "Approve"))
+		self.assertIn("Project Manager", D.roles_for(T, "Draft", "Send for Approval"))
+		self.assertNotIn("Sales User", D.roles_for(T, "Draft", "Send for Approval"))
 
 	def test_classify_matches_on_the_row_name_not_the_position(self):
 		base = {"boq_row": "a1", "old_qty": 5, "new_qty": 5, "old_rate": 10, "new_rate": 10}

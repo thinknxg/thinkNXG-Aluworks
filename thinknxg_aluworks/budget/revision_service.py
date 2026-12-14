@@ -13,11 +13,6 @@ def user_roles(user=None):
 	return frappe.get_roles(user or frappe.session.user)
 
 
-def check_role(action):
-	if not rules.may(action, user_roles()):
-		frappe.throw(_("You are not allowed to do this on a Budget Revision Request"))
-
-
 def lock_budget(budget):
 	frappe.db.sql("select name from `tabNXG Project Budget` where name = %s for update", budget)
 

@@ -103,47 +103,17 @@ class NXGBudgetRevisionRequest(Document):
 		if self.status == "Applied":
 			frappe.throw(_("An applied revision is part of the budget history and cannot be deleted"))
 
-	def _go(self, action, **kw):
-		service.check_role(action)
-		target = rules.next_status(self.status, action)
-		if not target:
-			frappe.throw(_("A {0} revision cannot do this").format(self.status.lower()))
-		self.status = target
-		for k, v in kw.items():
-			self.set(k, v)
-		self.flags.system_update = True
-		try:
-			self.save()
-		finally:
-			self.flags.system_update = False
-		return self.status
-
-	def submit_approval(self):
-		if self.revision_type == "No Change":
-			frappe.throw(_("The revision does not change any amount"))
-		return self._go("submit_approval")
-
-	def approve(self):
-		service.check_role("approve")
-		if self.status != "Pending Approval":
-			frappe.throw(_("A {0} revision cannot be applied").format(self.status.lower()))
-		service.apply(self)
-		self.status = "Applied"
-		self.approved_by, self.approved_on = frappe.session.user, frappe.utils.now_datetime()
-		self.flags.system_update = True
-		self.save()
-		return self.status
-
-	def reject(self, reason=None):
-		if not (reason or "").strip():
-			frappe.throw(_("Give a reason for rejecting the revision"))
-		return self._go("reject", rejection_reason=reason)
-
-	def reopen(self):
-		return self._go("reopen")
-
-	def cancel_request(self):
-		return self._go("cancel")
+	def workflow_before(self, old, new):
+		"""The business rules of each state change; roles and the allowed moves belong to the workflow."""
+		if new == "Pending Approval":
+			if self.revision_type == "No Change":
+				frappe.throw(_("The revision does not change any amount"))
+		elif new == "Applied":
+			service.apply(self)
+			self.approved_by, self.approved_on = frappe.session.user, frappe.utils.now_datetime()
+		elif new == "Rejected":
+			if not (self.rejection_reason or "").strip():
+				frappe.throw(_("Give a reason for rejecting the revision"))
 
 	def reload_lines(self):
 		if self.status not in rules.EDITABLE:

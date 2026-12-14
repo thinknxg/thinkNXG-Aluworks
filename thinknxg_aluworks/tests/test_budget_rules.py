@@ -4,21 +4,24 @@ from thinknxg_aluworks.budget import rules as R
 
 
 class TestWorkflow(unittest.TestCase):
-	def test_transitions(self):
-		self.assertEqual(R.next_status("Draft", "submit_review"), "Pending Review")
-		self.assertEqual(R.next_status("Pending Approval", "approve"), "Approved")
-		self.assertEqual(R.next_status("Approved", "close"), "Closed")
-		self.assertIsNone(R.next_status("Draft", "approve"))
-		self.assertIsNone(R.next_status("Closed", "revise"))
+	def test_budget_workflow_path_and_roles(self):
+		from thinknxg_aluworks.workflows import definitions as D
 
-	def test_roles(self):
-		self.assertTrue(R.may("submit_review", ["Project Manager"]))
-		self.assertFalse(R.may("send_approval", ["Project Manager"]))
-		self.assertTrue(R.may("send_approval", ["Accounts User"]))
-		self.assertFalse(R.may("approve", ["Accounts User"]))
-		self.assertTrue(R.may("approve", ["Management User"]))
-		self.assertFalse(R.may("approve", ["Design Engineer"]))
-		self.assertTrue(R.may("approve", ["System Manager"]))
+		T = "NXG Project Budget"
+		self.assertEqual(D.next_state(T, "Draft", "Send for Review"), "Pending Review")
+		self.assertEqual(D.next_state(T, "Pending Approval", "Approve"), "Approved")
+		self.assertEqual(D.next_state(T, "Approved", "Close"), "Closed")
+		self.assertIsNone(D.next_state(T, "Draft", "Approve"))
+		self.assertIsNone(D.next_state(T, "Closed", "Revise"))
+		self.assertIn("Project Manager", D.roles_for(T, "Draft", "Send for Review"))
+		self.assertNotIn("Project Manager", D.roles_for(T, "Pending Review", "Send for Approval"))
+		self.assertIn("Accounts User", D.roles_for(T, "Pending Review", "Send for Approval"))
+		self.assertNotIn("Accounts User", D.roles_for(T, "Pending Approval", "Approve"))
+		self.assertIn("Management User", D.roles_for(T, "Pending Approval", "Approve"))
+
+	def test_only_preparing_roles_start_a_budget_from_a_boq(self):
+		self.assertTrue(R.may_prepare(["Project Manager"]))
+		self.assertFalse(R.may_prepare(["Design Engineer"]))
 
 
 class TestMaths(unittest.TestCase):

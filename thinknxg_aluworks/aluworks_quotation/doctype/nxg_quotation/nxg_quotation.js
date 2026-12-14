@@ -26,12 +26,6 @@ frappe.ui.form.on("NXG Quotation", {
     else frm.set_intro(__("Within the discount and margin limits."), "green");
     frm.toggle_enable(["items", "additional_discount_percent", "taxes_and_charges", "payment_terms_template", "tc_name", "terms", "valid_till", "quotation_date", "expected_delivery_date"], !locked);
 
-    if (s === "Draft" && frm.doc.approval_required && !frm.is_dirty()) {
-      frm.add_custom_button(__("Request Approval"), () => nxg_q_call(frm, "request_approval")).addClass("btn-primary");
-    }
-    if (s === "Pending Approval" && frappe.user.has_role(["Sales Manager", "thinkNXG Administrator", "System Manager"])) {
-      frm.add_custom_button(__("Approve"), () => nxg_q_call(frm, "approve_quotation")).addClass("btn-primary");
-    }
     if ((s === "Approved" || (s === "Draft" && !frm.doc.approval_required)) && !frm.is_dirty()) {
       frm.add_custom_button(__("Issue to Customer"), () =>
         frappe.confirm(__("Create the thinkNXG ERP Quotation and mark this version Issued? Earlier issued versions are superseded."), () => nxg_q_call(frm, "issue_quotation")))

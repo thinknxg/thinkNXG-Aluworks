@@ -43,7 +43,8 @@
   "revisions",
   "pboq_notes",
   "remarks",
-  "rejection_reason"
+  "rejection_reason",
+  "revision_reason"
  ],
  "fields": [
   {
@@ -287,8 +288,16 @@
    "fieldname": "rejection_reason",
    "fieldtype": "Small Text",
    "label": "Reason for Rejection",
-   "read_only": 1,
-   "no_copy": 1
+   "no_copy": 1,
+   "depends_on": "eval:doc.status=='Pending Review' || doc.status=='Pending Approval' || doc.status=='Rejected'"
+  },
+  {
+   "fieldname": "revision_reason",
+   "fieldtype": "Small Text",
+   "label": "Reason for Revision",
+   "no_copy": 1,
+   "depends_on": "eval:doc.status=='Approved'",
+   "description": "Say why an approved BOQ is reopened, then choose Revise. The reason is kept in the revision history."
   }
  ],
  "icon": "clipboard-list",

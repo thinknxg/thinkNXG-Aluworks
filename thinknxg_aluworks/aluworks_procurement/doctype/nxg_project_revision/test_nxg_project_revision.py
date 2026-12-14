@@ -18,16 +18,22 @@ class TestNXGProjectRevision(IntegrationTestCase):
 		return frappe.get_doc({"doctype": "NXG Project Revision", "project": project.name, "reason": reason, "revision_type": "Scope Addition"}).insert(ignore_permissions=True)
 
 	def _as(self, roles):
-		from unittest import mock
+		from thinknxg_aluworks.tests.wf_support import act_as
 
-		patcher = mock.patch("thinknxg_aluworks.revision.service.user_roles", return_value=list(roles))
-		patcher.start()
-		self.addCleanup(patcher.stop)
+		act_as(self, *roles)
+
+	def _do(self, doc, action, **values):
+		from thinknxg_aluworks.workflows.service import apply
+
+		apply(doc.doctype, doc.name, action, **values)
+		doc.reload()
+		return doc.status
 
 	def _approve(self, rev):
 		self._as(["Management User"])
-		rev.submit_approval()
-		rev.approve()
+		self._do(rev, "Send for Approval")
+		self._do(rev, "Approve")
+		frappe.set_user("Administrator")
 		return rev
 
 	def test_first_revision_is_numbered_one_and_takes_project_data(self):
@@ -53,7 +59,7 @@ class TestNXGProjectRevision(IntegrationTestCase):
 		second = self._approve(self._revision(project))
 		first.reload()
 		self.assertEqual((first.is_current, second.is_current, first.status), (0, 1, "Approved"))
-		second.cancel_revision()
+		self._do(second, "Cancel")
 		first.reload()
 		self.assertEqual((first.is_current, second.status), (1, "Cancelled"))
 
@@ -61,20 +67,20 @@ class TestNXGProjectRevision(IntegrationTestCase):
 		project = self._project()
 		rev = self._revision(project)
 		self._as(["Management User"])
-		rev.submit_approval()
+		self._do(rev, "Send for Approval")
 		with self.assertRaises(frappe.ValidationError):
-			rev.reject("  ")
-		rev.reject("Not agreed with the client")
+			self._do(rev, "Reject", rejection_reason="  ")
+		self._do(rev, "Reject", rejection_reason="Not agreed with the client")
 		self.assertEqual((rev.status, rev.rejection_reason), ("Rejected", "Not agreed with the client"))
-		rev.reopen()
+		self._do(rev, "Reopen")
 		self.assertEqual(rev.status, "Draft")
 
 	def test_only_management_approves(self):
 		rev = self._revision(self._project())
 		self._as(["Project Manager"])
-		rev.submit_approval()
+		self._do(rev, "Send for Approval")
 		with self.assertRaises(frappe.ValidationError):
-			rev.approve()
+			self._do(rev, "Approve")
 
 	def test_an_approved_revision_cannot_be_edited(self):
 		rev = self._approve(self._revision(self._project()))
@@ -86,7 +92,7 @@ class TestNXGProjectRevision(IntegrationTestCase):
 		project = self._project()
 		first = self._revision(project)
 		self._as(["Management User"])
-		first.cancel_revision()
+		self._do(first, "Cancel")
 		second = self._revision(project)
 		self.assertEqual(second.revision_no, 2)
 
@@ -97,7 +103,7 @@ class TestNXGProjectRevision(IntegrationTestCase):
 
 		with mock.patch("thinknxg_aluworks.revision.service.records_of", return_value=[("NXG Project Budget", 1)]):
 			with self.assertRaises(frappe.ValidationError):
-				rev.cancel_revision()
+				self._do(rev, "Cancel")
 			with self.assertRaises(frappe.ValidationError):
 				rev.delete()
 
@@ -151,4 +157,4 @@ class TestNXGProjectRevision(IntegrationTestCase):
 		rows = frappe.get_all("GL Entry", filters={"voucher_no": je.name, "account": expense}, fields=["project", "project_revision"])
 		self.assertEqual((rows[0].project, rows[0].project_revision), (project.name, rev.name))
 		with self.assertRaises(frappe.ValidationError):
-			rev.cancel_revision()  # the ledger now carries it
+			self._do(rev, "Cancel")  # the ledger now carries it

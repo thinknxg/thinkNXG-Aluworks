@@ -4,7 +4,6 @@ from frappe.utils import cint, flt
 
 from thinknxg_aluworks.estimation import service
 
-APPROVER_ROLES = ("Costing Manager", "thinkNXG Administrator", "System Manager")
 RATE_EDITOR_ROLES = ("Purchase Manager", "thinkNXG Administrator", "System Manager")
 
 
@@ -54,33 +53,6 @@ def fetch_conversion_rate(cost_sheet, estimate_date=None):
 		"rate": service.exchange_rate(sheet.currency, company_currency, estimate_date or frappe.utils.today()),
 		"from_currency": sheet.currency, "to_currency": company_currency,
 	}
-
-
-@frappe.whitelist()
-def approve_estimate(estimate):
-	frappe.only_for(APPROVER_ROLES)
-	doc = frappe.get_doc("NXG Estimate", estimate)
-	doc.check_permission("write")
-	doc.approve()
-	return doc.status
-
-
-@frappe.whitelist()
-def submit_estimate(estimate):
-	"""Send a Costed estimate to the approver. It is locked until it is approved or rejected."""
-	doc = frappe.get_doc("NXG Estimate", estimate)
-	doc.check_permission("write")
-	doc.submit_for_approval()
-	return doc.status
-
-
-@frappe.whitelist()
-def reject_estimate(estimate, reason):
-	frappe.only_for(APPROVER_ROLES)
-	doc = frappe.get_doc("NXG Estimate", estimate)
-	doc.check_permission("write")
-	doc.reject(reason)
-	return doc.status
 
 
 @frappe.whitelist()

@@ -8,7 +8,6 @@ from thinknxg_aluworks.utils import editor as drawing
 from thinknxg_aluworks.utils.elevation import elevation_svg
 from thinknxg_aluworks.utils.layout import geometry, template_errors
 
-APPROVER_ROLES = ("Design Engineer", "Estimation Engineer", "thinkNXG Administrator", "System Manager")
 BULK_SYNC_LIMIT = 50
 
 
@@ -97,15 +96,6 @@ def get_layout_svg(template):
 	layout = frappe.get_cached_doc("NXG Layout Template", template).as_dict()
 	geo, errors = geometry(1200, 1200, layout)
 	return elevation_svg(geo, template) if geo else ""
-
-
-@frappe.whitelist()
-def approve_configuration(configuration):
-	frappe.only_for(APPROVER_ROLES)
-	doc = frappe.get_doc("NXG Product Configuration", configuration)
-	doc.check_permission("write")
-	doc.approve()
-	return doc.status
 
 
 @frappe.whitelist()

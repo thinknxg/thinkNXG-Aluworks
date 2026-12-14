@@ -87,42 +87,17 @@ class NXGProjectRevision(Document):
 		if records:
 			frappe.throw(_("{0} has records ({1}) and cannot be deleted").format(self.name, ", ".join(f"{n} {dt}" for dt, n in records)))
 
-	def _go(self, action, **kw):
-		service.check_role(action)
-		target = rules.next_status(self.status, action)
-		if not target:
-			frappe.throw(_("A {0} revision cannot do this").format(self.status.lower()))
-		self.status = target
-		for k, v in kw.items():
-			self.set(k, v)
-		self.flags.system_update = True
-		try:
-			self.save()
-		finally:
-			self.flags.system_update = False
+	def workflow_before(self, old, new):
+		"""The business rules of each state change; roles and the allowed moves belong to the Project Revision workflow."""
+		if new == "Approved":
+			self.approved_by, self.approved_on, self.rejection_reason = frappe.session.user, frappe.utils.now_datetime(), None
+		elif new == "Rejected":
+			if not (self.rejection_reason or "").strip():
+				frappe.throw(_("Give a reason for rejecting the revision"))
+		elif new == "Cancelled":
+			records = service.records_of(self.name)
+			if records:
+				frappe.throw(_("{0} has records ({1}) and cannot be cancelled").format(self.name, ", ".join(f"{n} {dt}" for dt, n in records)))
+
+	def workflow_after(self, old, new):
 		service.refresh_current(self.project)
-		self.reload()
-		return self.status
-
-	def submit_approval(self):
-		return self._go("submit_approval")
-
-	def approve(self):
-		return self._go("approve", approved_by=frappe.session.user, approved_on=frappe.utils.now_datetime(), rejection_reason=None)
-
-	def reject(self, reason=None):
-		if not (reason or "").strip():
-			frappe.throw(_("Give a reason for rejecting the revision"))
-		return self._go("reject", rejection_reason=reason)
-
-	def reopen(self):
-		return self._go("reopen")
-
-	def close_revision(self):
-		return self._go("close")
-
-	def cancel_revision(self):
-		records = service.records_of(self.name)
-		if records:
-			frappe.throw(_("{0} has records ({1}) and cannot be cancelled").format(self.name, ", ".join(f"{n} {dt}" for dt, n in records)))
-		return self._go("cancel")

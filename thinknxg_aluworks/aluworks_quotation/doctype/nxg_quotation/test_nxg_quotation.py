@@ -10,7 +10,7 @@ class TestNXGQuotation(IntegrationTestCase):
 		frappe.db.rollback()
 
 	def setUp(self):
-		from thinknxg_aluworks.api.estimation import approve_estimate
+		from thinknxg_aluworks.workflows.service import apply as workflow
 		from thinknxg_aluworks.setup.sample_data import load_sample_masters
 
 		load_sample_masters()
@@ -28,15 +28,15 @@ class TestNXGQuotation(IntegrationTestCase):
 			{"doctype": "NXG Project Opening", "enquiry": self.enquiry, "opening_ref": "W1", "floor": "1", "product_category": "Window",
 			 "width_mm": 1800, "height_mm": 1200, "quantity": 2}
 		).insert().name
-		from thinknxg_aluworks.api.configurator import approve_configuration
+		from thinknxg_aluworks.workflows.service import apply as workflow
 
 		cfg = frappe.get_doc(
 			{"doctype": "NXG Product Configuration", "project_opening": opening, "product_system": "SAMPLE Aluminium Sliding Window",
 			 "product_series": "SAMPLE Aluminium Sliding Window-S1", "layout_template": "2 Panel Sliding", "glass_specification": "SAMPLE 6mm Clear"}
 		).insert()
-		approve_configuration(cfg.name)
+		workflow("NXG Product Configuration", cfg.name, "Approve")
 		self.estimate = frappe.get_doc({"doctype": "NXG Estimate", "enquiry": self.enquiry, "cost_sheet": sheet}).insert()
-		approve_estimate(self.estimate.name)
+		workflow("NXG Estimate", self.estimate.name, "Approve")
 		if not frappe.db.exists("Price List", {"selling": 1, "enabled": 1, "currency": self.currency}):
 			frappe.get_doc({"doctype": "Price List", "price_list_name": "_Test NXG Selling", "currency": self.currency, "selling": 1, "enabled": 1}).insert()
 
@@ -207,20 +207,44 @@ class TestNXGQuotation(IntegrationTestCase):
 		self.assertRaises(frappe.ValidationError, locked.save)
 
 	def test_over_limit_needs_approval_before_issue(self):
-		from thinknxg_aluworks.api.quotation import approve_quotation, issue_quotation, request_approval
+		from thinknxg_aluworks.api.quotation import issue_quotation
+		from thinknxg_aluworks.workflows.service import apply as workflow
 
 		q = self._quote(additional_discount_percent=40)
 		self.assertRaises(frappe.ValidationError, issue_quotation, q.name)
-		self.assertEqual(request_approval(q.name), "Pending Approval")
-		self.assertEqual(approve_quotation(q.name), "Approved")
+		self.assertEqual(workflow("NXG Quotation", q.name, "Request Approval"), "Pending Approval")
+		self.assertEqual(workflow("NXG Quotation", q.name, "Approve"), "Approved")
 		self.assertEqual(issue_quotation(q.name)["status"], "Issued")
 
-	def test_editing_after_approval_returns_to_draft(self):
-		from thinknxg_aluworks.api.quotation import approve_quotation, request_approval
+	def test_a_sales_executive_cannot_approve_and_a_manager_can_send_back(self):
+		from thinknxg_aluworks.tests.wf_support import act_as
+		from thinknxg_aluworks.workflows.service import apply as workflow
 
 		q = self._quote(additional_discount_percent=40)
-		request_approval(q.name)
-		approve_quotation(q.name)
+		act_as(self, "Sales Executive")
+		workflow("NXG Quotation", q.name, "Request Approval")
+		self.assertRaises(frappe.ValidationError, workflow, "NXG Quotation", q.name, "Approve")
+		act_as(self, "Sales Manager")
+		self.assertEqual(workflow("NXG Quotation", q.name, "Send Back"), "Draft")
+		workflow("NXG Quotation", q.name, "Request Approval")
+		self.assertEqual(workflow("NXG Quotation", q.name, "Approve"), "Approved")
+		q.reload()
+		self.assertEqual(q.approved_by, frappe.session.user)
+		self.assertTrue(frappe.db.exists("Comment", {"reference_doctype": "NXG Quotation", "reference_name": q.name, "comment_type": "Workflow"}))
+
+	def test_a_quotation_within_limits_cannot_ask_for_approval(self):
+		from thinknxg_aluworks.workflows.service import apply as workflow
+
+		q = self._quote()
+		self.assertFalse(q.approval_required)
+		self.assertRaises(frappe.ValidationError, workflow, "NXG Quotation", q.name, "Request Approval")
+
+	def test_editing_after_approval_returns_to_draft(self):
+		from thinknxg_aluworks.workflows.service import apply as workflow
+
+		q = self._quote(additional_discount_percent=40)
+		workflow("NXG Quotation", q.name, "Request Approval")
+		workflow("NXG Quotation", q.name, "Approve")
 		q.reload()
 		q.additional_discount_percent = 41
 		q.save()

@@ -10,7 +10,7 @@ class TestNXGEInvoiceRecord(IntegrationTestCase):
 		frappe.db.rollback()
 
 	def setUp(self):
-		from thinknxg_aluworks.api.estimation import approve_estimate
+		from thinknxg_aluworks.workflows.service import apply as workflow
 		from thinknxg_aluworks.setup.sample_data import load_sample_masters
 
 		load_sample_masters()
@@ -28,15 +28,15 @@ class TestNXGEInvoiceRecord(IntegrationTestCase):
 			{"doctype": "NXG Project Opening", "enquiry": self.enquiry, "opening_ref": "W1", "floor": "1", "product_category": "Window",
 			 "width_mm": 1800, "height_mm": 1200, "quantity": 2}
 		).insert().name
-		from thinknxg_aluworks.api.configurator import approve_configuration
+		from thinknxg_aluworks.workflows.service import apply as workflow
 
 		cfg = frappe.get_doc(
 			{"doctype": "NXG Product Configuration", "project_opening": opening, "product_system": "SAMPLE Aluminium Sliding Window",
 			 "product_series": "SAMPLE Aluminium Sliding Window-S1", "layout_template": "2 Panel Sliding", "glass_specification": "SAMPLE 6mm Clear"}
 		).insert()
-		approve_configuration(cfg.name)
+		workflow("NXG Product Configuration", cfg.name, "Approve")
 		self.estimate = frappe.get_doc({"doctype": "NXG Estimate", "enquiry": self.enquiry, "cost_sheet": sheet}).insert()
-		approve_estimate(self.estimate.name)
+		workflow("NXG Estimate", self.estimate.name, "Approve")
 		if not frappe.db.exists("Price List", {"selling": 1, "enabled": 1, "currency": self.currency}):
 			frappe.get_doc({"doctype": "Price List", "price_list_name": "_Test NXG Selling", "currency": self.currency, "selling": 1, "enabled": 1}).insert()
 

@@ -49,6 +49,38 @@ doc_events = {
 		"thinknxg_aluworks.procurement.service.sales_order_cancelled",
 		"thinknxg_aluworks.production.service.sales_order_cancelled",
 	]},
+	"NXG Product Configuration": {
+		"validate": "thinknxg_aluworks.workflows.events.before_save",
+		"on_update": "thinknxg_aluworks.workflows.events.after_save",
+	},
+	"NXG Estimate": {
+		"validate": "thinknxg_aluworks.workflows.events.before_save",
+		"on_update": "thinknxg_aluworks.workflows.events.after_save",
+	},
+	"NXG Quotation": {
+		"validate": "thinknxg_aluworks.workflows.events.before_save",
+		"on_update": "thinknxg_aluworks.workflows.events.after_save",
+	},
+	"NXG Project BOQ": {
+		"validate": "thinknxg_aluworks.workflows.events.before_save",
+		"on_update": "thinknxg_aluworks.workflows.events.after_save",
+	},
+	"NXG Project Budget": {
+		"validate": "thinknxg_aluworks.workflows.events.before_save",
+		"on_update": "thinknxg_aluworks.workflows.events.after_save",
+	},
+	"NXG Project Revision": {
+		"validate": "thinknxg_aluworks.workflows.events.before_save",
+		"on_update": "thinknxg_aluworks.workflows.events.after_save",
+	},
+	"NXG BOQ Revision Request": {
+		"validate": "thinknxg_aluworks.workflows.events.before_save",
+		"on_update": "thinknxg_aluworks.workflows.events.after_save",
+	},
+	"NXG Budget Revision Request": {
+		"validate": "thinknxg_aluworks.workflows.events.before_save",
+		"on_update": "thinknxg_aluworks.workflows.events.after_save",
+	},
 	"Material Request": {
 		"validate": "thinknxg_aluworks.boq.service.validate_material_request",
 		"on_update": "thinknxg_aluworks.boq.service.material_request_changed",

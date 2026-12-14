@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.24.0
+
+All approvals now run on native Workflows instead of custom code. Affects NXG Product Configuration, NXG Estimate, NXG Quotation, NXG Project BOQ, NXG Project Budget, NXG Project Revision, NXG BOQ Revision Request and NXG Budget Revision Request. See `docs/APPROVAL_WORKFLOWS.md`.
+
+- One Workflow per document (state field: status), created on install and migrate. Existing statuses are kept, so nothing is migrated.
+- Roles, moves and the Purchase Manager's BOQ approval limit are Workflow data (transitions and conditions), not code.
+- Actions are recorded as Workflow comments; Workflow Actions go to the next approvers. No workflow email is sent.
+- The five hand-built engines, the approval APIs (`approve_configuration`, `approve_estimate`, `submit_estimate`, `reject_estimate`, `request_approval`, `approve_quotation`, the `act` APIs of BOQ, budget and revisions) and the custom approval buttons are removed. Reload and fill actions on the revision requests and *Create Material Request* stay.
+- Reject and Revise ask for a reason before the action. BOQ and Budget gain a *Reason for Revision* field.
+- A quotation waiting for approval can be sent back to Draft.
+- A site that already has its own active Workflow on one of these documents keeps it.
+
 ## 1.23.6
 
 Remove Demo Data now removes the demo data. Fixes:

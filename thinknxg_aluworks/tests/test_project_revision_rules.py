@@ -4,22 +4,22 @@ from thinknxg_aluworks.revision import rules as R
 
 
 class TestRevisionRules(unittest.TestCase):
-	def test_transitions(self):
-		self.assertEqual(R.next_status("Draft", "submit_approval"), "Pending Approval")
-		self.assertEqual(R.next_status("Pending Approval", "approve"), "Approved")
-		self.assertEqual(R.next_status("Pending Approval", "reject"), "Rejected")
-		self.assertEqual(R.next_status("Rejected", "reopen"), "Draft")
-		self.assertEqual(R.next_status("Approved", "close"), "Closed")
-		self.assertIsNone(R.next_status("Draft", "approve"))
-		self.assertIsNone(R.next_status("Closed", "cancel"))
-		self.assertIsNone(R.next_status("Cancelled", "reopen"))
+	def test_workflow_path_and_roles(self):
+		from thinknxg_aluworks.workflows import definitions as D
 
-	def test_roles(self):
-		self.assertTrue(R.may("approve", ["Management User"]))
-		self.assertFalse(R.may("approve", ["Project Manager"]))
-		self.assertTrue(R.may("submit_approval", ["Project Manager"]))
-		self.assertFalse(R.may("submit_approval", ["Sales User"]))
-		self.assertTrue(R.may("approve", ["System Manager"]))
+		T = "NXG Project Revision"
+		self.assertEqual(D.next_state(T, "Draft", "Send for Approval"), "Pending Approval")
+		self.assertEqual(D.next_state(T, "Pending Approval", "Approve"), "Approved")
+		self.assertEqual(D.next_state(T, "Pending Approval", "Reject"), "Rejected")
+		self.assertEqual(D.next_state(T, "Rejected", "Reopen"), "Draft")
+		self.assertEqual(D.next_state(T, "Approved", "Close"), "Closed")
+		self.assertIsNone(D.next_state(T, "Draft", "Approve"))
+		self.assertIsNone(D.next_state(T, "Closed", "Cancel"))
+		self.assertIsNone(D.next_state(T, "Cancelled", "Reopen"))
+		self.assertIn("Management User", D.roles_for(T, "Pending Approval", "Approve"))
+		self.assertNotIn("Project Manager", D.roles_for(T, "Pending Approval", "Approve"))
+		self.assertIn("Project Manager", D.roles_for(T, "Draft", "Send for Approval"))
+		self.assertNotIn("Sales User", D.roles_for(T, "Draft", "Send for Approval"))
 
 	def test_numbering(self):
 		self.assertEqual(R.next_number([]), 1)

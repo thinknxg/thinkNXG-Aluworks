@@ -48,6 +48,7 @@ class NXGProjectBOQ(Document):
 		revisions: DF.Table[NXGBOQRevision]
 		remarks: DF.SmallText | None
 		rejection_reason: DF.SmallText | None
+		revision_reason: DF.SmallText | None
 	# end: auto-generated types
 
 	def validate(self):
@@ -116,59 +117,41 @@ class NXGProjectBOQ(Document):
 		if service.snapshot(old) != service.snapshot(self) or len(old.sources) != len(self.sources):
 			frappe.throw(_("This BOQ is {0}. Its materials cannot be changed. Revise it first.").format(old.status.lower()))
 
-	def _go(self, action, **kw):
-		service.check_role(action, self)
-		target = rules.next_status(self.status, action)
-		if not target:
-			frappe.throw(_("A {0} BOQ cannot do this").format(self.status.lower()))
-		self.status = target
-		for k, v in kw.items():
-			self.set(k, v)
-		self.flags.system_update = True
-		try:
-			self.save()
-		finally:
-			self.flags.system_update = False
-		return self.status
+	def workflow_before(self, old, new):
+		"""The business rules of each state change; roles and the allowed moves belong to the BOQ workflow."""
+		if new == "Pending Review":
+			if not self.items:
+				frappe.throw(_("Add materials before sending the BOQ for review"))
+			self.prepared_by = frappe.session.user
+		elif new == "Pending Approval":
+			if self.unpriced_items:
+				frappe.throw(_("{0} item(s) have no rate. Price every item before approval.").format(self.unpriced_items))
+			self.checked_by = frappe.session.user
+		elif new == "Approved":
+			if self.unpriced_items:
+				frappe.throw(_("{0} item(s) have no rate.").format(self.unpriced_items))
+			self.approved_by, self.rejection_reason = frappe.session.user, None
+		elif new == "Rejected":
+			if not (self.rejection_reason or "").strip():
+				frappe.throw(_("Give a reason for rejecting the BOQ"))
+		elif new == "Draft" and old == "Approved":
+			self.log_revision()
+		elif new == "Cancelled":
+			live = service.live_material_requests(self.name)
+			if live:
+				frappe.throw(_("Cancel its Material Requests first: {0}").format(", ".join(live)))
 
-	def submit_review(self):
-		if not self.items:
-			frappe.throw(_("Add materials before sending the BOQ for review"))
-		return self._go("submit_review", prepared_by=frappe.session.user)
-
-	def send_approval(self):
-		if self.unpriced_items:
-			frappe.throw(_("{0} item(s) have no rate. Price every item before approval.").format(self.unpriced_items))
-		return self._go("send_approval", checked_by=frappe.session.user)
-
-	def approve(self):
-		if self.unpriced_items:
-			frappe.throw(_("{0} item(s) have no rate.").format(self.unpriced_items))
-		return self._go("approve", approved_by=frappe.session.user, rejection_reason=None)
-
-	def reject(self, reason=None):
-		if not (reason or "").strip():
-			frappe.throw(_("Give a reason for rejecting the BOQ"))
-		return self._go("reject", rejection_reason=reason)
-
-	def reopen(self):
-		return self._go("reopen")
-
-	def revise(self, reason=None):
-		if not (reason or "").strip():
+	def log_revision(self):
+		"""Reopening an approved BOQ keeps who did it, when, why and what it totalled before."""
+		if not (self.revision_reason or "").strip():
 			frappe.throw(_("Give a reason for revising the BOQ"))
-		if service.live_material_requests(self.name):
-			frappe.throw(_("Material Requests exist for this BOQ ({0}). Cancel them before revising.").format(", ".join(service.live_material_requests(self.name))))
-		self.append("revisions", {"revision_no": flt(self.revision_no) + 1, "revised_by": frappe.session.user, "revised_on": frappe.utils.now_datetime(),
-								  "reason": reason, "total_before": self.total_amount})
-		self.revision_no = flt(self.revision_no) + 1
-		return self._go("revise", approved_by=None, checked_by=None)
-
-	def cancel_boq(self):
 		live = service.live_material_requests(self.name)
 		if live:
-			frappe.throw(_("Cancel its Material Requests first: {0}").format(", ".join(live)))
-		return self._go("cancel")
+			frappe.throw(_("Material Requests exist for this BOQ ({0}). Cancel them before revising.").format(", ".join(live)))
+		self.append("revisions", {"revision_no": flt(self.revision_no) + 1, "revised_by": frappe.session.user, "revised_on": frappe.utils.now_datetime(),
+								  "reason": self.revision_reason.strip(), "total_before": self.total_amount})
+		self.revision_no = flt(self.revision_no) + 1
+		self.approved_by = self.checked_by = self.revision_reason = None
 
 	def create_material_request(self):
 		return service.create_material_request(self)

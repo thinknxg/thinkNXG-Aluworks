@@ -63,20 +63,6 @@ def apply_refresh(boq, keys):
 	return doc.apply_refresh(json.loads(keys) if isinstance(keys, str) else keys)
 
 
-_ACTIONS = ("submit_review", "send_approval", "approve", "reject", "reopen", "revise", "cancel_boq")
-
-
-@frappe.whitelist()
-def act(boq, action, reason=None):
-	"""A workflow step on a BOQ. Roles are checked in the service, not by document permission."""
-	if action not in _ACTIONS:
-		frappe.throw(_("Unknown action"))
-	doc = _doc(boq, "read")
-	doc.flags.ignore_permissions = True
-	method = getattr(doc, action)
-	return method(reason) if action in ("reject", "revise") else method()
-
-
 @frappe.whitelist()
 def create_material_request(boq):
 	doc = _doc(boq, "read")

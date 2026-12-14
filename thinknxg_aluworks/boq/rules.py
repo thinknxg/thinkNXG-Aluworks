@@ -72,49 +72,15 @@ def totals(rows):
 	return {"total_items": len(rows), "total_qty": round(qty, 3), "total_amount": round(amount, 2), "unpriced_items": unpriced}
 
 
-PREPARE_ROLES = ("Design Engineer", "Project Manager", "Purchase Manager", "Management User")
-REVIEW_ROLES = ("Project Manager", "Management User")
-APPROVE_ROLES = ("Management User",)
-LIMITED_APPROVE_ROLES = ("Purchase Manager",)
 MR_ROLES = ("Purchase Manager", "Management User")
 ALWAYS = ("thinkNXG Administrator", "System Manager")
-
-TRANSITIONS = {
-	"submit_review": (("Draft",), "Pending Review"),
-	"send_approval": (("Pending Review",), "Pending Approval"),
-	"approve": (("Pending Approval",), "Approved"),
-	"reject": (("Pending Review", "Pending Approval"), "Rejected"),
-	"reopen": (("Rejected",), "Draft"),
-	"revise": (("Approved",), "Draft"),
-	"cancel": (("Draft", "Pending Review", "Pending Approval", "Approved", "Rejected"), "Cancelled"),
-}
 MR_STATES = ("Approved", "Material Request Created", "Partially Procured", "Completed")
 
 
-def next_status(status, action):
-	"""The status an action leads to, or None when the action is not allowed from here."""
-	allowed, target = TRANSITIONS.get(action, ((), None))
-	return target if status in allowed else None
-
-
-def may(action, roles, total=0.0, limit=0.0):
-	"""Whether a user holding `roles` may take the action. The Purchase Manager approves only up to the limit (0 means no limit is set)."""
+def may_create_request(roles):
+	"""Only the purchasing roles raise Material Requests from a BOQ. Approval itself is the BOQ workflow, not a rule here."""
 	roles = set(roles)
-	if roles & set(ALWAYS):
-		return True
-	if action in ("submit_review", "reopen", "revise", "cancel"):
-		return bool(roles & set(PREPARE_ROLES))
-	if action == "send_approval":
-		return bool(roles & set(REVIEW_ROLES))
-	if action in ("approve", "reject"):
-		if roles & set(APPROVE_ROLES):
-			return True
-		if action == "reject":
-			return bool(roles & set(REVIEW_ROLES))
-		return bool(roles & set(LIMITED_APPROVE_ROLES)) and _f(limit) > 0 and _f(total) <= _f(limit) + EPS
-	if action == "create_mr":
-		return bool(roles & set(MR_ROLES))
-	return False
+	return bool(roles & set(ALWAYS)) or bool(roles & set(MR_ROLES))
 
 
 def to_request(boq_qty, live_requested):

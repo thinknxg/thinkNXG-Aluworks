@@ -72,30 +72,12 @@ class TestRefreshDiff(unittest.TestCase):
 		self.assertEqual(got[0]["status"], "removed")
 
 
-class TestWorkflow(unittest.TestCase):
-	def test_transitions(self):
-		self.assertEqual(R.next_status("Draft", "submit_review"), "Pending Review")
-		self.assertEqual(R.next_status("Pending Approval", "approve"), "Approved")
-		self.assertIsNone(R.next_status("Draft", "approve"))
-		self.assertIsNone(R.next_status("Approved", "reject"))
-		self.assertEqual(R.next_status("Approved", "revise"), "Draft")
-		self.assertIsNone(R.next_status("Material Request Created", "cancel"))
-
-	def test_roles(self):
-		self.assertTrue(R.may("submit_review", ["Design Engineer"]))
-		self.assertFalse(R.may("send_approval", ["Design Engineer"]))
-		self.assertTrue(R.may("send_approval", ["Project Manager"]))
-		self.assertFalse(R.may("approve", ["Project Manager"], 100, 1000))
-		self.assertTrue(R.may("approve", ["Management User"], 10 ** 9, 0))
-		self.assertTrue(R.may("create_mr", ["Purchase Manager"]))
-		self.assertFalse(R.may("create_mr", ["Design Engineer"]))
-		self.assertTrue(R.may("approve", ["System Manager"], 10 ** 9))
-
-	def test_purchase_manager_limit(self):
-		self.assertTrue(R.may("approve", ["Purchase Manager"], 900, 1000))
-		self.assertTrue(R.may("approve", ["Purchase Manager"], 1000, 1000))
-		self.assertFalse(R.may("approve", ["Purchase Manager"], 1000.01, 1000))
-		self.assertFalse(R.may("approve", ["Purchase Manager"], 1, 0))
+class TestRequestRoles(unittest.TestCase):
+	def test_only_purchasing_roles_raise_a_material_request(self):
+		self.assertTrue(R.may_create_request(["Purchase Manager"]))
+		self.assertTrue(R.may_create_request(["Management User"]))
+		self.assertTrue(R.may_create_request(["System Manager"]))
+		self.assertFalse(R.may_create_request(["Design Engineer"]))
 
 
 class TestProcurement(unittest.TestCase):
