@@ -46,11 +46,7 @@ class NXGEstimate(Document):
 		contingency_amount: DF.Currency
 		tax_percent: DF.Percent
 		rate_overrides: DF.Table[NXGEstimateRateOverride]
-		labour_quantity: DF.Float
-		labour_per_opening: DF.Currency
 		labour_rate: DF.Currency
-		transport_quantity: DF.Float
-		transport_per_opening: DF.Currency
 		transport_rate: DF.Currency
 		opening_rates: DF.Table[NXGEstimateOpeningRate]
 		sections: DF.Table[NXGEstimateSection]
@@ -136,7 +132,6 @@ class NXGEstimate(Document):
 		self.check_cost_sheet()
 		self.apply_sheet_defaults(before)
 		self.check_project_rate_permission(before)
-		self.apply_project_rate_defaults(before)
 		self.sync_opening_rates(before)
 		self.apply_conversion_rate(before)
 		if self.is_new():
@@ -177,18 +172,6 @@ class NXGEstimate(Document):
 			if not edited and (before is not None or self.get(key) is None):
 				self.set(key, sheet[key])
 
-	PROJECT_RATE_FIELDS = ("labour_quantity", "labour_per_opening", "transport_quantity", "transport_per_opening")
-
-	def apply_project_rate_defaults(self, before):
-		"""Labour per Opening and Transport per Opening start from the cost sheet and stay as the user sets them for this project."""
-		if before and before.cost_sheet == self.cost_sheet and (self.labour_per_opening is not None or self.transport_per_opening is not None):
-			return
-		defaults = service.default_project_rates(self.enquiry, self.cost_sheet)
-		for key in ("labour_per_opening", "transport_per_opening"):
-			edited = before is not None and flt(self.get(key)) != flt(before.get(key))
-			if not edited:
-				self.set(key, defaults[key])
-
 	OPENING_RATE_KEYS = (
 		"project_opening", "opening_ref", "opening_series", "labour_quantity", "labour_per_opening", "labour_rate",
 		"transport_quantity", "transport_per_opening", "transport_amount", "individual",
@@ -197,11 +180,8 @@ class NXGEstimate(Document):
 	def sync_opening_rates(self, before):
 		"""One Opening Rates row for every opening. Rates start from the cost sheet (never written back to it), stay as the user set them, and
 		Labour Rate / Transport Amount are always quantity x rate."""
-		defaults, shared_default = service.opening_rate_context(self.enquiry, self.cost_sheet)
 		rows = sync_opening_rate_rows(
-			defaults, [r.as_dict() for r in self.opening_rates],
-			{k: flt(self.get(k)) for k in ("labour_per_opening", "transport_per_opening")}, shared_default,
-			shared_before=before and {k: flt(before.get(k)) for k in ("labour_per_opening", "transport_per_opening")},
+			service.opening_rate_context(self.enquiry, self.cost_sheet), [r.as_dict() for r in self.opening_rates],
 			before_rows=before and [r.as_dict() for r in before.opening_rates],
 			sheet_changed=before is not None and before.cost_sheet != self.cost_sheet,
 			bulk=bool(self.flags.get("bulk_opening_rates")),
@@ -244,7 +224,6 @@ class NXGEstimate(Document):
 	def project_rates_snapshot(self, doc):
 		rows = lambda table, keys: [tuple(flt(r.get(k)) if isinstance(r.get(k), (int, float)) else r.get(k) for k in keys) for r in doc.get(table)]
 		return (
-			[flt(doc.get(k)) for k in self.PROJECT_RATE_FIELDS],
 			rows("rate_overrides", ("rate_for", "profile", "hardware", "glass_specification", "item", "technology", "rate_basis", "rate")),
 			rows("opening_rates", ("project_opening", "opening_series", "labour_quantity", "labour_per_opening", "transport_quantity", "transport_per_opening")),
 		)
@@ -253,7 +232,7 @@ class NXGEstimate(Document):
 		"""Only a Costing Manager (or an administrator) changes the rates of a project; the cost sheet stays as it is."""
 		if before is None:
 			typed_rows = [r for r in self.opening_rates if not r.project_opening or r.individual or flt(r.labour_quantity) or flt(r.transport_quantity)]
-			changed = bool(self.rate_overrides or typed_rows or flt(self.labour_quantity) or flt(self.transport_quantity))
+			changed = bool(self.rate_overrides or typed_rows)
 		else:
 			changed = self.project_rates_snapshot(before) != self.project_rates_snapshot(self)
 		if changed and not set(frappe.get_roles()) & {"Costing Manager", "thinkNXG Administrator", "System Manager"}:
@@ -282,8 +261,6 @@ class NXGEstimate(Document):
 			self.enquiry, self.cost_sheet, self.conversion_rate, self.overhead_percent, self.margin_percent, self.contingency_percent, self.tax_percent,
 			project={
 				"rate_overrides": [r.as_dict() for r in self.rate_overrides], "opening_rates": [r.as_dict() for r in self.opening_rates],
-				"labour": {"quantity": flt(self.labour_quantity), "rate": flt(self.labour_per_opening)},
-				"transport": {"quantity": flt(self.transport_quantity), "rate": flt(self.transport_per_opening)},
 				"contingency_amount": flt(self.contingency_amount),
 			},
 		)
@@ -316,9 +293,9 @@ class NXGEstimate(Document):
 			"cost_sheet_modified": sheet and str(sheet.modified), "cost_sheet_currency": self.cost_sheet_currency, "company_currency": self.currency,
 			"conversion_rate": flt(self.conversion_rate), "overhead_percent": flt(self.overhead_percent), "margin_percent": flt(self.margin_percent),
 			"contingency_percent": flt(self.contingency_percent), "contingency_amount": flt(self.contingency_amount), "tax_percent": flt(self.tax_percent),
-			"project_rates": {"labour_quantity": flt(self.labour_quantity), "labour_per_opening": flt(self.labour_per_opening),
-							  "transport_quantity": flt(self.transport_quantity), "transport_per_opening": flt(self.transport_per_opening),
-							  "material_overrides": len(self.rate_overrides), "opening_rates": len(self.opening_rates)},
+			"project_rates": {"material_overrides": len(self.rate_overrides),
+							  "opening_rates": [[r.project_opening, flt(r.labour_quantity), flt(r.labour_per_opening), flt(r.transport_quantity), flt(r.transport_per_opening)]
+												for r in self.opening_rates]},
 			"configurations": {row.project_opening: row.configuration for row in self.items},
 		}, indent=1)
 

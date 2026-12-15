@@ -19,21 +19,7 @@ function nxg_est_row_amounts(row) {
   row.transport_amount = flt(row.transport_quantity) * flt(row.transport_per_opening);
 }
 
-function nxg_est_shared_changed(frm, field) {
-  // the shared rate changed: openings that follow it (not typed for the opening, and still at the old shared rate) follow it now; the server does the same on save
-  const old = (frm.__shared_rates || {})[field];
-  (frm.doc.opening_rates || []).forEach((row) => {
-    if (row.project_opening && !row.individual && flt(row[field]) === flt(old)) {
-      row[field] = frm.doc[field];
-      nxg_est_row_amounts(row);
-    }
-  });
-  frm.__shared_rates = Object.assign({}, frm.__shared_rates, { [field]: frm.doc[field] });
-  frm.refresh_field("opening_rates");
-}
-
 function nxg_est_opening_rates(frm) {
-  frm.__shared_rates = { labour_per_opening: frm.doc.labour_per_opening, transport_per_opening: frm.doc.transport_per_opening };
   const grid = frm.get_field("opening_rates").grid;
   grid.cannot_add_rows = true;
   grid.wrapper.find(".grid-add-row").hide();
@@ -252,7 +238,7 @@ frappe.ui.form.on("NXG Estimate", {
       nxg_est_summary(frm);
     }
     nxg_est_opening_rates(frm);
-    frm.toggle_enable(["cost_sheet", "estimate_date", "conversion_rate", "overhead_percent", "margin_percent", "contingency_percent", "contingency_amount", "rate_overrides", "labour_quantity", "labour_per_opening", "transport_quantity", "transport_per_opening", "opening_rates", "notes", "revision_reason"], !locked);
+    frm.toggle_enable(["cost_sheet", "estimate_date", "conversion_rate", "overhead_percent", "margin_percent", "contingency_percent", "contingency_amount", "rate_overrides", "opening_rates", "notes", "revision_reason"], !locked);
   },
   enquiry(frm) {
     if (!frm.doc.enquiry || frm.doc.cost_sheet) return;
@@ -265,8 +251,6 @@ frappe.ui.form.on("NXG Estimate", {
     });
   },
   cost_sheet(frm) { nxg_est_sheet_defaults(frm); },
-  labour_per_opening(frm) { nxg_est_shared_changed(frm, "labour_per_opening"); },
-  transport_per_opening(frm) { nxg_est_shared_changed(frm, "transport_per_opening"); },
   estimate_date(frm) {
     if (!frm.doc.cost_sheet) return;
     frappe.call({ method: "thinknxg_aluworks.api.estimation.fetch_conversion_rate", args: { cost_sheet: frm.doc.cost_sheet, estimate_date: frm.doc.estimate_date } })

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.30.0
+
+Estimate: labour and transport are entered per opening only. The estimate-level Labour Quantity, Labour per Opening, Transport Quantity and Transport per Opening fields (a lump spread over the openings) are removed, so there is one way to price them: the Opening Rates table, with **Apply Rates** to set quantity and rates for all openings, a series or the ticked openings at once. The estimate keeps two read-only totals, Total Labour Rate and Total Transport Amount (the sum of the openings, in the estimate currency). Rows start from the cost sheet with no quantity (an opening with no quantity is priced from the cost sheet as before); a new cost sheet resets the rows that were not typed. Run `bench migrate`.
+
 ## 1.29.2
 
 Fix: when Labour or Transport per Opening was changed at the top of the estimate, the openings that followed it were wrongly marked Individual on save. They stay shared now; only a rate typed on the opening itself makes it Individual.

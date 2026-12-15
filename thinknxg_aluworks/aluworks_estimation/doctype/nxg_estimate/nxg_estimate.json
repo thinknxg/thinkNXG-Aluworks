@@ -2,7 +2,7 @@
  "actions": [],
  "allow_import": 1,
  "allow_rename": 1,
- "creation": "2026-12-14 22:00:00.000000",
+ "creation": "2026-12-15 08:00:00.000000",
  "description": "The estimate of an enquiry: a BOQ over its openings (from approved configurations), a bill of materials and the cost build-up. Versioned.",
  "doctype": "DocType",
  "document_type": "Document",
@@ -31,12 +31,8 @@
   "tax_percent",
   "est_project_rates",
   "rate_overrides",
-  "labour_quantity",
-  "labour_per_opening",
   "labour_rate",
   "est_cb_pr",
-  "transport_quantity",
-  "transport_per_opening",
   "transport_rate",
   "est_opening_rates",
   "opening_rates",
@@ -244,7 +240,7 @@
    "fieldtype": "Section Break",
    "label": "Project Rates",
    "collapsible": 1,
-   "description": "Rates for this estimate only. Costing Manager changes them; the cost sheet and other estimates keep theirs."
+   "description": "Rates for this estimate only. Costing Manager changes them; the cost sheet and other estimates keep theirs. Labour and transport are entered per opening in the table below."
   },
   {
    "fieldname": "rate_overrides",
@@ -254,29 +250,13 @@
    "description": "A rate here replaces the cost sheet's for this estimate."
   },
   {
-   "fieldname": "labour_quantity",
-   "fieldtype": "Float",
-   "label": "Labour Quantity",
-   "precision": "3",
-   "non_negative": 1,
-   "description": "Enter a quantity (for example the number of openings) to price labour on this estimate: Labour Rate = Labour Quantity x Labour per Opening. Leave empty to use the cost sheet's labour."
-  },
-  {
-   "fieldname": "labour_per_opening",
-   "fieldtype": "Currency",
-   "label": "Labour per Opening",
-   "options": "cost_sheet_currency",
-   "non_negative": 1,
-   "description": "Cost sheet currency. Starts from the cost sheet; change it for this project."
-  },
-  {
    "fieldname": "labour_rate",
    "fieldtype": "Currency",
-   "label": "Labour Rate",
+   "label": "Total Labour Rate",
    "options": "currency",
    "read_only": 1,
    "no_copy": 1,
-   "description": "Labour Quantity x Labour per Opening (including the opening rates below), in the estimate currency."
+   "description": "The Labour Rate of all the openings below (quantity x rate for each), in the estimate currency."
   },
   {
    "fieldname": "est_cb_pr",
@@ -284,35 +264,19 @@
    "label": ""
   },
   {
-   "fieldname": "transport_quantity",
-   "fieldtype": "Float",
-   "label": "Transport Quantity",
-   "precision": "3",
-   "non_negative": 1,
-   "description": "Enter the transport quantity for this estimate: Transport Amount = Transport Quantity x Transport per Opening (for example 25 x 4 = 100). Leave empty to use the cost sheet's transport."
-  },
-  {
-   "fieldname": "transport_per_opening",
-   "fieldtype": "Currency",
-   "label": "Transport per Opening",
-   "options": "cost_sheet_currency",
-   "non_negative": 1,
-   "description": "Cost sheet currency. Starts from the cost sheet; change it for this project."
-  },
-  {
    "fieldname": "transport_rate",
    "fieldtype": "Currency",
-   "label": "Transport Amount",
+   "label": "Total Transport Amount",
    "options": "currency",
    "read_only": 1,
    "no_copy": 1,
-   "description": "Transport Quantity x Transport per Opening (including the opening rates below), in the estimate currency."
+   "description": "The Transport Amount of all the openings below (quantity x rate for each), in the estimate currency."
   },
   {
    "fieldname": "est_opening_rates",
    "fieldtype": "Section Break",
    "label": "Opening Rates",
-   "description": "One row for every opening. Each starts from the cost sheet (or the shared rates above); change a row for that opening only, or use Apply Rates to set the rates of all openings, a series or selected openings at once."
+   "description": "One row for every opening. Each starts from the cost sheet rates of its technology; enter a quantity and change the rates on a row for that opening only, or use Apply Rates to set quantity and rates for all openings, a series or the ticked openings at once."
   },
   {
    "fieldname": "opening_rates",
@@ -615,7 +579,7 @@
  "icon": "calculator",
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-12-14 22:00:00.000000",
+ "modified": "2026-12-15 08:00:00.000000",
  "modified_by": "Administrator",
  "module": "Aluworks Estimation",
  "name": "NXG Estimate",

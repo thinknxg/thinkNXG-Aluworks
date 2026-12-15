@@ -335,12 +335,10 @@ class TestNXGEstimate(IntegrationTestCase):
 		sheet = self._full_sheet()
 		est = self._estimate(cost_sheet=sheet.name)
 		row = [r for r in sheet.process_rates if r.technology in ("All", "Aluminium")][0]
-		self.assertEqual(frappe.utils.flt(est.labour_per_opening), frappe.utils.flt(row.labour_per_opening))
-		self.assertEqual(frappe.utils.flt(est.transport_per_opening), frappe.utils.flt(row.transport_per_opening))
-		est.labour_quantity = 4
-		est.labour_per_opening = 25
-		est.transport_quantity = 2
-		est.transport_per_opening = 30
+		self.assertEqual(frappe.utils.flt(est.opening_rates[0].labour_per_opening), frappe.utils.flt(row.labour_per_opening))
+		self.assertEqual(frappe.utils.flt(est.opening_rates[0].transport_per_opening), frappe.utils.flt(row.transport_per_opening))
+		est.opening_rates[0].labour_quantity, est.opening_rates[0].labour_per_opening = 4, 25
+		est.opening_rates[0].transport_quantity, est.opening_rates[0].transport_per_opening = 2, 30
 		est.save()
 		self.assertEqual((est.labour_rate, est.transport_rate), (100, 60))
 		self.assertAlmostEqual(est.total_labour, 100, delta=0.05)
@@ -370,14 +368,14 @@ class TestNXGEstimate(IntegrationTestCase):
 		est = self._estimate(cost_sheet=sheet.name)
 		act_as(self, "Estimation Engineer")
 		est = frappe.get_doc("NXG Estimate", est.name)
-		est.labour_quantity = 3
+		est.opening_rates[0].labour_quantity = 3
 		self.assertRaises(frappe.ValidationError, est.save)
 		est.reload()
 		est.contingency_amount = 10  # a contingency amount is an ordinary estimate input
 		est.save()
 		act_as(self, "Costing Manager")
 		est = frappe.get_doc("NXG Estimate", est.name)
-		est.labour_quantity = 3
+		est.opening_rates[0].labour_quantity = 3
 		est.save()
 
 	def test_every_opening_gets_a_rate_row_from_the_cost_sheet(self):
@@ -405,9 +403,8 @@ class TestNXGEstimate(IntegrationTestCase):
 		est = frappe.get_doc("NXG Estimate", est.name)  # reopened: what was typed is still there
 		self.assertEqual((est.opening_rates[0].labour_quantity, est.opening_rates[0].labour_per_opening), (2, 50))
 		self.assertEqual(frappe.db.get_value("NXG Cost Sheet Process Rate", sheet.process_rates[0].name, "labour_per_opening"), 2)
-		est.labour_per_opening = 31  # a shared rate change does not reach an opening with its own rate
 		est.save()
-		self.assertEqual(est.opening_rates[0].labour_per_opening, 50)
+		self.assertEqual((est.opening_rates[0].labour_per_opening, est.opening_rates[0].individual), (50, 1))  # saving again keeps what was typed
 
 	def test_apply_rates_sets_openings_and_respects_their_own_rates(self):
 		from thinknxg_aluworks.tests.wf_support import act_as

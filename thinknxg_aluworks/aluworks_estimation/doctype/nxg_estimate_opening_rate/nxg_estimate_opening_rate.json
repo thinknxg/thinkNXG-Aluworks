@@ -1,6 +1,6 @@
 {
  "actions": [],
- "creation": "2026-12-14 22:00:00.000000",
+ "creation": "2026-12-15 08:00:00.000000",
  "description": "Labour and transport rates of one opening of the estimate. Labour Rate = Labour Quantity x Labour per Opening; Transport Amount = Transport Quantity x Transport per Opening. Rows made before openings were listed (a series and no opening) still apply to every opening of that series.",
  "doctype": "DocType",
  "engine": "InnoDB",
@@ -96,13 +96,13 @@
    "label": "Individual",
    "read_only": 1,
    "in_list_view": 1,
-   "description": "Set when the rates of this opening were typed for it. Shared rates (the estimate's rates, or Apply Rates) leave it as it is unless you choose to overwrite."
+   "description": "Set when the quantity or rates of this opening were typed for it. A new cost sheet and Apply Rates leave it as it is unless you choose to overwrite."
   }
  ],
  "icon": "layout-grid",
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-12-14 22:00:00.000000",
+ "modified": "2026-12-15 08:00:00.000000",
  "modified_by": "Administrator",
  "module": "Aluworks Estimation",
  "name": "NXG Estimate Opening Rate",

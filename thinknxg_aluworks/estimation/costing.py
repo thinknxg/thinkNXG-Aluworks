@@ -140,7 +140,7 @@ def override_key(row):
 	return (row["rate_for"], row[field]) if field and row.get(field) else None
 
 
-def project_rate_errors(overrides, opening_rates, labour_per_opening=0, transport_per_opening=0, labour_quantity=0, transport_quantity=0):
+def project_rate_errors(overrides, opening_rates):
 	"""Problems in the project rates of an estimate: negative figures, a row naming nothing, the same rate or series twice."""
 	errors, seen = [], set()
 	for i, r in enumerate(overrides or [], 1):
@@ -164,8 +164,6 @@ def project_rate_errors(overrides, opening_rates, labour_per_opening=0, transpor
 		seen.add(key)
 		if any(_flt(r.get(k)) < 0 for k in ("labour_quantity", "labour_per_opening", "transport_quantity", "transport_per_opening")):
 			errors.append(f"Opening rate row {i}: quantities and rates cannot be negative")
-	if any(_flt(v) < 0 for v in (labour_per_opening, transport_per_opening, labour_quantity, transport_quantity)):
-		errors.append("Labour and transport quantities and rates cannot be negative")
 	return errors
 
 
@@ -191,32 +189,23 @@ def apply_rate_overrides(sheet, overrides):
 	return {**sheet, "rates": rows}
 
 
-def default_lump_rates(process, technologies):
-	"""The cost sheet's default Labour per Opening and Transport per Opening (cost sheet currency, unconverted) for an estimate:
-	the row of its technology when every opening has the same one, otherwise the row for All."""
-	techs = {t for t in technologies if t}
-	row = pick_process(process, next(iter(techs))) if len(techs) == 1 else process.get("All")
-	row = row or {}
-	return {"labour_per_opening": _flt(row.get("labour_per_opening")), "transport_per_opening": _flt(row.get("transport_per_opening"))}
+def lump_plan(units, opening_rates, conversion):
+	"""The labour and transport the estimate's Opening Rates give each opening.
 
-
-def lump_plan(units, labour, transport, opening_rates, conversion):
-	"""Spread the estimate's labour and transport over its openings.
-
-	units: [{key, series, quantity, area_sqm}] (every costed opening). labour / transport: {"quantity", "rate"} for the whole estimate
-	(rates in cost sheet currency); opening_rates: [{opening_series, labour_quantity, labour_per_opening, transport_quantity, transport_per_opening}].
+	units: [{key, series, quantity, area_sqm}] (every costed opening); opening_rates: [{project_opening, opening_series, labour_quantity,
+	labour_per_opening, transport_quantity, transport_per_opening}] (cost sheet currency).
 	Labour Rate = Labour Quantity x Labour per Opening; Transport Amount = Transport Quantity x Transport per Opening. An opening's own row
-	(project_opening) replaces the estimate's values for that opening; a row of an older estimate that names only a series does the same for
-	the openings of that series that have no row of their own. Labour is spread over the units of its group, transport over their area (units when
-	there is no area). Returns ({key: {"labour": per unit amount, "transport": per unit amount}}, {"labour_rate", "transport_rate", "unmatched"}).
+	(project_opening) is the amount of that opening; a row that names only a series does the same for the openings of that series that have no
+	row of their own. An opening with no quantity is priced from the cost sheet. A series row's labour is spread over the units of its group,
+	transport over their area (units when there is no area). Returns ({key: {"labour": per unit amount, "transport": per unit amount}}, {"labour_rate", "transport_rate", "unmatched"}).
 	"""
 	by_opening = {r["project_opening"]: r for r in opening_rates or [] if r.get("project_opening")}
 	rows = {(r.get("opening_series") or "").strip(): r for r in opening_rates or [] if not r.get("project_opening") and (r.get("opening_series") or "").strip()}
 	plan = {u["key"]: {} for u in units}
 	totals = {"labour_rate": 0.0, "transport_rate": 0.0, "unmatched": [r for r in rows if r not in {u["series"] for u in units}]}
-	for kind, head, qty_key, rate_key, weight in (
-		("labour", labour, "labour_quantity", "labour_per_opening", lambda u: u["quantity"]),
-		("transport", transport, "transport_quantity", "transport_per_opening", lambda u: u["area_sqm"] * u["quantity"]),
+	for kind, qty_key, rate_key, weight in (
+		("labour", "labour_quantity", "labour_per_opening", lambda u: u["quantity"]),
+		("transport", "transport_quantity", "transport_per_opening", lambda u: u["area_sqm"] * u["quantity"]),
 	):
 		groups = {}
 		for u in units:
@@ -225,8 +214,6 @@ def lump_plan(units, labour, transport, opening_rates, conversion):
 				groups[("opening", u["key"])] = (_flt(own.get(qty_key)) * _flt(own.get(rate_key)), [u])
 			elif row and _flt(row.get(qty_key)) > 0:
 				groups.setdefault(u["series"], (_flt(row.get(qty_key)) * _flt(row.get(rate_key)), []))[1].append(u)
-			elif _flt(head.get("quantity")) > 0:
-				groups.setdefault("", (_flt(head.get("quantity")) * _flt(head.get("rate")), []))[1].append(u)
 		for total, members in groups.values():
 			total *= conversion
 			totals[kind + "_rate"] += total
@@ -252,22 +239,17 @@ def opening_rate_amounts(row):
 	return row
 
 
-def sync_opening_rate_rows(defaults, rows, shared, shared_default, shared_before=None, before_rows=None, sheet_changed=False, bulk=False):
+def sync_opening_rate_rows(defaults, rows, before_rows=None, sheet_changed=False, bulk=False):
 	"""The Opening Rates table: one row for every opening, in the order of the openings.
 
 	defaults: [{project_opening, opening_ref, opening_series, labour_per_opening, transport_per_opening}] - what the cost sheet pays for each
-	opening (its technology's row). rows: the table as it is. shared: the estimate's own Labour / Transport per Opening; shared_default: what the
-	cost sheet gives the estimate; shared_before: the estimate's own rates when it was last saved; before_rows: the table as last saved
-	(None for a new estimate); sheet_changed: the cost sheet was changed; bulk: the rows were just set by Apply Rates.
+	opening (its technology's row). rows: the table as it is. before_rows: the table as last saved (None for a new estimate); sheet_changed:
+	the cost sheet was changed; bulk: the rows were just set by Apply Rates.
 
-	A new row starts from the shared rates when the user changed them, otherwise from the cost sheet. Quantities and rates the user entered stay.
-	A row the user changed by hand is marked individual and no shared change touches it. Any other row follows the cost sheet when the sheet
-	changes, and follows the shared rate when that changes (when it still had the old shared rate). Rows of closed openings are dropped; rows
-	that name only a series (older estimates) are kept as they are. Returns the new rows.
+	A new row starts from the cost sheet with no quantity. Quantities and rates the user entered stay. A row the user changed by hand is marked
+	individual. Any other row follows the cost sheet when the sheet changes. Rows of closed openings are dropped; rows that name only a series
+	(older estimates) are kept as they are. Returns the new rows.
 	"""
-	shared_set = any(_flt(shared.get(k)) != _flt(shared_default.get(k)) for k in ("labour_per_opening", "transport_per_opening"))
-	rate_pairs = (("labour_per_opening", "labour_per_opening"), ("transport_per_opening", "transport_per_opening"))
-	target = lambda d, k: _flt(shared.get(k)) if shared_set else _flt(d.get(k))
 	own = {r["project_opening"]: r for r in rows if r.get("project_opening")}
 	saved = {r["project_opening"]: r for r in before_rows or [] if r.get("project_opening")}
 	result = []
@@ -279,27 +261,18 @@ def sync_opening_rate_rows(defaults, rows, shared, shared_default, shared_before
 		for k in RATE_KEYS:
 			row[k] = _flt(row.get(k))
 		if not known:
-			row.update(labour_per_opening=target(d, "labour_per_opening"), transport_per_opening=target(d, "transport_per_opening"), individual=0)
+			row.update(labour_per_opening=_flt(d.get("labour_per_opening")), transport_per_opening=_flt(d.get("transport_per_opening")), individual=0)
 		else:
 			old = saved.get(name)
 			typed = False
 			if not bulk:
-				def follows_shared(k):
-					# the form already moved this rate with the shared rate: not typed for the opening
-					return bool(shared_before and k.endswith("_per_opening") and _flt(shared.get(k)) != _flt(shared_before.get(k))
-								and _flt(old.get(k)) == _flt(shared_before.get(k)) and row[k] == _flt(shared.get(k)))
-
-				typed = any(row[k] != _flt(old.get(k)) and not follows_shared(k) for k in RATE_KEYS) if old else (
+				typed = any(row[k] != _flt(old.get(k)) for k in RATE_KEYS) if old else (
 					row["labour_quantity"] > 0 or row["transport_quantity"] > 0
-					or any(row[k] != target(d, k) for k, _ in rate_pairs))
+					or any(row[k] != _flt(d.get(k)) for k in ("labour_per_opening", "transport_per_opening")))
 			if typed:
 				row["individual"] = 1
-			if not _flt(row.get("individual")):
-				for k, key in rate_pairs:
-					if sheet_changed:
-						row[k] = target(d, key)
-					elif shared_before and _flt(shared.get(key)) != _flt(shared_before.get(key)) and row[k] == _flt(shared_before.get(key)):
-						row[k] = _flt(shared.get(key))
+			if not _flt(row.get("individual")) and sheet_changed:
+				row.update(labour_per_opening=_flt(d.get("labour_per_opening")), transport_per_opening=_flt(d.get("transport_per_opening")))
 			row["individual"] = 1 if _flt(row.get("individual")) else 0
 		result.append(opening_rate_amounts(row))
 	result.extend(opening_rate_amounts(dict(r)) for r in rows if not r.get("project_opening"))
@@ -766,8 +739,7 @@ def build_estimate(inp):
 			return out
 		inp = {**inp, "contingency_percent": amount / direct * 100.0, "contingency_amount": 0}
 		out["contingency_amount"] = amount
-	project_errors = project_rate_errors(inp.get("rate_overrides"), inp.get("opening_rates"), *(_flt((inp.get(k) or {}).get(f)) for k, f in (
-		("labour", "rate"), ("transport", "rate"), ("labour", "quantity"), ("transport", "quantity"))))
+	project_errors = project_rate_errors(inp.get("rate_overrides"), inp.get("opening_rates"))
 	if project_errors:
 		out["errors"].extend(project_errors)
 		return out
@@ -778,7 +750,7 @@ def build_estimate(inp):
 		if c:
 			units.append({"key": o.get("name"), "series": (o.get("opening_series") or "").strip(), "quantity": int(_flt(o.get("quantity"))),
 						  "area_sqm": _flt(c.get("width_mm")) * _flt(c.get("height_mm")) / 1e6})
-	plan, lump = lump_plan(units, inp.get("labour") or {}, inp.get("transport") or {}, inp.get("opening_rates"), conversion)
+	plan, lump = lump_plan(units, inp.get("opening_rates"), conversion)
 	out["lump"] = lump
 	for series in lump["unmatched"]:
 		out["warnings"].append(f"Opening rates: no costed opening has the series {series}")
