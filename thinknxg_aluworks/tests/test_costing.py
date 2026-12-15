@@ -461,6 +461,16 @@ class TestOpeningRates(unittest.TestCase):
 		again = C.sync_opening_rate_rows(DEFAULTS, rows, SHARED, SHARED, shared_before=SHARED, before_rows=rows)  # saving again changes nothing
 		self.assertEqual(again, rows)
 
+	def test_a_shared_rate_the_form_already_applied_does_not_make_the_opening_individual(self):
+		saved = C.sync_opening_rate_rows(DEFAULTS, [], SHARED, SHARED)
+		now = {"labour_per_opening": 130.0, "transport_per_opening": 150.0}
+		sent = [dict(r, labour_per_opening=130.0, transport_per_opening=150.0) for r in saved]  # what the form sends after the shared rate changed
+		rows = C.sync_opening_rate_rows(DEFAULTS, sent, now, SHARED, shared_before=SHARED, before_rows=saved)
+		self.assertEqual([(r["individual"], r["labour_per_opening"], r["transport_per_opening"]) for r in rows], [(0, 130.0, 150.0)] * 3)
+		sent[0]["labour_per_opening"] = 99.0  # a different value is typed
+		rows = C.sync_opening_rate_rows(DEFAULTS, sent, now, SHARED, shared_before=SHARED, before_rows=saved)
+		self.assertEqual((rows[0]["individual"], rows[1]["individual"]), (1, 0))
+
 	def test_a_changed_shared_rate_reaches_the_shared_openings_only(self):
 		saved = C.sync_opening_rate_rows(DEFAULTS, [], SHARED, SHARED)
 		typed = [dict(r) for r in saved]

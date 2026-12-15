@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.29.2
+
+Fix: when Labour or Transport per Opening was changed at the top of the estimate, the openings that followed it were wrongly marked Individual on save. They stay shared now; only a rate typed on the opening itself makes it Individual.
+
 ## 1.29.1
 
 Demo data: the Al Marjan Bay Resort estimate gives its first two openings their own labour and transport rates (quantity x rate); its other openings follow the cost sheet. The demo check confirms each own row is quantity x rate.

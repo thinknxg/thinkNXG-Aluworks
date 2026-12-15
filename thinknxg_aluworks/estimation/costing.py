@@ -284,7 +284,12 @@ def sync_opening_rate_rows(defaults, rows, shared, shared_default, shared_before
 			old = saved.get(name)
 			typed = False
 			if not bulk:
-				typed = any(row[k] != _flt(old.get(k)) for k in RATE_KEYS) if old else (
+				def follows_shared(k):
+					# the form already moved this rate with the shared rate: not typed for the opening
+					return bool(shared_before and k.endswith("_per_opening") and _flt(shared.get(k)) != _flt(shared_before.get(k))
+								and _flt(old.get(k)) == _flt(shared_before.get(k)) and row[k] == _flt(shared.get(k)))
+
+				typed = any(row[k] != _flt(old.get(k)) and not follows_shared(k) for k in RATE_KEYS) if old else (
 					row["labour_quantity"] > 0 or row["transport_quantity"] > 0
 					or any(row[k] != target(d, k) for k, _ in rate_pairs))
 			if typed:
