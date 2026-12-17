@@ -340,7 +340,7 @@ class TestNXGProductConfiguration(IntegrationTestCase):
 		accessory = frappe._dict(item=[c for c in cfg.components if c.item][0].item)
 		return [
 			{"is_extra": 1, "component_kind": "Profile", "profile": profile.profile, "length_mm": 1500, "qty": 2, "description": "Extra mullion"},
-			{"is_extra": 1, "component_kind": "Glass", "width_mm": 500, "height_mm": 400, "qty": 1},
+			{"component_kind": "Glass", "width_mm": 500, "height_mm": 400, "qty": 1},
 			{"is_extra": 1, "component_kind": "Hardware", "hardware": hardware.hardware, "qty": 1},
 			{"is_extra": 1, "component_kind": "Accessory", "item": accessory.item, "qty": 4},
 		]

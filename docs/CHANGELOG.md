@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.32.2
+
+Extra Components: a row added with Add Row is editable by itself (Kind, Description, Profile, Hardware, Item, Length, Width, Height, Cut, Qty): the lock now applies only to calculated rows (those with an Element), so it no longer depends on a form script running. A hand-added row is recognised as an extra on save even if it carries no flag. Run `bench migrate`, `bench clear-cache` and hard-refresh the browser.
+
 ## 1.32.1
 
 Extra Components: Add Row now redraws the new row so Kind, Profile, Hardware, Item, Width, Length, Qty and Description are editable straight away; Width, Profile, Hardware and Item are shown in the Components grid. Run `bench migrate` and hard-refresh the browser (Ctrl+Shift+R).

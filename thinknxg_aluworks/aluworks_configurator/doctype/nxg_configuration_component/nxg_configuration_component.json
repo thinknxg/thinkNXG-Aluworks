@@ -1,6 +1,6 @@
 {
  "actions": [],
- "creation": "2026-12-17 17:00:00.000000",
+ "creation": "2026-12-17 18:00:00.000000",
  "description": "A resolved component of an opening: profile, glass, hardware or accessory, with size and quantity.",
  "doctype": "DocType",
  "engine": "InnoDB",
@@ -75,7 +75,7 @@
    "label": "Kind",
    "options": "\nProfile\nGlass\nHardware\nAccessory",
    "in_list_view": 1,
-   "read_only_depends_on": "eval:!doc.is_extra",
+   "read_only_depends_on": "eval:doc.element && !doc.is_extra",
    "description": "For a component added by hand: Profile (with a length), Glass (with a width and height), Hardware or Accessory."
   },
   {
@@ -89,7 +89,7 @@
    "fieldtype": "Data",
    "label": "Description",
    "in_list_view": 1,
-   "read_only_depends_on": "eval:!doc.is_extra"
+   "read_only_depends_on": "eval:doc.element && !doc.is_extra"
   },
   {
    "fieldname": "qty",
@@ -124,7 +124,7 @@
    "in_list_view": 1,
    "precision": "1",
    "non_negative": 1,
-   "read_only_depends_on": "eval:!doc.is_extra"
+   "read_only_depends_on": "eval:doc.element && !doc.is_extra"
   },
   {
    "fieldname": "width_mm",
@@ -133,7 +133,7 @@
    "in_list_view": 1,
    "precision": "1",
    "non_negative": 1,
-   "read_only_depends_on": "eval:!doc.is_extra"
+   "read_only_depends_on": "eval:doc.element && !doc.is_extra"
   },
   {
    "fieldname": "height_mm",
@@ -141,7 +141,7 @@
    "label": "Height (mm)",
    "precision": "1",
    "non_negative": 1,
-   "read_only_depends_on": "eval:!doc.is_extra"
+   "read_only_depends_on": "eval:doc.element && !doc.is_extra"
   },
   {
    "fieldname": "area_sqm",
@@ -154,7 +154,7 @@
    "fieldname": "cut_angle",
    "fieldtype": "Data",
    "label": "Cut",
-   "read_only_depends_on": "eval:!doc.is_extra"
+   "read_only_depends_on": "eval:doc.element && !doc.is_extra"
   },
   {
    "fieldname": "profile",
@@ -162,7 +162,7 @@
    "label": "Profile",
    "options": "NXG Profile Master",
    "in_list_view": 1,
-   "read_only_depends_on": "eval:!doc.is_extra"
+   "read_only_depends_on": "eval:doc.element && !doc.is_extra"
   },
   {
    "fieldname": "hardware",
@@ -170,7 +170,7 @@
    "label": "Hardware",
    "options": "NXG Hardware Master",
    "in_list_view": 1,
-   "read_only_depends_on": "eval:!doc.is_extra"
+   "read_only_depends_on": "eval:doc.element && !doc.is_extra"
   },
   {
    "fieldname": "item",
@@ -178,7 +178,7 @@
    "label": "Item",
    "options": "Item",
    "in_list_view": 1,
-   "read_only_depends_on": "eval:!doc.is_extra"
+   "read_only_depends_on": "eval:doc.element && !doc.is_extra"
   },
   {
    "fieldname": "resolved",
@@ -232,7 +232,7 @@
  "icon": "package",
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-12-17 17:00:00.000000",
+ "modified": "2026-12-17 18:00:00.000000",
  "modified_by": "Administrator",
  "module": "Aluworks Configurator",
  "name": "NXG Configuration Component",
