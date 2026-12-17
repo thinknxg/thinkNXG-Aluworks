@@ -2,7 +2,7 @@
  "actions": [],
  "allow_import": 1,
  "allow_rename": 1,
- "creation": "2026-12-17 14:00:00.000000",
+ "creation": "2026-12-17 16:00:00.000000",
  "description": "A saved product configuration that can be loaded into new configurations: system, series, layout, finish, glass, size, panel sizes and the component structure.",
  "doctype": "DocType",
  "document_type": "Document",
@@ -176,7 +176,7 @@
    "fieldtype": "Table",
    "label": "Components",
    "options": "NXG Configuration Component",
-   "description": "The component structure saved with the template. It is recalculated whenever the template is saved or loaded, so a loaded configuration follows the current masters, rules and finish rates. Only the quantity can be changed; a typed quantity is kept."
+   "description": "The component structure saved with the template. It is recalculated whenever the template is saved or loaded, so a loaded configuration follows the current masters, rules and finish rates. A typed quantity is kept, and Add Row adds an extra component that is kept too."
   },
   {
    "fieldname": "ct_src",
@@ -210,7 +210,7 @@
  "icon": "copy",
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-12-17 14:00:00.000000",
+ "modified": "2026-12-17 16:00:00.000000",
  "modified_by": "Administrator",
  "module": "Aluworks Configurator",
  "name": "NXG Configuration Template",

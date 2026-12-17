@@ -1,8 +1,6 @@
 frappe.ui.form.on("NXG Configuration Template", {
-  setup(frm) {
-    const grid = frm.get_field("components").grid;  // components are calculated: only the quantity is typed, rows are not added or removed
-    grid.cannot_add_rows = true;
-    grid.cannot_delete_rows = true;
+  components_add(frm, cdt, cdn) {  // Add Row adds an extra component, kept as it is when the template is recalculated
+    frappe.model.set_value(cdt, cdn, { is_extra: 1, element: "Extra", component_kind: "Accessory", qty: 1 });
   },
   refresh(frm) {
     if (frm.is_new()) return;

@@ -334,6 +334,79 @@ class TestNXGProductConfiguration(IntegrationTestCase):
 		again.save()
 		self.assertEqual(self._glass_row(again).qty_edited, 0)
 
+	def _extra_rows(self, cfg):
+		profile = [c for c in cfg.components if c.component_kind == "Profile"][0]
+		hardware = [c for c in cfg.components if c.component_kind == "Hardware" and c.hardware][0]
+		accessory = frappe._dict(item=[c for c in cfg.components if c.item][0].item)
+		return [
+			{"is_extra": 1, "component_kind": "Profile", "profile": profile.profile, "length_mm": 1500, "qty": 2, "description": "Extra mullion"},
+			{"is_extra": 1, "component_kind": "Glass", "width_mm": 500, "height_mm": 400, "qty": 1},
+			{"is_extra": 1, "component_kind": "Hardware", "hardware": hardware.hardware, "qty": 1},
+			{"is_extra": 1, "component_kind": "Accessory", "item": accessory.item, "qty": 4},
+		]
+
+	def test_extra_components_are_added_by_hand_and_kept_through_recalculation(self):
+		cfg = self._config().insert()
+		calculated = len(cfg.components)
+		before = (cfg.total_components, cfg.profile_length_m, cfg.glass_area_sqm)
+		for row in self._extra_rows(cfg):
+			cfg.append("components", row)
+		cfg.save()
+		extras = [c for c in cfg.components if c.is_extra]
+		self.assertEqual((len(cfg.components), len(extras)), (calculated + 4, 4))
+		self.assertTrue(all(c.element == "Extra" and c.resolved and c.qty_edited == 0 and c.calc_qty == c.qty for c in extras))
+		self.assertEqual(sorted(c.component_kind for c in extras), ["Accessory", "Glass", "Hardware", "Profile"])
+		self.assertTrue(all(c.item for c in extras if c.component_kind in ("Profile", "Hardware", "Accessory")))  # the item comes from the master
+		glass = [c for c in extras if c.component_kind == "Glass"][0]
+		self.assertEqual(glass.area_sqm, 0.2)
+		self.assertEqual(cfg.total_components, before[0] + 4)
+		self.assertAlmostEqual(cfg.profile_length_m, before[1] + 3.0, places=3)
+		self.assertAlmostEqual(cfg.glass_area_sqm, before[2] + 0.2, places=3)
+		again = frappe.get_doc("NXG Product Configuration", cfg.name)  # reopened
+		self.assertEqual(len([c for c in again.components if c.is_extra]), 4)
+		again.width_mm = 2000  # the calculated rows follow the new size, the extras stay
+		again.save()
+		self.assertEqual((len(again.components), len([c for c in again.components if c.is_extra])), (calculated + 4, 4))
+		self.assertEqual([c.length_mm for c in again.components if c.is_extra and c.component_kind == "Profile"], [1500])
+		draft = __import__("thinknxg_aluworks.api.configurator", fromlist=["x"]).new_version(cfg.name)
+		self.assertEqual(len([c for c in draft.components if c.is_extra]), 4)  # a new version keeps them
+		again.set("components", [c for c in again.components if not (c.is_extra and c.component_kind == "Hardware")])
+		again.save()
+		self.assertEqual(len([c for c in again.components if c.is_extra]), 3)  # an extra row can be removed
+
+	def test_an_extra_component_must_be_complete(self):
+		cfg = self._config().insert()
+		for bad in ({"component_kind": "Profile", "qty": 1, "length_mm": 100}, {"component_kind": "Profile", "profile": cfg.components[0].profile, "qty": 1},
+					{"component_kind": "Glass", "qty": 1, "width_mm": 500}, {"component_kind": "Accessory", "qty": 1},
+					{"component_kind": "Accessory", "item": [c for c in cfg.components if c.item][0].item, "qty": 0}, {"qty": 1}):
+			doc = frappe.get_doc("NXG Product Configuration", cfg.name)
+			doc.append("components", dict(bad, is_extra=1))
+			self.assertRaises(frappe.ValidationError, doc.save)
+
+	def test_extra_components_belong_to_a_template_and_come_with_it(self):
+		from thinknxg_aluworks.api import configurator as api
+
+		cfg = self._config().insert()
+		for row in self._extra_rows(cfg)[:2]:
+			cfg.append("components", row)
+		cfg.save()
+		name = api.save_template(frappe.as_json(cfg.as_dict()), "_Test Tpl Extra")  # a template saved from a configuration keeps its extras
+		tpl = frappe.get_doc("NXG Configuration Template", name)
+		self.assertEqual(sorted(c.component_kind for c in tpl.components if c.is_extra), ["Glass", "Profile"])
+		tpl.append("components", self._extra_rows(cfg)[3])  # and one is added in the template itself
+		tpl.save()
+		tpl = frappe.get_doc("NXG Configuration Template", name)
+		self.assertEqual(len([c for c in tpl.components if c.is_extra]), 3)
+		tpl.height_mm = 1400
+		tpl.save()
+		self.assertEqual(len([c for c in tpl.components if c.is_extra]), 3)  # recalculated, extras kept
+		res = api.get_template(name, self.opening)
+		self.assertEqual(len([c for c in res["components"] if c.get("is_extra")]), 3)
+		self.assertFalse(res["changed_since_saved"])  # extras are not a change in the masters
+		created = frappe.get_doc("NXG Product Configuration", api.new_configuration_from_template(name, self.opening))
+		self.assertEqual(sorted(c.component_kind for c in created.components if c.is_extra), ["Accessory", "Glass", "Profile"])
+		self.assertEqual(len(created.components) - 3, len(cfg.components) - 2)  # the calculated rows are the same set
+
 	def test_quantities_typed_on_the_configuration_travel_with_its_template(self):
 		from thinknxg_aluworks.api import configurator as api
 

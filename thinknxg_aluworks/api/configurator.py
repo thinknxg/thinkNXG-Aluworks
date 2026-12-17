@@ -108,7 +108,7 @@ def new_version(configuration):
 	doc.status = "Draft"
 	doc.version = None
 	doc.approved_by = doc.approved_on = None
-	doc.set("components", [row for row in doc.components if row.qty_edited])  # the next save recalculates the rest and puts these quantities back
+	doc.set("components", [row for row in doc.components if row.qty_edited or row.is_extra])  # the next save recalculates the rest and puts these quantities and extra components back
 	return doc
 
 
@@ -171,7 +171,7 @@ def _fill_template(tpl, data, description=None):
 		tpl.set(key, data.get(key))
 	tpl.company = data.get("company")
 	# quantities typed on the configuration travel with the template (the template's own save keeps them)
-	tpl.set("components", [{k: c.get(k) for k in COMPONENT_KEYS + ("calc_qty", "qty_edited")} for c in data.get("components") or []])
+	tpl.set("components", [{k: c.get(k) for k in COMPONENT_KEYS + ("calc_qty", "qty_edited", "is_extra")} for c in data.get("components") or []])
 	tpl.set("divisions", _rows(data.get("divisions"), ("axis", "index", "size_mm")))
 	tpl.set("panel_overrides", _rows(data.get("panel_overrides"), ("row_no", "col_no", "panel_type")))
 	if description is not None:
@@ -185,6 +185,8 @@ def _typed_quantities(components):
 	`where, what` do not include sizes, so a template loaded at another size keeps its typed quantities."""
 	counts, typed = {}, {}
 	for c in components:
+		if c.get("is_extra"):
+			continue
 		key = (c.get("element") or "", c.get("panel_no") or 0, c.get("component_kind") or "", c.get("profile_role") or "", c.get("profile") or c.get("hardware") or c.get("item") or "", c.get("description") or "")
 		counts[key] = counts.get(key, 0) + 1
 		if c.get("calc_qty") is not None and abs(flt(c.get("qty")) - flt(c.get("calc_qty"))) > 1e-6:
@@ -249,10 +251,11 @@ def get_template(template, project_opening=None):
 	overrides = [{"row_no": p.row_no, "col_no": p.col_no, "panel_type": p.panel_type} for p in tpl.panel_overrides]
 	company = frappe.db.get_value("NXG Project Opening", project_opening, "company") if project_opening else tpl.company
 	result = run_configuration({**values, "company": company, "project_opening": project_opening, "divisions": divisions, "panel_overrides": overrides})
-	stored = [c.as_dict() for c in tpl.components]
+	stored = [c.as_dict() for c in tpl.components if not c.is_extra]
+	extras = [c.as_dict() for c in tpl.components if c.is_extra]
 	# drift is measured on the calculated quantities: a quantity typed into the template is not a change in the masters
 	drift = _signature(result["components"]) != _signature([dict(c, qty=c["calc_qty"] if c.get("calc_qty") is not None else c.get("qty")) for c in stored]) if not result["errors"] else False
-	components = _apply_typed_quantities(result["components"], _typed_quantities(stored))
+	components = _apply_typed_quantities(result["components"], _typed_quantities(stored)) + extras  # extra components added by hand come with the template
 	return {
 		"values": values, "divisions": divisions, "panel_overrides": overrides, "components": components, "errors": result["errors"],
 		"warnings": result["warnings"], "description": tpl.description, "changed_since_saved": drift,
@@ -272,7 +275,7 @@ def new_configuration_from_template(template, project_opening, width_mm=None, he
 			values[key] = value
 	doc = frappe.get_doc({"doctype": "NXG Product Configuration", "project_opening": project_opening, "from_template": template, **values,
 						  "divisions": res["divisions"], "panel_overrides": res["panel_overrides"],
-						  "components": [c for c in res["components"] if c.get("qty_edited")]})  # the typed quantities; the rest is calculated
+						  "components": [c for c in res["components"] if c.get("qty_edited") or c.get("is_extra")]})  # the typed quantities and extra components; the rest is calculated
 	doc.insert()
 	return doc.name
 

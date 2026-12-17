@@ -79,9 +79,6 @@ function nxg_cfg_render(frm, res) {
 
 frappe.ui.form.on("NXG Product Configuration", {
   setup(frm) {
-    const grid = frm.get_field("components").grid;  // components are calculated: only the quantity is typed, rows are not added or removed
-    grid.cannot_add_rows = true;
-    grid.cannot_delete_rows = true;
     frm.nxg_preview = frappe.utils.debounce(() => frm.events.preview(frm), 600);
     frm.set_query("project_opening", () => ({ filters: { status: "Active" } }));
     frm.set_query("product_series", () => ({ filters: Object.assign({ disabled: 0 }, frm.doc.product_system ? { product_system: frm.doc.product_system } : {}) }));
@@ -152,6 +149,12 @@ frappe.ui.form.on("NXG Product Configuration", {
   height_mm(frm) { frm.nxg_preview(); },
   panel_overrides_remove(frm) { frm.nxg_preview(); },
 });
+
+// Add Row adds an extra component: the calculated rows are rebuilt on save, extra rows are kept as they are
+function nxg_extra_row(frm, cdt, cdn) {
+  frappe.model.set_value(cdt, cdn, { is_extra: 1, element: "Extra", component_kind: "Accessory", qty: 1 });
+}
+frappe.ui.form.on("NXG Product Configuration", { components_add: nxg_extra_row });
 
 frappe.ui.form.on("NXG Configuration Division", {
   size_mm(frm) { frm.nxg_preview(); },

@@ -21,7 +21,8 @@ class NXGConfigurationComponent(Document):
 		element: DF.Data | None
 		panel_no: DF.Int
 		panel_type: DF.Data | None
-		component_kind: DF.Data | None
+		is_extra: DF.Check
+		component_kind: Literal["Profile", "Glass", "Hardware", "Accessory"] | None
 		profile_role: DF.Data | None
 		description: DF.Data | None
 		qty: DF.Float

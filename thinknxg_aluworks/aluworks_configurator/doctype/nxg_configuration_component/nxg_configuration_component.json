@@ -1,6 +1,6 @@
 {
  "actions": [],
- "creation": "2026-12-17 14:00:00.000000",
+ "creation": "2026-12-17 16:00:00.000000",
  "description": "A resolved component of an opening: profile, glass, hardware or accessory, with size and quantity.",
  "doctype": "DocType",
  "engine": "InnoDB",
@@ -9,6 +9,7 @@
   "element",
   "panel_no",
   "panel_type",
+  "is_extra",
   "component_kind",
   "profile_role",
   "description",
@@ -60,11 +61,22 @@
    "read_only": 1
   },
   {
-   "fieldname": "component_kind",
-   "fieldtype": "Data",
-   "label": "Kind",
+   "fieldname": "is_extra",
+   "fieldtype": "Check",
+   "label": "Extra",
    "read_only": 1,
-   "in_list_view": 1
+   "in_list_view": 1,
+   "no_copy": 0,
+   "description": "A component added by hand. It is kept as it is when the calculated components are rebuilt."
+  },
+  {
+   "fieldname": "component_kind",
+   "fieldtype": "Select",
+   "label": "Kind",
+   "options": "\nProfile\nGlass\nHardware\nAccessory",
+   "in_list_view": 1,
+   "read_only_depends_on": "eval:!doc.is_extra",
+   "description": "For a component added by hand: Profile (with a length), Glass (with a width and height), Hardware or Accessory."
   },
   {
    "fieldname": "profile_role",
@@ -76,8 +88,8 @@
    "fieldname": "description",
    "fieldtype": "Data",
    "label": "Description",
-   "read_only": 1,
-   "in_list_view": 1
+   "in_list_view": 1,
+   "read_only_depends_on": "eval:!doc.is_extra"
   },
   {
    "fieldname": "qty",
@@ -109,23 +121,26 @@
    "fieldname": "length_mm",
    "fieldtype": "Float",
    "label": "Length (mm)",
-   "read_only": 1,
    "in_list_view": 1,
-   "precision": "1"
+   "precision": "1",
+   "non_negative": 1,
+   "read_only_depends_on": "eval:!doc.is_extra"
   },
   {
    "fieldname": "width_mm",
    "fieldtype": "Float",
    "label": "Width (mm)",
-   "read_only": 1,
-   "precision": "1"
+   "precision": "1",
+   "non_negative": 1,
+   "read_only_depends_on": "eval:!doc.is_extra"
   },
   {
    "fieldname": "height_mm",
    "fieldtype": "Float",
    "label": "Height (mm)",
-   "read_only": 1,
-   "precision": "1"
+   "precision": "1",
+   "non_negative": 1,
+   "read_only_depends_on": "eval:!doc.is_extra"
   },
   {
    "fieldname": "area_sqm",
@@ -138,28 +153,28 @@
    "fieldname": "cut_angle",
    "fieldtype": "Data",
    "label": "Cut",
-   "read_only": 1
+   "read_only_depends_on": "eval:!doc.is_extra"
   },
   {
    "fieldname": "profile",
    "fieldtype": "Link",
    "label": "Profile",
    "options": "NXG Profile Master",
-   "read_only": 1
+   "read_only_depends_on": "eval:!doc.is_extra"
   },
   {
    "fieldname": "hardware",
    "fieldtype": "Link",
    "label": "Hardware",
    "options": "NXG Hardware Master",
-   "read_only": 1
+   "read_only_depends_on": "eval:!doc.is_extra"
   },
   {
    "fieldname": "item",
    "fieldtype": "Link",
    "label": "Item",
    "options": "Item",
-   "read_only": 1
+   "read_only_depends_on": "eval:!doc.is_extra"
   },
   {
    "fieldname": "resolved",
@@ -213,7 +228,7 @@
  "icon": "package",
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-12-17 14:00:00.000000",
+ "modified": "2026-12-17 16:00:00.000000",
  "modified_by": "Administrator",
  "module": "Aluworks Configurator",
  "name": "NXG Configuration Component",

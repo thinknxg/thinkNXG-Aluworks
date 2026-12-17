@@ -10,6 +10,7 @@ import json
 from thinknxg_aluworks.workflows import events
 from thinknxg_aluworks.calculators.pipeline import COMPONENT_KEYS
 from thinknxg_aluworks.calculators.service import run_configuration
+from thinknxg_aluworks.utils import extra_components
 from thinknxg_aluworks.utils.elevation import elevation_svg
 from thinknxg_aluworks.utils.errors import throw_if_errors
 
@@ -65,12 +66,15 @@ class NXGProductConfiguration(Document):
 		result = run_configuration(self.engine_input())
 		throw_if_errors(result["errors"], _("Configuration Error"))
 		manual = self.manual_quantities()
+		extras = extra_components.finish(extra_components.extra_rows(self.components))  # added by hand: kept as they are
 		self.set("components", [])
 		for comp in result["components"]:
 			self.append("components", {k: comp.get(k) for k in COMPONENT_KEYS})
 		dropped = self.apply_manual_quantities(manual)
+		for extra in extras:
+			self.append("components", {k: extra.get(k) for k in COMPONENT_KEYS + ("calc_qty", "qty_edited", "is_extra")})
 		self.geometry_json = json.dumps(result["geometry"])
-		self.update(result["summary"])
+		self.update(extra_components.add_to_summary(result["summary"], extras))
 		self.warnings = "\n".join(result["warnings"] + [_("Quantity typed for {0} no longer matches a component and was dropped").format(d) for d in dropped])
 		self._derived_status = "Configured" if not result["unresolved"] else "Draft"
 		if self.is_new():
@@ -89,6 +93,8 @@ class NXGProductConfiguration(Document):
 		"""{(component key, n): qty} for the rows whose Qty was typed in: it differs from the quantity calculated at the last save."""
 		counts, manual = {}, {}
 		for row in self.components:
+			if row.is_extra:
+				continue
 			key = self.component_key(row)
 			counts[key] = counts.get(key, 0) + 1
 			if row.calc_qty is not None and abs((row.qty or 0) - (row.calc_qty or 0)) > 1e-6:
@@ -101,6 +107,8 @@ class NXGProductConfiguration(Document):
 		"""Remember the calculated quantity on every row, and put the typed quantities back. Returns the typed ones that matched nothing."""
 		counts = {}
 		for row in self.components:
+			if row.is_extra:
+				continue
 			key = self.component_key(row)
 			counts[key] = counts.get(key, 0) + 1
 			row.calc_qty = row.qty

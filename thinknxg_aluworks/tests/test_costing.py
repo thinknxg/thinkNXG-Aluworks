@@ -548,6 +548,13 @@ class TestEstimateComponents(unittest.TestCase):
 		empty["sheet"]["process_rates"] = []
 		self.assertTrue(C.build_estimate(empty)["errors"])
 
+	def test_an_extra_component_is_priced_like_any_other(self):
+		base = C.build_estimate(estimate_input())
+		data = estimate_input()
+		extra = dict([c for c in data["configs"]["CFG-1"]["components"] if c.get("component_kind") == "Profile"][0], element="Extra", is_extra=1)
+		data["configs"]["CFG-1"]["components"].append(extra)
+		self.assertGreater(C.build_estimate(data)["totals"]["total_material"], base["totals"]["total_material"])
+
 	def test_labour_and_transport_rate_are_quantity_times_rate(self):
 		data = full_input()
 		name = data["openings"][0]["name"]

@@ -8,6 +8,7 @@ from frappe.model.document import Document
 from thinknxg_aluworks.aluworks_configurator.doctype.nxg_product_configuration.nxg_product_configuration import NXGProductConfiguration
 from thinknxg_aluworks.calculators.pipeline import COMPONENT_KEYS
 from thinknxg_aluworks.calculators.service import run_configuration
+from thinknxg_aluworks.utils import extra_components
 from thinknxg_aluworks.utils.errors import throw_if_errors
 
 
@@ -53,12 +54,15 @@ class NXGConfigurationTemplate(Document):
 		data = self.as_dict()
 		data["divisions"] = [d.as_dict() for d in self.divisions]
 		manual = self.manual_quantities()
+		extras = extra_components.finish(extra_components.extra_rows(self.components))  # added by hand: kept as they are
 		result = run_configuration(data)
 		throw_if_errors(result["errors"], _("Template Error"))
 		self.set("components", [])
 		for comp in result["components"]:
 			self.append("components", {k: comp.get(k) for k in COMPONENT_KEYS})
 		lost = self.apply_manual_quantities(manual)
+		for extra in extras:
+			self.append("components", {k: extra.get(k) for k in COMPONENT_KEYS + ("calc_qty", "qty_edited", "is_extra")})
 		if lost:
 			frappe.msgprint(_("These quantities were not kept because the component no longer exists: {0}").format(", ".join(lost)), indicator="orange")
 		self.saved_by = frappe.session.user

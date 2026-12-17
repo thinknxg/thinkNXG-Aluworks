@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.32.0
+
+Extra Components: a one-off component can be added by hand in a Product Configuration and in a Configuration Template (Add Row in the Components table). Choose the kind and fill what it needs: Profile (profile and length), Glass (width and height), Hardware (hardware item) or Accessory (item), with the quantity. Extra rows are marked Extra, are never removed when the calculated rows are rebuilt (save, resize, new version), count in the summary totals, and flow into the estimate costing, BOM and cutting list. A template saved from a configuration carries its extras, and a configuration made from a template receives them. Incomplete rows are refused on save with the reason. Calculated rows stay locked except the Qty. Run `bench migrate` (new Extra check on the component row; Component Kind becomes a list).
+
 ## 1.31.0
 
 NXG Configuration Template: the Qty of a component can be typed in the template's Components table, as in a Product Configuration (1.27.0). A typed quantity is kept when the template is saved or recalculated (also at another size); every other component keeps following the calculation. The template remembers the calculated quantity of each row (Calculated Qty) and marks typed rows (Qty Edited). Loading the template into a configuration applies the typed quantities, and a template saved from a configuration brings the quantities typed there. A typed quantity is not reported as "the masters have changed". Rows cannot be added or removed. Run `bench migrate`.
