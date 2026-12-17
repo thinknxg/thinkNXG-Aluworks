@@ -1,6 +1,9 @@
 frappe.ui.form.on("NXG Configuration Template", {
   components_add(frm, cdt, cdn) {  // Add Row adds an extra component, kept as it is when the template is recalculated
-    frappe.model.set_value(cdt, cdn, { is_extra: 1, element: "Extra", component_kind: "Accessory", qty: 1 });
+    frappe.model.set_value(cdt, cdn, { is_extra: 1, element: "Extra", component_kind: "Accessory", qty: 1 }).then(() => {
+      const row = frm.fields_dict.components.grid.grid_rows_by_docname[cdn];
+      if (row) row.refresh();  // redraw so the fields it unlocks (read_only_depends_on) become editable
+    });
   },
   refresh(frm) {
     if (frm.is_new()) return;

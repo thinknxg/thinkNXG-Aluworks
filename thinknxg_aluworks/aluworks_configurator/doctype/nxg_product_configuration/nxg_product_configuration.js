@@ -152,7 +152,12 @@ frappe.ui.form.on("NXG Product Configuration", {
 
 // Add Row adds an extra component: the calculated rows are rebuilt on save, extra rows are kept as they are
 function nxg_extra_row(frm, cdt, cdn) {
-  frappe.model.set_value(cdt, cdn, { is_extra: 1, element: "Extra", component_kind: "Accessory", qty: 1 });
+  // set the flag first, then redraw the row so the fields it unlocks (read_only_depends_on) become editable
+  frappe.model.set_value(cdt, cdn, { is_extra: 1, element: "Extra", component_kind: "Accessory", qty: 1 }).then(() => {
+    const grid = frm.fields_dict.components && frm.fields_dict.components.grid;
+    const row = grid && grid.grid_rows_by_docname && grid.grid_rows_by_docname[cdn];
+    if (row) { row.refresh(); }
+  });
 }
 frappe.ui.form.on("NXG Product Configuration", { components_add: nxg_extra_row });
 
