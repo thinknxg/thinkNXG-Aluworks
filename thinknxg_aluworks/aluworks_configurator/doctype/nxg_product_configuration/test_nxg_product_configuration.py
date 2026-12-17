@@ -297,8 +297,54 @@ class TestNXGProductConfiguration(IntegrationTestCase):
 		cfg, payload = self._template_payload()
 		name = api.save_template(payload, "_Test Tpl Drift")
 		row = frappe.get_doc("NXG Configuration Template", name).components[0]
-		frappe.db.set_value("NXG Configuration Component", row.name, "qty", (row.qty or 1) + 5)
+		frappe.db.set_value("NXG Configuration Component", row.name, "calc_qty", (row.qty or 1) + 5)  # the quantity the masters gave when it was saved
 		self.assertTrue(api.get_template(name)["changed_since_saved"])
+
+	def _glass_row(self, tpl):
+		return [c for c in tpl.components if c.component_kind == "Glass"][0]
+
+	def test_a_quantity_typed_into_a_template_is_kept_and_applied_when_it_is_loaded(self):
+		from thinknxg_aluworks.api import configurator as api
+
+		cfg, payload = self._template_payload()
+		name = api.save_template(payload, "_Test Tpl Typed Qty")
+		tpl = frappe.get_doc("NXG Configuration Template", name)
+		glass = self._glass_row(tpl)
+		auto = glass.qty
+		self.assertEqual((glass.calc_qty, glass.qty_edited), (auto, 0))
+		glass.qty = auto + 3
+		tpl.save()
+		again = frappe.get_doc("NXG Configuration Template", name)  # reopened
+		self.assertEqual((self._glass_row(again).qty, self._glass_row(again).calc_qty, self._glass_row(again).qty_edited), (auto + 3, auto, 1))
+		self.assertEqual(sum(c.qty_edited for c in again.components), 1)  # nothing else changed
+		again.width_mm = 2000  # a recalculation at another size keeps it
+		again.save()
+		self.assertEqual(self._glass_row(again).qty, auto + 3)
+		res = api.get_template(name, self.opening)
+		self.assertFalse(res["changed_since_saved"])  # a typed quantity is not a change in the masters
+		self.assertEqual([c["qty"] for c in res["components"] if c["component_kind"] == "Glass"][0], auto + 3)
+		created = frappe.get_doc("NXG Product Configuration", api.new_configuration_from_template(name, self.opening))
+		new_glass = [c for c in created.components if c.component_kind == "Glass"][0]
+		self.assertEqual((new_glass.qty, new_glass.qty_edited), (auto + 3, 1))
+		self.assertEqual(sum(c.qty_edited for c in created.components), 1)  # the others follow the calculation
+		again.reload()
+		self.assertEqual(self._glass_row(again).qty, auto + 3)  # the template is untouched
+		glass = self._glass_row(again)
+		glass.qty = glass.calc_qty  # typing the calculated value returns it to automatic
+		again.save()
+		self.assertEqual(self._glass_row(again).qty_edited, 0)
+
+	def test_quantities_typed_on_the_configuration_travel_with_its_template(self):
+		from thinknxg_aluworks.api import configurator as api
+
+		cfg, _payload = self._template_payload()
+		glass = [c for c in cfg.components if c.component_kind == "Glass"][0]
+		auto = glass.qty
+		glass.qty = auto + 2
+		cfg.save()
+		name = api.save_template(frappe.as_json(cfg.as_dict()), "_Test Tpl From Typed")
+		tpl = frappe.get_doc("NXG Configuration Template", name)
+		self.assertEqual((self._glass_row(tpl).qty, self._glass_row(tpl).qty_edited), (auto + 2, 1))
 
 	def test_template_names_updates_and_validation(self):
 		from thinknxg_aluworks.api import configurator as api

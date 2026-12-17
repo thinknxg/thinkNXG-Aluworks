@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.31.0
+
+NXG Configuration Template: the Qty of a component can be typed in the template's Components table, as in a Product Configuration (1.27.0). A typed quantity is kept when the template is saved or recalculated (also at another size); every other component keeps following the calculation. The template remembers the calculated quantity of each row (Calculated Qty) and marks typed rows (Qty Edited). Loading the template into a configuration applies the typed quantities, and a template saved from a configuration brings the quantities typed there. A typed quantity is not reported as "the masters have changed". Rows cannot be added or removed. Run `bench migrate`.
+
 ## 1.30.0
 
 Estimate: labour and transport are entered per opening only. The estimate-level Labour Quantity, Labour per Opening, Transport Quantity and Transport per Opening fields (a lump spread over the openings) are removed, so there is one way to price them: the Opening Rates table, with **Apply Rates** to set quantity and rates for all openings, a series or the ticked openings at once. The estimate keeps two read-only totals, Total Labour Rate and Total Transport Amount (the sum of the openings, in the estimate currency). Rows start from the cost sheet with no quantity (an opening with no quantity is priced from the cost sheet as before); a new cost sheet resets the rows that were not typed. Run `bench migrate`.

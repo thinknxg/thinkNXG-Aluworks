@@ -1,6 +1,6 @@
 {
  "actions": [],
- "creation": "2026-12-15 08:00:00.000000",
+ "creation": "2026-12-17 14:00:00.000000",
  "description": "The budget of one head on a project, with what is committed and spent against it.",
  "doctype": "DocType",
  "engine": "InnoDB",
@@ -101,7 +101,7 @@
  "icon": "list",
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-12-15 08:00:00.000000",
+ "modified": "2026-12-17 14:00:00.000000",
  "modified_by": "Administrator",
  "module": "Aluworks Procurement",
  "name": "NXG Budget Line",

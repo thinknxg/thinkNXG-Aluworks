@@ -5,6 +5,7 @@ import frappe
 from frappe import _
 from frappe.model.document import Document
 
+from thinknxg_aluworks.aluworks_configurator.doctype.nxg_product_configuration.nxg_product_configuration import NXGProductConfiguration
 from thinknxg_aluworks.calculators.pipeline import COMPONENT_KEYS
 from thinknxg_aluworks.calculators.service import run_configuration
 from thinknxg_aluworks.utils.errors import throw_if_errors
@@ -41,14 +42,24 @@ class NXGConfigurationTemplate(Document):
 		saved_on: DF.Datetime | None
 	# end: auto-generated types
 
+	# the same typed-quantity rules as a product configuration: a quantity typed in the Components table is kept when the structure is recalculated
+	component_key = staticmethod(NXGProductConfiguration.component_key)
+	manual_quantities = NXGProductConfiguration.manual_quantities
+	apply_manual_quantities = NXGProductConfiguration.apply_manual_quantities
+
 	def validate(self):
-		"""A template is always a configuration that works: the engine runs on save and the component structure is stored with it."""
+		"""A template is always a configuration that works: the engine runs on save and the component structure is stored with it.
+		Quantities typed in by the user stay; every other quantity follows the calculation."""
 		data = self.as_dict()
 		data["divisions"] = [d.as_dict() for d in self.divisions]
+		manual = self.manual_quantities()
 		result = run_configuration(data)
 		throw_if_errors(result["errors"], _("Template Error"))
 		self.set("components", [])
 		for comp in result["components"]:
 			self.append("components", {k: comp.get(k) for k in COMPONENT_KEYS})
+		lost = self.apply_manual_quantities(manual)
+		if lost:
+			frappe.msgprint(_("These quantities were not kept because the component no longer exists: {0}").format(", ".join(lost)), indicator="orange")
 		self.saved_by = frappe.session.user
 		self.saved_on = frappe.utils.now_datetime()

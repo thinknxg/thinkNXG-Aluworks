@@ -1,4 +1,9 @@
 frappe.ui.form.on("NXG Configuration Template", {
+  setup(frm) {
+    const grid = frm.get_field("components").grid;  // components are calculated: only the quantity is typed, rows are not added or removed
+    grid.cannot_add_rows = true;
+    grid.cannot_delete_rows = true;
+  },
   refresh(frm) {
     if (frm.is_new()) return;
     frm.add_custom_button(__("New Configuration"), () => {
