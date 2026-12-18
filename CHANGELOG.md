@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.33.2
+
+Profile roles for the Gulf Extrusions library, read from the catalogue page headings and the labels on the drawings. About 300 profiles (plus 20517 and 20518, two TB 105 frames the first extraction had missed) that carried the placeholder role "Other" now have Frame, Sash, Mullion, Transom, Interlock, Rail, Stile, Adapter, Bead or Reinforcement. Mullion/Transom pages are given Mullion, and Sash/Interlock pages Sash, and both stay marked [check role] because the catalogue uses one page for two roles. 19 profiles on unlabelled drawing pages (mostly Hinged 45 door sections) stay Other until someone checks them. Existing sites run `gulf_extrusions.apply_roles` (also run by `load`); it changes only profiles whose role is still Other.
+
 ## 1.33.1
 
 Gulf Extrusions library is now complete and linked. The same load command also creates the supplier (Gulf Extrusions Co. LLC), the item group Aluminium Profiles, seven Product Systems with one Product Series each (Sliding 105-125, TB 105 Sliding, Montana TB 120 Sliding, Hinged 45, TB 600 Hinged, Vortex 70 Curtain Wall, Curtain Wall 50), one stock Item per profile (GE-<die number>, unit Meter, weight per metre, supplier part number) and links every Profile Master to its series and item. A profile used by several systems has one Profile Master per series, all pointing at the same Item. Profiles loaded by 1.33.0 are linked in place. Nothing that already exists is overwritten.

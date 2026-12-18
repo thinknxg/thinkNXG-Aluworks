@@ -83,6 +83,28 @@ def _ensure_brand():
 
 
 @frappe.whitelist()
+def apply_roles():
+	"""Give the profile role from the catalogue to Gulf Extrusions profiles that still have the placeholder role "Other".
+
+	Only masters whose role is still Other are touched, so a role you have chosen yourself is never changed.
+	A description's "[check role]" note is removed when the catalogue role is certain. Returns the number changed.
+	"""
+	frappe.only_for(("System Manager", "NXG Product Engineer", "Administrator"))
+	changed = 0
+	for row in read_rows():
+		if row["profile_role"] == "Other":
+			continue
+		for name, desc in frappe.get_all("NXG Profile Master", {"profile_code": row["profile_code"], "brand": BRAND, "profile_role": "Other"}, ["name", "description"], as_list=True):
+			values = {"profile_role": row["profile_role"]}
+			if str(row.get("needs_review")) != "1" and desc and desc.endswith(" [check role]"):
+				values["description"] = desc[: -len(" [check role]")]
+			frappe.db.set_value("NXG Profile Master", name, values)
+			changed += 1
+	frappe.db.commit()
+	return changed
+
+
+@frappe.whitelist()
 def load(overwrite=0, standard_length_mm=STANDARD_LENGTH_MM):
 	"""Create or complete the Gulf Extrusions library. Returns counts of what was created, updated or linked."""
 	frappe.only_for(("System Manager", "NXG Product Engineer", "Administrator"))
@@ -126,4 +148,5 @@ def load(overwrite=0, standard_length_mm=STANDARD_LENGTH_MM):
 				frappe.get_doc({"doctype": "NXG Profile Master", **values}).insert(ignore_permissions=True)
 				result["profiles_created"] += 1
 	frappe.db.commit()
+	result["roles_set"] = apply_roles()
 	return result

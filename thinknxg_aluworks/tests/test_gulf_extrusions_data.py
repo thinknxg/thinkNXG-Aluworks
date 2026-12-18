@@ -45,6 +45,15 @@ class TestGulfExtrusionsData(unittest.TestCase):
 		self.assertTrue(shared)
 		self.assertEqual(G.row_systems({"systems": "TB 105 Sliding; Montana TB 120 Sliding"}), ["TB 105 Sliding", "Montana TB 120 Sliding"])
 
+	def test_most_profiles_have_a_catalogue_role(self):
+		other_unchecked = [r for r in self.rows if r["profile_role"] == "Other" and r["needs_review"] == "1"]
+		self.assertLess(len(other_unchecked), 30)
+		roles = {r["profile_role"] for r in self.rows}
+		self.assertTrue({"Frame", "Sash", "Mullion", "Transom", "Bead", "Adapter", "Reinforcement"} <= roles)
+		by = {r["profile_code"]: r for r in self.rows}
+		for code, role in (("20518", "Frame"), ("20519", "Sash"), ("18167", "Mullion"), ("19220", "Transom"), ("18009", "Reinforcement"), ("25592", "Interlock")):
+			self.assertEqual(by[code]["profile_role"], role)
+
 	def test_item_codes_and_descriptions(self):
 		self.assertEqual(G.item_code("20501"), "GE-20501")
 		self.assertTrue(all(len(G.description(r)) <= 140 for r in self.rows))

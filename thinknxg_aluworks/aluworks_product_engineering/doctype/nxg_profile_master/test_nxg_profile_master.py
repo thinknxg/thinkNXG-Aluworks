@@ -72,6 +72,21 @@ class TestNXGProfileMaster(IntegrationTestCase):
 		G.load(overwrite=1)  # an explicit overwrite restores the catalogue values
 		self.assertNotEqual(frappe.db.get_value("NXG Profile Master", name, "profile_role"), "Mullion")
 
+	def test_catalogue_roles_replace_other_but_not_your_choices(self):
+		from thinknxg_aluworks.setup import gulf_data as D, gulf_extrusions as G
+
+		G.load()
+		by = {r["profile_code"]: r for r in D.read_rows()}
+		mine = frappe.db.get_value("NXG Profile Master", {"profile_code": "20519", "brand": D.BRAND})
+		mullion = frappe.db.get_value("NXG Profile Master", {"profile_code": "18167", "brand": D.BRAND})
+		frappe.db.set_value("NXG Profile Master", mine, "profile_role", "Other")
+		frappe.db.set_value("NXG Profile Master", mullion, "profile_role", "Rail")  # chosen by the user
+		self.assertGreaterEqual(G.apply_roles(), 1)
+		self.assertEqual(frappe.db.get_value("NXG Profile Master", mine, "profile_role"), by["20519"]["profile_role"])
+		self.assertEqual(frappe.db.get_value("NXG Profile Master", mullion, "profile_role"), "Rail")
+		self.assertEqual(G.apply_roles(), 0)
+		frappe.db.set_value("NXG Profile Master", mullion, "profile_role", by["18167"]["profile_role"])
+
 	def test_profiles_loaded_before_series_existed_get_linked(self):
 		from thinknxg_aluworks.setup import gulf_data as D, gulf_extrusions as G
 
