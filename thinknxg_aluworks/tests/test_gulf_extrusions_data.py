@@ -1,8 +1,9 @@
-import csv
-import os
 import unittest
 
 from thinknxg_aluworks.setup import gulf_data as G
+
+CATEGORIES = {"Window", "Door", "Partition", "Curtain Wall", "Structural Glazing", "Shopfront", "Louver", "Railing", "Shower Enclosure", "Custom Fabrication"}
+OPERATIONS = {"Sliding", "Casement", "Tilt and Turn", "Fixed", "Folding", "Lift and Slide", "French", "Panel", "Flush", "Multi-Track", "Combination", "Not Applicable"}
 
 
 class TestGulfExtrusionsData(unittest.TestCase):
@@ -21,8 +22,17 @@ class TestGulfExtrusionsData(unittest.TestCase):
 
 	def test_roles_are_valid_and_every_system_is_present(self):
 		self.assertTrue(all(r["profile_role"] in G.ROLES for r in self.rows))
-		systems = {s.strip() for r in self.rows for s in r["systems"].split(";")}
-		self.assertEqual(systems, {"Curtain Wall 50", "Montana TB 120 Sliding", "Hinged 45", "Sliding 105/125", "TB 105 Sliding", "TB 600", "Vortex 70"})
+		systems = {k for r in self.rows for k in G.row_systems(r)}
+		self.assertEqual(systems, set(G.ORDER))
+
+	def test_every_system_is_defined_with_valid_choices(self):
+		self.assertEqual(len(G.ORDER), len(set(G.ORDER)))
+		self.assertEqual(len({s["system_name"] for s in G.SYSTEMS}), len(G.SYSTEMS))
+		self.assertEqual(len({s["series_code"] for s in G.SYSTEMS}), len(G.SYSTEMS))
+		for s in G.SYSTEMS:
+			self.assertIn(s["category"], CATEGORIES)
+			self.assertIn(s["operation"], OPERATIONS)
+			self.assertNotIn("/", s["system_name"])  # the series name is built from it
 
 	def test_known_catalogue_values(self):
 		by = {r["profile_code"]: r for r in self.rows}
@@ -30,5 +40,11 @@ class TestGulfExtrusionsData(unittest.TestCase):
 			self.assertAlmostEqual(float(by[code]["weight_per_metre_kg"]), weight, places=3)
 		self.assertIn("15647 + 15648", by["20501"]["child_profiles"])
 
-	def test_description_fits_the_field(self):
+	def test_shared_profiles_belong_to_several_systems(self):
+		shared = [r for r in self.rows if len(G.row_systems(r)) > 1]
+		self.assertTrue(shared)
+		self.assertEqual(G.row_systems({"systems": "TB 105 Sliding; Montana TB 120 Sliding"}), ["TB 105 Sliding", "Montana TB 120 Sliding"])
+
+	def test_item_codes_and_descriptions(self):
+		self.assertEqual(G.item_code("20501"), "GE-20501")
 		self.assertTrue(all(len(G.description(r)) <= 140 for r in self.rows))

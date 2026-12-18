@@ -29,27 +29,60 @@ class TestNXGProfileMaster(IntegrationTestCase):
 	def test_aluminium_requires_weight(self):
 		self.assertRaises(frappe.ValidationError, self._profile(weight_per_metre_kg=0).insert)
 
-	def test_gulf_extrusions_library_loads_and_is_safe_to_run_again(self):
-		from thinknxg_aluworks.setup import gulf_extrusions as G
+	def _drop_unlinked_gulf_profiles(self):
+		for stale in frappe.get_all("NXG Profile Master", {"brand": "Gulf Extrusions", "product_series": ["is", "not set"]}, pluck="name"):
+			frappe.delete_doc("NXG Profile Master", stale, force=True)
 
-		first = G.load()
-		self.assertEqual(first["created"] + first["skipped"], len(G.read_rows()))
-		again = G.load()
-		self.assertEqual((again["created"], again["updated"]), (0, 0))
-		doc = frappe.get_doc("NXG Profile Master", {"profile_code": "20501", "brand": G.BRAND})
-		self.assertEqual((doc.material_technology, doc.standard_length_mm, doc.weight_per_metre_kg), ("Aluminium", 6000, 2.488))
-		self.assertAlmostEqual(doc.weight_per_bar_kg, 14.928, places=3)
+	def test_gulf_extrusions_library_is_created_and_linked(self):
+		from thinknxg_aluworks.setup import gulf_data as D, gulf_extrusions as G
 
-	def test_gulf_extrusions_load_keeps_what_you_edited(self):
-		from thinknxg_aluworks.setup import gulf_extrusions as G
+		self._drop_unlinked_gulf_profiles()
+		first = G.load()  # G.load commits, so an earlier run may already have created some of it
+		rows = D.read_rows()
+		pairs = sum(len(D.row_systems(r)) for r in rows)
+		self.assertEqual(first["profiles_created"] + first["profiles_linked"] + first["profiles_skipped"], pairs)
+		self.assertTrue(frappe.db.exists("Supplier", D.SUPPLIER))
+		self.assertEqual(frappe.db.count("NXG Product Series", {"brand": D.BRAND}), 7)
+		system = frappe.get_doc("NXG Product System", "Gulf TB 105 Sliding")
+		self.assertEqual((system.supplier, system.thermal_break, system.operation_type, system.product_category), (D.SUPPLIER, 1, "Sliding", "Window"))
+		self.assertEqual(frappe.db.get_value("NXG Product System", "Gulf Vortex 70 Curtain Wall", "product_category"), "Curtain Wall")
+		series = "Gulf TB 105 Sliding-GE-TB105"
+		self.assertTrue(frappe.db.exists("NXG Product Series", series))
+		master = frappe.get_doc("NXG Profile Master", {"profile_code": "20519", "brand": D.BRAND, "product_series": series})
+		self.assertEqual((master.item, master.standard_length_mm, master.weight_per_metre_kg), ("GE-20519", 6000, 1.238))
+		item = frappe.get_doc("Item", "GE-20519")
+		self.assertEqual((item.stock_uom, item.item_group, item.weight_per_unit, item.supplier_items[0].supplier), ("Meter", D.ITEM_GROUP, 1.238, D.SUPPLIER))
+		self.assertEqual(frappe.db.count("NXG Profile Master", {"brand": D.BRAND, "product_series": ["is", "not set"]}), 0)
+		self.assertEqual(frappe.db.count("NXG Profile Master", {"brand": D.BRAND, "item": ["is", "not set"]}), 0)
+		shared = next(r for r in rows if len(D.row_systems(r)) > 1)
+		self.assertEqual(frappe.db.count("NXG Profile Master", {"brand": D.BRAND, "profile_code": shared["profile_code"]}), len(D.row_systems(shared)))
+		self.assertEqual(len({frappe.db.get_value("NXG Profile Master", {"brand": D.BRAND, "profile_code": shared["profile_code"], "product_series": f"{D.SYSTEM_BY_KEY[k]['system_name']}-{D.SYSTEM_BY_KEY[k]['series_code']}"}, "item") for k in D.row_systems(shared)}), 1)
 
+	def test_gulf_extrusions_load_is_safe_to_run_again_and_keeps_edits(self):
+		from thinknxg_aluworks.setup import gulf_data as D, gulf_extrusions as G
+
+		self._drop_unlinked_gulf_profiles()
 		G.load()
-		name = frappe.db.get_value("NXG Profile Master", {"profile_code": "20501", "brand": G.BRAND})
+		again = G.load()
+		self.assertEqual((again["systems"], again["series"], again["items"], again["profiles_created"], again["profiles_linked"], again["profiles_updated"]), (0, 0, 0, 0, 0, 0))
+		name = frappe.db.get_value("NXG Profile Master", {"profile_code": "20501", "brand": D.BRAND})
 		frappe.db.set_value("NXG Profile Master", name, {"profile_role": "Mullion", "purchase_rate_per_kg": 12.5})
 		G.load()
 		self.assertEqual(frappe.db.get_value("NXG Profile Master", name, "profile_role"), "Mullion")
 		G.load(overwrite=1)  # an explicit overwrite restores the catalogue values
 		self.assertNotEqual(frappe.db.get_value("NXG Profile Master", name, "profile_role"), "Mullion")
+
+	def test_profiles_loaded_before_series_existed_get_linked(self):
+		from thinknxg_aluworks.setup import gulf_data as D, gulf_extrusions as G
+
+		for stale in frappe.get_all("NXG Profile Master", {"profile_code": "20501", "brand": D.BRAND}, pluck="name"):
+			frappe.delete_doc("NXG Profile Master", stale, force=True)  # G.load commits, so earlier runs leave data behind
+		doc = frappe.get_doc({"doctype": "NXG Profile Master", "profile_code": "20501", "material_technology": "Aluminium", "profile_role": "Frame",
+							  "brand": D.BRAND, "weight_per_metre_kg": 2.488, "standard_length_mm": 6000}).insert()
+		G.load()
+		self.assertEqual(frappe.db.get_value("NXG Profile Master", doc.name, "product_series"), "Gulf Montana TB 120 Sliding-GE-MT120")
+		self.assertEqual(frappe.db.get_value("NXG Profile Master", doc.name, "item"), "GE-20501")
+		self.assertEqual(frappe.db.count("NXG Profile Master", {"brand": D.BRAND, "profile_code": "20501"}), 1)
 
 	def test_cost_fields_are_permlevel_1(self):
 		meta = frappe.get_meta("NXG Profile Master")

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.33.1
+
+Gulf Extrusions library is now complete and linked. The same load command also creates the supplier (Gulf Extrusions Co. LLC), the item group Aluminium Profiles, seven Product Systems with one Product Series each (Sliding 105-125, TB 105 Sliding, Montana TB 120 Sliding, Hinged 45, TB 600 Hinged, Vortex 70 Curtain Wall, Curtain Wall 50), one stock Item per profile (GE-<die number>, unit Meter, weight per metre, supplier part number) and links every Profile Master to its series and item. A profile used by several systems has one Profile Master per series, all pointing at the same Item. Profiles loaded by 1.33.0 are linked in place. Nothing that already exists is overwritten.
+
 ## 1.33.0
 
 Gulf Extrusions profile library: 468 aluminium profiles from the Gulf Extrusions catalogues (Sliding 105/125, TB 105 Sliding, Montana TB 120 Sliding, Hinged 45, Vortex 70, Curtain Wall 50 and TB 600) with die number, weight per metre, the systems each belongs to and, for thermal break profiles, the two aluminium parts it is made from. Load with `bench --site <site> execute thinknxg_aluworks.setup.gulf_extrusions.load`; it is safe to run again and never overwrites a profile you have edited (`overwrite=1` restores catalogue values). Profile role is set only where the catalogue's section heading makes it clear (Frame, Sash, Bead); the other profiles load as Other and are marked "[check role]" in the description. Standard bar length is set to 6000 mm (the catalogues do not state it). Rates are not included.

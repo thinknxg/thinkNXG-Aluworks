@@ -1,42 +1,129 @@
-"""Gulf Extrusions profile library: loads data/gulf_extrusions_profiles.csv into NXG Profile Master.
+"""Gulf Extrusions library: supplier, product systems, product series, items and profiles, all linked.
 
-Source: the Gulf Extrusions system catalogues (Sliding 105/125, TB 105, Montana TB 120, Hinged 45, Vortex 70,
-Curtain Wall 50, TB 600). Run on a site with:
+Reads data/gulf_extrusions_profiles.csv (from the Gulf Extrusions system catalogues). Run on a site with:
 
 	bench --site <site> execute thinknxg_aluworks.setup.gulf_extrusions.load
 
-Safe to run again: a profile code that already exists is left exactly as it is unless overwrite=1.
-Review the rows flagged needs_review (profile role not identified from the catalogue) before using them in rules.
+Safe to run again. Anything that already exists is left as it is (a profile's role, rates and edits are never
+overwritten unless overwrite=1); the run only fills in what is missing, including the system, series and item links.
+A profile that belongs to several systems has one Profile Master per series, all pointing at the same Item.
+Review the profiles marked [check role] before using them in calculation rules.
 """
 
 import frappe
 
-from thinknxg_aluworks.setup.gulf_data import BRAND, STANDARD_LENGTH_MM, description, read_rows
+from thinknxg_aluworks.setup.gulf_data import (
+	BRAND,
+	ITEM_GROUP,
+	STANDARD_LENGTH_MM,
+	SUPPLIER,
+	SYSTEM_BY_KEY,
+	SYSTEMS,
+	description,
+	item_code,
+	read_rows,
+	row_systems,
+)
+
+
+def _ensure(doctype, filters, values):
+	name = frappe.db.get_value(doctype, filters)
+	if name:
+		return name, False
+	return frappe.get_doc({"doctype": doctype, **values}).insert(ignore_permissions=True).name, True
+
+
+def ensure_supplier():
+	group = (frappe.db.get_value("Supplier Group", {"is_group": 0}) or "All Supplier Groups")
+	return _ensure("Supplier", {"supplier_name": SUPPLIER}, {
+		"supplier_name": SUPPLIER, "supplier_group": group, "supplier_type": "Company", "country": "United Arab Emirates",
+	})
+
+
+def ensure_item_group():
+	parent = "Raw Material" if frappe.db.exists("Item Group", "Raw Material") else "All Item Groups"
+	return _ensure("Item Group", {"item_group_name": ITEM_GROUP}, {"item_group_name": ITEM_GROUP, "parent_item_group": parent, "is_group": 0})[0]
+
+
+def ensure_systems(supplier):
+	"""Returns {key: (system name, series name)}; creates the missing ones."""
+	out, created = {}, {"systems": 0, "series": 0}
+	for s in SYSTEMS:
+		system, new = _ensure("NXG Product System", {"system_name": s["system_name"]}, {
+			"system_name": s["system_name"], "material_technology": "Aluminium", "product_category": s["category"],
+			"operation_type": s["operation"], "brand": BRAND, "supplier": supplier, "thermal_break": s["thermal_break"],
+			"description": "Gulf Extrusions " + s["series_name"].replace("Gulf ", "") + " system (" + str(s["depth"]) + " mm). Profiles from the Gulf Extrusions catalogue.",
+		})
+		created["systems"] += new
+		series, new = _ensure("NXG Product Series", {"product_system": system, "series_code": s["series_code"]}, {
+			"product_system": system, "series_code": s["series_code"], "series_name": s["series_name"],
+			"material_technology": "Aluminium", "brand": BRAND, "frame_depth_mm": s["depth"],
+		})
+		created["series"] += new
+		out[s["key"]] = (system, series)
+	return out, created
+
+
+def ensure_item(code, weight, supplier, group):
+	name = item_code(code)
+	if frappe.db.exists("Item", name):
+		return name, False
+	frappe.get_doc({
+		"doctype": "Item", "item_code": name, "item_name": "Gulf Extrusions profile " + code, "item_group": group,
+		"stock_uom": "Meter", "is_stock_item": 1, "is_purchase_item": 1, "is_sales_item": 0, "brand": BRAND,
+		"weight_per_unit": weight, "weight_uom": "Kg", "description": "Aluminium extrusion, Gulf Extrusions die " + code + ", " + str(weight) + " kg per metre",
+		"supplier_items": [{"supplier": supplier, "supplier_part_no": code}],
+	}).insert(ignore_permissions=True)
+	return name, True
+
+
+def _ensure_brand():
+	if not frappe.db.exists("Brand", BRAND):
+		frappe.get_doc({"doctype": "Brand", "brand": BRAND}).insert(ignore_permissions=True)
 
 
 @frappe.whitelist()
 def load(overwrite=0, standard_length_mm=STANDARD_LENGTH_MM):
-	"""Create the Gulf Extrusions profiles. Returns {"created": n, "updated": n, "skipped": n}."""
+	"""Create or complete the Gulf Extrusions library. Returns counts of what was created, updated or linked."""
 	frappe.only_for(("System Manager", "NXG Product Engineer", "Administrator"))
-	result = {"created": 0, "updated": 0, "skipped": 0}
+	result = {"supplier": 0, "systems": 0, "series": 0, "items": 0, "profiles_created": 0, "profiles_linked": 0, "profiles_updated": 0, "profiles_skipped": 0}
+	_ensure_brand()
+	supplier, new = ensure_supplier()
+	result["supplier"] = int(new)
+	group = ensure_item_group()
+	mapping, made = ensure_systems(supplier)
+	result["systems"], result["series"] = made["systems"], made["series"]
 	for row in read_rows():
-		code = row["profile_code"]
-		existing = frappe.db.get_value("NXG Profile Master", {"profile_code": code, "brand": BRAND})
-		values = {
-			"profile_code": code, "material_technology": "Aluminium", "profile_role": row["profile_role"],
-			"description": description(row), "brand": BRAND, "weight_per_metre_kg": float(row["weight_per_metre_kg"]),
-			"standard_length_mm": float(standard_length_mm),
-		}
-		if existing and not int(overwrite):
-			result["skipped"] += 1
-			continue
-		if existing:
-			doc = frappe.get_doc("NXG Profile Master", existing)
-			doc.update(values)
-			doc.save(ignore_permissions=True)
-			result["updated"] += 1
-		else:
-			frappe.get_doc({"doctype": "NXG Profile Master", **values}).insert(ignore_permissions=True)
-			result["created"] += 1
+		code, weight = row["profile_code"], float(row["weight_per_metre_kg"])
+		item, new = ensure_item(code, weight, supplier, group)
+		result["items"] += int(new)
+		for key in row_systems(row):
+			system, series = mapping[key]
+			values = {
+				"profile_code": code, "material_technology": "Aluminium", "profile_role": row["profile_role"], "description": description(row),
+				"brand": BRAND, "weight_per_metre_kg": weight, "standard_length_mm": float(standard_length_mm),
+				"product_series": series, "item": item,
+			}
+			mine = frappe.db.get_value("NXG Profile Master", {"profile_code": code, "brand": BRAND, "product_series": series})
+			unlinked = frappe.db.get_value("NXG Profile Master", {"profile_code": code, "brand": BRAND, "product_series": ["is", "not set"]})
+			if mine and not int(overwrite):
+				if not frappe.db.get_value("NXG Profile Master", mine, "item"):
+					frappe.db.set_value("NXG Profile Master", mine, "item", item)
+					result["profiles_linked"] += 1
+				else:
+					result["profiles_skipped"] += 1
+			elif unlinked and not mine:  # a profile loaded earlier without a series: attach the first system's series and the item
+				doc = frappe.get_doc("NXG Profile Master", unlinked)
+				doc.product_series, doc.item = series, item
+				doc.save(ignore_permissions=True)
+				result["profiles_linked"] += 1
+			elif mine:
+				doc = frappe.get_doc("NXG Profile Master", mine)
+				doc.update(values)
+				doc.save(ignore_permissions=True)
+				result["profiles_updated"] += 1
+			else:
+				frappe.get_doc({"doctype": "NXG Profile Master", **values}).insert(ignore_permissions=True)
+				result["profiles_created"] += 1
 	frappe.db.commit()
 	return result
