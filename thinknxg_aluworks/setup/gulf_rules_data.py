@@ -4,6 +4,7 @@ Profile choices come from the 3D section and assembly pages of the Gulf Extrusio
 cutting formulas, so the lengths follow the usual window rules and every deduction is an editable constant:
 
   - overlap		  how far a sliding sash runs into the next one
+  - glass_bite	   curtain wall glass: how far the glass edge runs behind the profile (glass_clearance: gap left all round)
   - leaf_gap		 clearance between a door leaf and its frame opening (glass_deduction_w and _h: profile faces taken off the leaf)
   - sash_gap		 total clearance between a casement sash and its frame opening
   - bead_allowance   how much longer a glazing bead is cut than the glass edge it holds
@@ -216,5 +217,52 @@ RULES = {
 			_p("10372", "PH", "2", "45", "Glazing bead vertical"),
 			_glass("PW - glass_deduction", "PH - glass_deduction"),
 		]),
+	],
+	"Vortex 70": [
+		("Frame", [], [
+			_p("14015", "H", "2", "90", "Edge mullion"),
+			_p("14128", "(CW - (COLS - 1) * MULLION) / COLS", "2 * COLS", "90", "Edge transom"),
+		]),
+		("Vertical Mullion", [], [_p("14015", "H", "COLS - 1", "90", "Mullion")]),
+		("Horizontal Transom", [], [_p("14128", "(CW - (COLS - 1) * MULLION) / COLS", "(ROWS - 1) * COLS", "90", "Transom")]),
+		("Fixed", [("glass_bite", 15), ("glass_clearance", 5)], [_glass("PW + 2 * glass_bite - 2 * glass_clearance", "PH + 2 * glass_bite - 2 * glass_clearance")]),
+		("Casement Left", [("sash_gap", 14), ("glass_deduction", 100)], [
+			_p("81201", "PH - sash_gap", "2", "45", "Sash vertical"),
+			_p("81201", "PW - sash_gap", "2", "45", "Sash horizontal"),
+			_glass("PW - glass_deduction", "PH - glass_deduction"),
+		]),
+		("Casement Right", [("sash_gap", 14), ("glass_deduction", 100)], [
+			_p("81201", "PH - sash_gap", "2", "45", "Sash vertical"),
+			_p("81201", "PW - sash_gap", "2", "45", "Sash horizontal"),
+			_glass("PW - glass_deduction", "PH - glass_deduction"),
+		]),
+		("Top Hung", [("sash_gap", 14), ("glass_deduction", 100)], [
+			_p("81201", "PH - sash_gap", "2", "45", "Sash vertical"),
+			_p("81201", "PW - sash_gap", "2", "45", "Sash horizontal"),
+			_glass("PW - glass_deduction", "PH - glass_deduction"),
+		]),
+	],
+	"Curtain Wall 50": [
+		("Frame", [], [
+			_p("13794", "H", "2", "90", "Edge mullion"),
+			_p("11388", "H", "2", "90", "Edge pressure plate"),
+			_p("11069", "H", "2", "90", "Edge cover cap"),
+			_p("13794", "(CW - (COLS - 1) * MULLION) / COLS", "2 * COLS", "90", "Edge transom"),
+			_p("11472", "(CW - (COLS - 1) * MULLION) / COLS", "2 * COLS", "90", "Edge transom pressure plate adaptor"),
+			_p("11388", "(CW - (COLS - 1) * MULLION) / COLS", "2 * COLS", "90", "Edge transom pressure plate"),
+			_p("11069", "(CW - (COLS - 1) * MULLION) / COLS", "2 * COLS", "90", "Edge transom cover cap"),
+		]),
+		("Vertical Mullion", [], [
+			_p("13794", "H", "COLS - 1", "90", "Mullion"),
+			_p("11388", "H", "COLS - 1", "90", "Pressure plate"),
+			_p("11069", "H", "COLS - 1", "90", "Cover cap"),
+		]),
+		("Horizontal Transom", [], [
+			_p("13794", "(CW - (COLS - 1) * MULLION) / COLS", "(ROWS - 1) * COLS", "90", "Transom"),
+			_p("11472", "(CW - (COLS - 1) * MULLION) / COLS", "(ROWS - 1) * COLS", "90", "Pressure plate adaptor"),
+			_p("11388", "(CW - (COLS - 1) * MULLION) / COLS", "(ROWS - 1) * COLS", "90", "Transom pressure plate"),
+			_p("11069", "(CW - (COLS - 1) * MULLION) / COLS", "(ROWS - 1) * COLS", "90", "Transom cover cap"),
+		]),
+		("Fixed", [("glass_bite", 15), ("glass_clearance", 5)], [_glass("PW + 2 * glass_bite - 2 * glass_clearance", "PH + 2 * glass_bite - 2 * glass_clearance")]),
 	],
 }

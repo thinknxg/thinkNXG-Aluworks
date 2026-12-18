@@ -162,8 +162,8 @@ profile_code,weight_per_metre_kg,profile_role,systems,child_profiles,needs_revie
 13466,1.715,Stile,Hinged 45,,1
 13467,2.538,Mullion,Hinged 45,,1
 13468,2.371,Frame,Hinged 45,,0
-13509,3.495,Mullion,Vortex 70,,1
-13510,2.845,Mullion,Vortex 70,,1
+13509,3.495,Mullion,Vortex 70,,0
+13510,2.845,Transom,Vortex 70,,0
 13511,1.541,Sash,Vortex 70,,0
 13512,1.727,Sash,Vortex 70,,0
 13522,2.817,Mullion,Vortex 70,,1
@@ -218,10 +218,10 @@ profile_code,weight_per_metre_kg,profile_role,systems,child_profiles,needs_revie
 13939,2.470,Mullion,Curtain Wall 50,,1
 13940,2.387,Mullion,Curtain Wall 50,,1
 13955,1.021,Sash,Sliding 105/125,,0
-14015,3.495,Mullion,Vortex 70,,1
+14015,3.495,Mullion,Vortex 70,,0
 14016,2.770,Mullion,Vortex 70,,1
 14122,4.241,Mullion,Vortex 70,,1
-14128,2.487,Mullion,Vortex 70,,1
+14128,2.487,Transom,Vortex 70,,0
 14129,2.876,Mullion,Vortex 70,,1
 14130,1.359,Sash,Vortex 70,,0
 14131,1.521,Sash,Vortex 70,,0

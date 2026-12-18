@@ -15,7 +15,7 @@ import frappe
 from thinknxg_aluworks.setup.gulf_data import (
 	BRAND,
 	ITEM_GROUP,
-	REPAIRED_FROM_FRAME,
+	REPAIRS,
 	STANDARD_LENGTH_MM,
 	SUPPLIER,
 	SYSTEM_BY_KEY,
@@ -101,9 +101,9 @@ def apply_roles():
 				values["description"] = desc[: -len(" [check role]")]
 			frappe.db.set_value("NXG Profile Master", name, values)
 			changed += 1
-	for role, codes in REPAIRED_FROM_FRAME.items():
-		for name in frappe.get_all("NXG Profile Master", {"profile_code": ["in", codes], "brand": BRAND, "profile_role": "Frame"}, pluck="name"):
-			frappe.db.set_value("NXG Profile Master", name, "profile_role", role)
+	for old, new, codes in REPAIRS:
+		for name in frappe.get_all("NXG Profile Master", {"profile_code": ["in", codes], "brand": BRAND, "profile_role": old}, pluck="name"):
+			frappe.db.set_value("NXG Profile Master", name, "profile_role", new)
 			changed += 1
 	frappe.db.commit()
 	return changed

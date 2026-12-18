@@ -29,10 +29,10 @@ class TestGulfRules(unittest.TestCase):
 
 	def test_roles_match_how_the_rules_use_the_profiles(self):
 		by = {r["profile_code"]: r["profile_role"] for r in D.read_rows()}
-		accessories = {"22193", "22159", "10692", "10077", "09006"}  # Montana clips and rail, door adaptor and thresholds
+		accessories = {"22193", "22159", "10692", "10077", "09006", "11388", "11472", "11069"}  # clips, adaptor, thresholds, pressure plates and caps
 		allowed = {
 			"Frame": {"Frame"}, "Sliding Left": {"Sash", "Interlock"}, "Sliding Right": {"Sash", "Interlock"},
-			"Casement Left": {"Sash", "Bead"}, "Casement Right": {"Sash", "Bead"}, "Fixed": {"Bead", "Other"},
+			"Casement Left": {"Sash", "Bead"}, "Casement Right": {"Sash", "Bead"}, "Top Hung": {"Sash", "Bead"}, "Fixed": {"Bead", "Other"},
 			"Door Leaf Left": {"Sash", "Rail", "Bead"}, "Door Leaf Right": {"Sash", "Rail", "Bead"},
 			"Vertical Mullion": {"Mullion", "Interlock", "Transom"}, "Horizontal Transom": {"Mullion", "Transom"},
 		}
@@ -41,7 +41,14 @@ class TestGulfRules(unittest.TestCase):
 				for line in lines:
 					code = line.get("profile_code")
 					if code and code not in accessories:
-						self.assertIn(by[code], allowed[applies_to], f"{key} {applies_to}: {code} is {by[code]}")
+						ok = allowed[applies_to] | ({"Mullion", "Transom"} if key in ("Vortex 70", "Curtain Wall 50") and applies_to == "Frame" else set())
+						self.assertIn(by[code], ok, f"{key} {applies_to}: {code} is {by[code]}")
+
+	def test_curtain_wall_rules(self):
+		self.assertEqual({a for a, _c, _l in RULES["Curtain Wall 50"]}, {"Frame", "Vertical Mullion", "Horizontal Transom", "Fixed"})
+		self.assertEqual({a for a, _c, _l in RULES["Vortex 70"]}, {"Frame", "Vertical Mullion", "Horizontal Transom", "Fixed", "Casement Left", "Casement Right", "Top Hung"})
+		by = {r["profile_code"]: r["profile_role"] for r in D.read_rows()}
+		self.assertEqual((by["14015"], by["14128"], by["13510"]), ("Mullion", "Transom", "Transom"))
 
 	def test_door_systems_have_leaf_rules(self):
 		for key in ("Hinged 45 Door", "TB 600 Door"):

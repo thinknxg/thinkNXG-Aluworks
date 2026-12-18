@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.35.0
+
+Calculation rules for the Gulf Extrusions curtain wall systems. Vortex 70 (4-way structural glazing): Frame, Vertical Mullion, Horizontal Transom, Fixed, Casement Left, Casement Right and Top Hung, using mullion 14015, transom 14128 and vent sash 81201. Curtain Wall 50 (pressure plate): Frame, Vertical Mullion, Horizontal Transom and Fixed, using the 13794 mullion/transom with pressure plate 11388, adaptor 11472 and cover cap 11069. Mullions run the full height; transoms are cut between the mullions (qty rows minus one times columns). Constants `glass_bite`, `glass_clearance` (and `sash_gap`, `glass_deduction` on the Vortex vents) are typical values to confirm with Gulf Extrusions. Vortex 70's second kit (mullion 13509, transom 13510, sash 13511) and Curtain Wall 50 vents are not covered. Profiles 14128 and 13510 are Transom (they were Mullion); `apply_roles` now handles any listed role correction.
+
 ## 1.34.1
 
 Two door systems for Gulf Extrusions: Gulf Hinged 45 Door and Gulf TB 600 Door (category Door, hinged, one series each), with their own profile masters and calculation rules: Frame, Vertical Mullion, Horizontal Transom, Door Leaf Left, Door Leaf Right and Fixed. The profiles come from the catalogue door 3D pages (Hinged 45: frame 12985, adaptor 10692, leaf 13126, bottom profile 13006, threshold 10077, bead 10464; TB 600: frame 20211, leaf 20213, bottom profile 20227, threshold 09006, bead 10372). A die used by a window and a door has one Profile Master per series. Constants `leaf_gap`, `glass_deduction_w`, `glass_deduction_h` and `bead_allowance` are typical values to confirm with Gulf Extrusions. Profile 10077 is a threshold, not a rail. Run `gulf_extrusions.load` and then `gulf_rules.load`.

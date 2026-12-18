@@ -34,12 +34,17 @@ SYSTEM_BY_KEY = {s["key"]: s for s in SYSTEMS}
 ORDER = [s["key"] for s in SYSTEMS]
 
 
-# Profiles the 1.33.0 data put under Frame although the catalogue shows them as sash or interlock sections.
-# apply_roles moves a master from Frame to the role below, once, and never touches any other role.
-REPAIRED_FROM_FRAME = {
-	"Sash": "09910 10485 11279 12537 12538 12740 13011 13013 13025 13405 13955 14433 14434 14435 14464 14465 14466 14519 14520 14655 14656 14657 21110 21227".split(),
-	"Interlock": ["13012"],
-}
+# Role corrections made after 1.33.0. apply_roles moves a master from the first role to the second, once, and never
+# touches a master that has any other role (so a role you chose yourself stays).
+REPAIRS = (
+	# the words "Used With Umbrellas Frame Profile" on the sash pages made the first extraction call these Frame
+	("Frame", "Sash", "09910 10485 11279 12537 12538 12740 13011 13013 13025 13405 13955 14433 14434 14435 14464 14465 14466 14519 14520 14655 14656 14657 21110 21227".split()),
+	("Frame", "Interlock", ["13012"]),
+	# labelled Transom on the Vortex 70 3D pages
+	("Mullion", "Transom", ["14128", "13510"]),
+	# 10077 is the Hinged 45 door threshold
+	("Rail", "Other", ["10077"]),
+)
 
 
 def row_systems(row):
