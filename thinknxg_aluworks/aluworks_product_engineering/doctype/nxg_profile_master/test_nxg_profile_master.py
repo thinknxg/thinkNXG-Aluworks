@@ -153,8 +153,17 @@ class TestNXGProfileMaster(IntegrationTestCase):
 		self.assertEqual(frappe.db.get_value("NXG Glass Specification", "GE IGU 6T+16Ar+6T", "gas_fill"), "Argon")
 		self.assertEqual(frappe.db.get_value("NXG Glass Specification", "GE Laminated 6.38 mm", "interlayer_thickness_mm"), 0.38)
 		frappe.db.set_value("NXG Glass Specification", "GE Clear Float 6 mm", "purchase_rate_per_sqm", 41)
+		spec = frappe.get_doc("NXG Glass Specification", "GE IGU 4T+20A+8T")
+		self.assertEqual((spec.item, spec.sheet_width_mm, spec.sheet_height_mm), ("GE-GL-IGU-4T-20A-8T", 6000, 3210))
+		self.assertEqual(frappe.db.get_value("Item", spec.item, ["item_group", "stock_uom"]), ("Glass", "Square Meter"))
+		# a specification made without an Item or sheet size gets them; a sheet size you set is kept
+		frappe.db.set_value("NXG Glass Specification", "GE Toughened 6 mm", {"item": None, "sheet_width_mm": 0, "sheet_height_mm": 0})
+		frappe.db.set_value("NXG Glass Specification", "GE Toughened 8 mm", {"sheet_width_mm": 5100, "sheet_height_mm": 3300})
+		GG.load()
+		self.assertEqual(frappe.db.get_value("NXG Glass Specification", "GE Toughened 6 mm", ["item", "sheet_width_mm"]), ("GE-GL-TOUGHENED-6-MM", 6000))
+		self.assertEqual(frappe.db.get_value("NXG Glass Specification", "GE Toughened 8 mm", "sheet_width_mm"), 5100)
 		second = GG.load()
-		self.assertEqual((second["created"], second["skipped"]), (0, len(GD.SPECS)))
+		self.assertEqual((second["created"], second["skipped"], second["filled"], second["items_created"]), (0, len(GD.SPECS), 0, 0))
 		self.assertEqual(frappe.db.get_value("NXG Glass Specification", "GE Clear Float 6 mm", "purchase_rate_per_sqm"), 41)
 		self.assertEqual(frappe.db.get_value("NXG Product Series", "Gulf TB 600 Hinged-GE-TB600", "max_glass_thickness_mm"), 38)
 

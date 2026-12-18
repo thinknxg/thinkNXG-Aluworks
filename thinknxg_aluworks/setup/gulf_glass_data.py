@@ -10,6 +10,10 @@ Prices are not in the catalogues, so every specification is created with a zero 
 """
 
 PREFIX = "GE "
+ITEM_PREFIX = "GE-GL-"
+ITEM_GROUP = "Glass"
+ITEM_UOM = "Square Meter"
+SHEET_MM = (6000, 3210)  # jumbo float sheet; the Gulf catalogues give no glass sheet size, so this is the usual size to confirm
 LIMITS = {
 	"Sliding 105/125": None,
 	"TB 105 Sliding": (24, 24),
@@ -39,6 +43,12 @@ for comp in IGU_AIR:
 for comp in IGU_ARGON:
 	SPECS.append((f"{PREFIX}IGU {comp}", "Double Glazing (IGU)", comp, 0, "Warm-edge", "Argon", 0))
 NAMES = [s[0] for s in SPECS]
+
+
+def item_code(spec_name):
+	"""GE-GL-IGU-4T-20A-8T for the specification GE IGU 4T+20A+8T."""
+	import re
+	return ITEM_PREFIX + re.sub(r"[^A-Z0-9]+", "-", spec_name[len(PREFIX):].upper()).strip("-")
 
 
 def total_thickness(spec):

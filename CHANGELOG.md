@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.43.0
+
+The Gulf Extrusions glass specifications now have a stock Item and a sheet size. `gulf_glass.load` creates one Item per specification (code `GE-GL-` plus the composition, for example `GE-GL-IGU-4T-20A-8T`, item group Glass, unit Square Meter, stock and purchase item) and links it, and sets the sheet size to 6000 x 3210 mm, the usual jumbo float sheet; the Gulf catalogues give no glass sheet size, so confirm it with your glass supplier. Specifications loaded by 1.42.0 get the Item and sheet size when they lack them; an Item link or sheet size you have set is never changed. The purchase rate is still zero.
+
 ## 1.42.0
 
 Glass specifications for the Gulf Extrusions systems: `gulf_glass.load` creates 32 NXG Glass Specifications, all named "GE ...": plain float glass in 4, 5, 6, 8, 10 and 12 mm, the same thicknesses toughened, laminated 6.38, 8.38, 10.38 and 12.38 mm, 12 air-filled and 4 argon-filled double glazed units. Thickness, pane count and the toughened and laminated flags come from the composition. The catalogue glass ranges are the limits: Hinged 45 and its door 4 to 28 mm, TB 600 and its door 18 to 38 mm, Vortex 70 and Curtain Wall 50 6 to 32 mm (including the 4 + 20 + 8 = 32 mm unit the Curtain Wall 50 catalogue gives as its example); TB 105 and Montana 120 hold a 24 mm double glazed unit; the Sliding 105/125 catalogue states no range. The load also sets Max Glass Thickness on those series when it is empty. The catalogues give no glass prices, so every purchase rate is zero, and no sheet size or Item is set. A specification that already exists is never changed. Run `bench --site <site> execute thinknxg_aluworks.setup.gulf_glass.load`.
