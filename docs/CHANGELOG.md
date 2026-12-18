@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.33.3
+
+Calculation rules for the Gulf Extrusions sliding systems (Sliding 105-125, TB 105 Sliding, Montana TB 120 Sliding): Frame, Sliding Left, Sliding Right, and for the first two also Vertical Mullion and Fixed. Run `bench --site <site> execute thinknxg_aluworks.setup.gulf_rules.load` after the profile library. Each rule is tied to the system's series, uses the profile codes shown on the catalogue 3D section pages, and carries the editable constants `overlap` and `glass_deduction` (typical values, to be confirmed with Gulf Extrusions fabrication data). An active rule that already exists is never overwritten. Hardware and accessories are not in the rules because no hardware masters exist for Gulf Extrusions yet.
+
+Also corrects 25 Sliding 105-125 profiles that 1.33.0 had put under Frame: 24 are sash profiles and 13012 is the interlock profile. `apply_roles` (also run by `load`) moves them, and only profiles that are still Frame.
+
 ## 1.33.2
 
 Profile roles for the Gulf Extrusions library, read from the catalogue page headings and the labels on the drawings. About 300 profiles (plus 20517 and 20518, two TB 105 frames the first extraction had missed) that carried the placeholder role "Other" now have Frame, Sash, Mullion, Transom, Interlock, Rail, Stile, Adapter, Bead or Reinforcement. Mullion/Transom pages are given Mullion, and Sash/Interlock pages Sash, and both stay marked [check role] because the catalogue uses one page for two roles. 19 profiles on unlabelled drawing pages (mostly Hinged 45 door sections) stay Other until someone checks them. Existing sites run `gulf_extrusions.apply_roles` (also run by `load`); it changes only profiles whose role is still Other.

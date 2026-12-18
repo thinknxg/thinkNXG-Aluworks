@@ -17,7 +17,7 @@ profile_code,weight_per_metre_kg,profile_role,systems,child_profiles,needs_revie
 09888,0.175,Other,Hinged 45; TB 600,,0
 09908,1.281,Frame,Sliding 105/125,,0
 09909,1.495,Frame,Sliding 105/125,,0
-09910,0.660,Frame,Sliding 105/125,,0
+09910,0.660,Sash,Sliding 105/125,,1
 09962,2.522,Other,Vortex 70,,0
 10077,0.288,Rail,Hinged 45,,0
 10178,0.344,Other,Curtain Wall 50,,0
@@ -31,7 +31,7 @@ profile_code,weight_per_metre_kg,profile_role,systems,child_profiles,needs_revie
 10462,1.319,Frame,Hinged 45,,0
 10463,0.933,Other,Hinged 45,,0
 10464,0.271,Bead,Hinged 45; Sliding 105/125; TB 105 Sliding; TB 600,,0
-10485,0.852,Frame,Sliding 105/125,,0
+10485,0.852,Sash,Sliding 105/125,,1
 10486,0.282,Other,Sliding 105/125,,0
 10487,0.937,Adapter,Sliding 105/125,,0
 10491,0.181,Other,Sliding 105/125,,0
@@ -64,7 +64,7 @@ profile_code,weight_per_metre_kg,profile_role,systems,child_profiles,needs_revie
 11218,0.944,Frame,Curtain Wall 50,,1
 11219,0.311,Frame,Curtain Wall 50,,1
 11274,4.655,Other,Curtain Wall 50,,0
-11279,0.891,Frame,Sliding 105/125,,0
+11279,0.891,Sash,Sliding 105/125,,0
 11313,0.157,Sash,Vortex 70,,0
 11321,0.251,Bead,Hinged 45; Sliding 105/125; TB 600,,0
 11333,0.244,Sash,Vortex 70,,0
@@ -112,11 +112,11 @@ profile_code,weight_per_metre_kg,profile_role,systems,child_profiles,needs_revie
 11956,0.541,Other,Curtain Wall 50,,0
 12387,3.651,Mullion,Curtain Wall 50,,1
 12388,2.604,Mullion,Curtain Wall 50,,1
-12537,0.737,Frame,Sliding 105/125,,0
-12538,0.900,Frame,Sliding 105/125,,0
+12537,0.737,Sash,Sliding 105/125,,1
+12538,0.900,Sash,Sliding 105/125,,1
 12665,2.067,Mullion,Curtain Wall 50,,1
 12724,0.447,Other,Sliding 105/125,,0
-12740,0.913,Frame,Sliding 105/125,,0
+12740,0.913,Sash,Sliding 105/125,,1
 12745,0.457,Other,Sliding 105/125,,0
 12748,3.322,Mullion,Curtain Wall 50,,1
 12785,1.567,Mullion,Curtain Wall 50,,1
@@ -135,12 +135,12 @@ profile_code,weight_per_metre_kg,profile_role,systems,child_profiles,needs_revie
 13006,1.682,Rail,Hinged 45,,0
 13009,1.676,Frame,Sliding 105/125,,0
 13010,2.203,Frame,Sliding 105/125,,0
-13011,0.979,Frame,Sliding 105/125,,0
-13012,1.019,Frame,Sliding 105/125,,0
-13013,1.328,Frame,Sliding 105/125,,0
+13011,0.979,Sash,Sliding 105/125,,0
+13012,1.019,Interlock,Sliding 105/125,,0
+13013,1.328,Sash,Sliding 105/125,,0
 13023,1.951,Frame,Sliding 105/125,,0
 13024,2.628,Frame,Sliding 105/125,,0
-13025,0.934,Frame,Sliding 105/125,,0
+13025,0.934,Sash,Sliding 105/125,,1
 13119,1.235,Mullion,Hinged 45,,1
 13126,1.474,Sash,Hinged 45,,0
 13133,1.911,Mullion,Hinged 45,,1
@@ -151,7 +151,7 @@ profile_code,weight_per_metre_kg,profile_role,systems,child_profiles,needs_revie
 13213,1.226,Frame,Curtain Wall 50,,1
 13237,1.291,Stile,Hinged 45,,1
 13255,3.042,Mullion,Curtain Wall 50,,1
-13405,1.558,Frame,Sliding 105/125,,0
+13405,1.558,Sash,Sliding 105/125,,0
 13406,1.974,Rail,Hinged 45,,0
 13441,0.455,Other,Sliding 105/125,,0
 13442,1.859,Frame,Sliding 105/125,,0
@@ -217,7 +217,7 @@ profile_code,weight_per_metre_kg,profile_role,systems,child_profiles,needs_revie
 13938,3.642,Mullion,Curtain Wall 50,,1
 13939,2.470,Mullion,Curtain Wall 50,,1
 13940,2.387,Mullion,Curtain Wall 50,,1
-13955,1.021,Frame,Sliding 105/125,,0
+13955,1.021,Sash,Sliding 105/125,,0
 14015,3.495,Mullion,Vortex 70,,1
 14016,2.770,Mullion,Vortex 70,,1
 14122,4.241,Mullion,Vortex 70,,1
@@ -238,12 +238,12 @@ profile_code,weight_per_metre_kg,profile_role,systems,child_profiles,needs_revie
 14353,2.036,Frame,Hinged 45,,0
 14354,1.363,Frame,Hinged 45,,0
 14355,1.630,Frame,Hinged 45,,0
-14433,0.825,Frame,Sliding 105/125,,0
-14434,1.063,Frame,Sliding 105/125,,0
-14435,1.021,Frame,Sliding 105/125,,0
-14464,0.500,Frame,Sliding 105/125,,0
-14465,0.633,Frame,Sliding 105/125,,0
-14466,0.650,Frame,Sliding 105/125,,0
+14433,0.825,Sash,Sliding 105/125,,1
+14434,1.063,Sash,Sliding 105/125,,1
+14435,1.021,Sash,Sliding 105/125,,1
+14464,0.500,Sash,Sliding 105/125,,1
+14465,0.633,Sash,Sliding 105/125,,1
+14466,0.650,Sash,Sliding 105/125,,1
 14494,0.946,Sash,Hinged 45,,0
 14496,2.005,Mullion,Curtain Wall 50,,1
 14506,1.176,Frame,Hinged 45,,0
@@ -253,12 +253,12 @@ profile_code,weight_per_metre_kg,profile_role,systems,child_profiles,needs_revie
 14516,2.671,Frame,Sliding 105/125,,0
 14517,2.188,Frame,Sliding 105/125,,0
 14518,2.489,Frame,Sliding 105/125,,0
-14519,1.272,Frame,Sliding 105/125,,0
-14520,1.097,Frame,Sliding 105/125,,0
+14519,1.272,Sash,Sliding 105/125,,1
+14520,1.097,Sash,Sliding 105/125,,1
 14521,0.695,Other,Sliding 105/125,,0
-14655,1.047,Frame,Sliding 105/125,,0
-14656,1.088,Frame,Sliding 105/125,,0
-14657,1.408,Frame,Sliding 105/125,,0
+14655,1.047,Sash,Sliding 105/125,,1
+14656,1.088,Sash,Sliding 105/125,,1
+14657,1.408,Sash,Sliding 105/125,,1
 14658,1.308,Other,Hinged 45,,1
 14659,1.159,Other,Hinged 45,,1
 14682,1.665,Frame,Hinged 45,,0
@@ -412,10 +412,10 @@ profile_code,weight_per_metre_kg,profile_role,systems,child_profiles,needs_revie
 21074,0.331,Other,Curtain Wall 50,,0
 21098,0.661,Frame,Hinged 45,,0
 21100,0.802,Other,Hinged 45,,0
-21110,0.521,Frame,Sliding 105/125,,0
+21110,0.521,Sash,Sliding 105/125,,1
 21111,0.413,Other,Sliding 105/125,,0
 21112,1.010,Adapter,Sliding 105/125,,0
-21227,0.932,Frame,Sliding 105/125,,0
+21227,0.932,Sash,Sliding 105/125,,1
 21231,0.279,Other,Hinged 45,,1
 21232,0.241,Other,Hinged 45,,1
 21285,0.252,Other,Hinged 45,,1

@@ -1,0 +1,101 @@
+"""Calculation rules for the Gulf Extrusions systems (pure data, no frappe import).
+
+Profile choices come from the 3D section and assembly pages of the Gulf Extrusions catalogues. The catalogues give no
+cutting formulas, so the lengths follow the usual window rules and every deduction is an editable constant:
+
+  - overlap		  how far a sliding sash runs into the next one
+  - glass_deduction  profile faces and rebate taken off the sash or panel size to get the glass size
+
+Check the constants against Gulf Extrusions' fabrication data before you produce cutting lists.
+"""
+
+CHECK_NOTE = "Profiles from the Gulf Extrusions catalogue 3D section pages. Lengths follow the usual window rules and the constants overlap and glass_deduction are typical values: confirm them with Gulf Extrusions fabrication data before cutting."
+
+
+def _p(code, length, qty, angle, text):
+	return {"component_kind": "Profile", "profile_code": code, "length_formula": length, "qty_formula": qty, "cut_angle": angle, "description": text}
+
+
+def _glass(width, height):
+	return {"component_kind": "Glass", "width_formula": width, "height_formula": height, "qty_formula": "1"}
+
+
+def _sash(lines, constants):
+	return lines, constants
+
+
+# system key -> list of (applies_to, constants, lines)
+RULES = {
+	"Sliding 105/125": [
+		("Frame", [], [
+			_p("13009", "W", "1", "45", "Upper frame"),
+			_p("13010", "W", "1", "45", "Lower frame"),
+			_p("13009", "H", "2", "45", "Side frame"),
+		]),
+		("Vertical Mullion", [], [_p("13012", "CH", "COLS - 1", "90", "Interlock profile")]),
+		("Sliding Left", [("overlap", 40), ("glass_deduction", 62)], [
+			_p("11279", "PW + overlap", "1", "90", "Upper sash"),
+			_p("13013", "PW + overlap", "1", "90", "Lower sash"),
+			_p("13011", "PH", "1", "90", "Lateral sash"),
+			_p("11279", "PH", "1", "90", "Interlock stile"),
+			_glass("PW + overlap - glass_deduction", "PH - glass_deduction"),
+		]),
+		("Sliding Right", [("overlap", 40), ("glass_deduction", 62)], [
+			_p("11279", "PW + overlap", "1", "90", "Upper sash"),
+			_p("13013", "PW + overlap", "1", "90", "Lower sash"),
+			_p("13011", "PH", "1", "90", "Lateral sash"),
+			_p("11279", "PH", "1", "90", "Interlock stile"),
+			_glass("PW + overlap - glass_deduction", "PH - glass_deduction"),
+		]),
+		("Fixed", [("glass_deduction", 40)], [
+			_p("10464", "PW", "2", "45", "Glazing bead horizontal"),
+			_p("10464", "PH", "2", "45", "Glazing bead vertical"),
+			_glass("PW - glass_deduction", "PH - glass_deduction"),
+		]),
+	],
+	"TB 105 Sliding": [
+		("Frame", [], [
+			_p("20517", "W", "2", "45", "Frame horizontal"),
+			_p("20517", "H", "2", "45", "Frame vertical"),
+		]),
+		("Vertical Mullion", [], [_p("25592", "CH", "COLS - 1", "90", "Interlock profile")]),
+		("Sliding Left", [("overlap", 40), ("glass_deduction", 66)], [
+			_p("20519", "PW + overlap", "2", "45", "Sash horizontal"),
+			_p("20519", "PH", "1", "45", "Sash stile"),
+			_p("25592", "PH", "1", "90", "Interlock profile"),
+			_glass("PW + overlap - glass_deduction", "PH - glass_deduction"),
+		]),
+		("Sliding Right", [("overlap", 40), ("glass_deduction", 66)], [
+			_p("20519", "PW + overlap", "2", "45", "Sash horizontal"),
+			_p("20519", "PH", "1", "45", "Sash stile"),
+			_p("25592", "PH", "1", "90", "Interlock profile"),
+			_glass("PW + overlap - glass_deduction", "PH - glass_deduction"),
+		]),
+		("Fixed", [("glass_deduction", 40)], [
+			_p("20520", "PW", "2", "45", "Fix adaptor horizontal"),
+			_p("20520", "PH", "2", "45", "Fix adaptor vertical"),
+			_p("10464", "PW", "2", "45", "Glazing bead horizontal"),
+			_p("10464", "PH", "2", "45", "Glazing bead vertical"),
+			_glass("PW - glass_deduction", "PH - glass_deduction"),
+		]),
+	],
+	"Montana TB 120 Sliding": [
+		("Frame", [], [
+			_p("20501", "W", "2", "45", "Frame horizontal"),
+			_p("20501", "H", "2", "45", "Frame vertical"),
+			_p("22193", "W", "1", "90", "Upper cover clip"),
+			_p("22193", "H", "2", "90", "Side cover clip"),
+			_p("22159", "W", "1", "90", "Lower clipping rail"),
+		]),
+		("Sliding Left", [("overlap", 40), ("glass_deduction", 70)], [
+			_p("20503", "PW + overlap", "2", "45", "Sash horizontal"),
+			_p("20503", "PH", "2", "45", "Sash vertical"),
+			_glass("PW + overlap - glass_deduction", "PH - glass_deduction"),
+		]),
+		("Sliding Right", [("overlap", 40), ("glass_deduction", 70)], [
+			_p("20503", "PW + overlap", "2", "45", "Sash horizontal"),
+			_p("20503", "PH", "2", "45", "Sash vertical"),
+			_glass("PW + overlap - glass_deduction", "PH - glass_deduction"),
+		]),
+	],
+}

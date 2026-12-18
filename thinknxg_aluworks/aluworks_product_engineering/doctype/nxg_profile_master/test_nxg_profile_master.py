@@ -87,6 +87,22 @@ class TestNXGProfileMaster(IntegrationTestCase):
 		self.assertEqual(G.apply_roles(), 0)
 		frappe.db.set_value("NXG Profile Master", mullion, "profile_role", by["18167"]["profile_role"])
 
+	def test_gulf_calculation_rules_are_created_and_use_real_profiles(self):
+		from thinknxg_aluworks.setup import gulf_data as D, gulf_extrusions as G, gulf_rules as R
+		from thinknxg_aluworks.setup.gulf_rules_data import RULES
+
+		G.load()
+		first = R.load()
+		self.assertEqual(first["missing_profiles"], [])
+		self.assertEqual(first["created"] + first["skipped"], sum(len(v) for v in RULES.values()))
+		again = R.load()
+		self.assertEqual((again["created"], again["skipped"]), (0, sum(len(v) for v in RULES.values())))
+		rule = frappe.get_doc("NXG Calculation Rule", {"product_system": "Gulf Sliding 105-125", "applies_to": "Sliding Left", "disabled": 0})
+		self.assertEqual(rule.product_series, "Gulf Sliding 105-125-GE-SL105")
+		self.assertEqual({c.constant_name: c.value for c in rule.constants}, {"overlap": 40, "glass_deduction": 62})
+		self.assertEqual([l.profile_code for l in rule.lines if l.component_kind == "Profile"], ["11279", "13013", "13011", "11279"])
+		self.assertEqual(frappe.db.get_value("NXG Profile Master", {"profile_code": "13011", "brand": D.BRAND}, "profile_role"), "Sash")
+
 	def test_profiles_loaded_before_series_existed_get_linked(self):
 		from thinknxg_aluworks.setup import gulf_data as D, gulf_extrusions as G
 

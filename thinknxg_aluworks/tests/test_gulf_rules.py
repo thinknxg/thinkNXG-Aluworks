@@ -1,0 +1,49 @@
+import csv
+import unittest
+
+from thinknxg_aluworks.calculators.rules import rule_errors
+from thinknxg_aluworks.setup import gulf_data as D
+from thinknxg_aluworks.setup.gulf_rules_data import RULES
+
+
+class TestGulfRules(unittest.TestCase):
+	def test_every_rule_passes_the_rule_validation(self):
+		for key, rules in RULES.items():
+			seen = set()
+			for applies_to, constants, lines in rules:
+				self.assertNotIn(applies_to, seen, f"{key} has two {applies_to} rules")
+				seen.add(applies_to)
+				errors = rule_errors({"applies_to": applies_to, "constants": [{"constant_name": n, "value": v} for n, v in constants], "lines": lines})
+				self.assertEqual(errors, [], f"{key} {applies_to}")
+
+	def test_every_profile_belongs_to_the_system_it_is_used_in(self):
+		by = {r["profile_code"]: r for r in D.read_rows()}
+		for key, rules in RULES.items():
+			self.assertIn(key, D.SYSTEM_BY_KEY)
+			for applies_to, _constants, lines in rules:
+				for line in lines:
+					code = line.get("profile_code")
+					if code:
+						self.assertIn(code, by, f"{key} {applies_to}: {code} is not in the library")
+						self.assertIn(key, D.row_systems(by[code]), f"{key} {applies_to}: {code} is not a {key} profile")
+
+	def test_roles_match_how_the_rules_use_the_profiles(self):
+		by = {r["profile_code"]: r["profile_role"] for r in D.read_rows()}
+		accessories = {"22193", "22159"}  # Montana cover clip and lower clipping rail
+		for key, rules in RULES.items():
+			for applies_to, _c, lines in rules:
+				for line in lines:
+					code = line.get("profile_code")
+					if not code or code in accessories:
+						continue
+					if applies_to == "Frame":
+						self.assertEqual(by[code], "Frame", f"{key} {applies_to}: {code}")
+					elif applies_to in ("Sliding Left", "Sliding Right"):
+						self.assertIn(by[code], ("Sash", "Interlock"), f"{key} {applies_to}: {code}")
+
+	def test_sliding_105_sashes_were_not_left_as_frame(self):
+		by = {r["profile_code"]: r["profile_role"] for r in D.read_rows()}
+		for code in ("11279", "13011", "13013"):
+			self.assertEqual(by[code], "Sash")
+		self.assertEqual(by["13012"], "Interlock")
+		self.assertEqual(by["13009"], "Frame")
