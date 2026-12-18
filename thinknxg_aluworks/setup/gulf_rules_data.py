@@ -4,6 +4,7 @@ Profile choices come from the 3D section and assembly pages of the Gulf Extrusio
 cutting formulas, so the lengths follow the usual window rules and every deduction is an editable constant:
 
   - overlap		  how far a sliding sash runs into the next one
+  - leaf_gap		 clearance between a door leaf and its frame opening (glass_deduction_w and _h: profile faces taken off the leaf)
   - sash_gap		 total clearance between a casement sash and its frame opening
   - bead_allowance   how much longer a glazing bead is cut than the glass edge it holds
   - glass_deduction  profile faces and rebate taken off the sash or panel size to get the glass size
@@ -147,6 +148,68 @@ RULES = {
 			_p("10372", "PW - glass_deduction + bead_allowance", "2", "45", "Glazing bead horizontal"),
 			_p("10372", "PH - glass_deduction + bead_allowance", "2", "45", "Glazing bead vertical"),
 			_glass("PW - glass_deduction", "PH - glass_deduction"),
+		]),
+		("Fixed", [("glass_deduction", 40)], [
+			_p("10372", "PW", "2", "45", "Glazing bead horizontal"),
+			_p("10372", "PH", "2", "45", "Glazing bead vertical"),
+			_glass("PW - glass_deduction", "PH - glass_deduction"),
+		]),
+	],
+	"Hinged 45 Door": [
+		("Frame", [], [
+			_p("12985", "W", "1", "45", "Frame top"),
+			_p("12985", "H", "2", "45", "Frame side"),
+			_p("10692", "W", "1", "90", "Frame adaptor top"),
+			_p("10692", "H", "2", "90", "Frame adaptor side"),
+			_p("10077", "W", "1", "90", "Threshold"),
+		]),
+		("Vertical Mullion", [], [_p("14689", "CH", "COLS - 1", "90", "T profile (mullion)")]),
+		("Horizontal Transom", [], [_p("14689", "CW", "ROWS - 1", "90", "T profile (transom)")]),
+		("Door Leaf Left", [("leaf_gap", 10), ("glass_deduction_w", 130), ("glass_deduction_h", 300), ("bead_allowance", 10)], [
+			_p("13126", "PH - leaf_gap", "2", "45", "Leaf stile"),
+			_p("13126", "PW - leaf_gap", "1", "45", "Leaf top rail"),
+			_p("13006", "PW - leaf_gap", "1", "45", "Leaf bottom profile"),
+			_p("10464", "PW - glass_deduction_w + bead_allowance", "2", "45", "Glazing bead horizontal"),
+			_p("10464", "PH - glass_deduction_h + bead_allowance", "2", "45", "Glazing bead vertical"),
+			_glass("PW - glass_deduction_w", "PH - glass_deduction_h"),
+		]),
+		("Door Leaf Right", [("leaf_gap", 10), ("glass_deduction_w", 130), ("glass_deduction_h", 300), ("bead_allowance", 10)], [
+			_p("13126", "PH - leaf_gap", "2", "45", "Leaf stile"),
+			_p("13126", "PW - leaf_gap", "1", "45", "Leaf top rail"),
+			_p("13006", "PW - leaf_gap", "1", "45", "Leaf bottom profile"),
+			_p("10464", "PW - glass_deduction_w + bead_allowance", "2", "45", "Glazing bead horizontal"),
+			_p("10464", "PH - glass_deduction_h + bead_allowance", "2", "45", "Glazing bead vertical"),
+			_glass("PW - glass_deduction_w", "PH - glass_deduction_h"),
+		]),
+		("Fixed", [("glass_deduction", 40)], [
+			_p("10464", "PW", "2", "45", "Glazing bead horizontal"),
+			_p("10464", "PH", "2", "45", "Glazing bead vertical"),
+			_glass("PW - glass_deduction", "PH - glass_deduction"),
+		]),
+	],
+	"TB 600 Door": [
+		("Frame", [], [
+			_p("20211", "W", "1", "45", "Frame top"),
+			_p("20211", "H", "2", "45", "Frame side"),
+			_p("09006", "W", "1", "90", "Threshold"),
+		]),
+		("Vertical Mullion", [], [_p("20208", "CH", "COLS - 1", "90", "T profile (mullion)")]),
+		("Horizontal Transom", [], [_p("20208", "CW", "ROWS - 1", "90", "T profile (transom)")]),
+		("Door Leaf Left", [("leaf_gap", 10), ("glass_deduction_w", 130), ("glass_deduction_h", 300), ("bead_allowance", 10)], [
+			_p("20213", "PH - leaf_gap", "2", "45", "Leaf stile"),
+			_p("20213", "PW - leaf_gap", "1", "45", "Leaf top rail"),
+			_p("20227", "PW - leaf_gap", "1", "45", "Leaf bottom profile"),
+			_p("10372", "PW - glass_deduction_w + bead_allowance", "2", "45", "Glazing bead horizontal"),
+			_p("10372", "PH - glass_deduction_h + bead_allowance", "2", "45", "Glazing bead vertical"),
+			_glass("PW - glass_deduction_w", "PH - glass_deduction_h"),
+		]),
+		("Door Leaf Right", [("leaf_gap", 10), ("glass_deduction_w", 130), ("glass_deduction_h", 300), ("bead_allowance", 10)], [
+			_p("20213", "PH - leaf_gap", "2", "45", "Leaf stile"),
+			_p("20213", "PW - leaf_gap", "1", "45", "Leaf top rail"),
+			_p("20227", "PW - leaf_gap", "1", "45", "Leaf bottom profile"),
+			_p("10372", "PW - glass_deduction_w + bead_allowance", "2", "45", "Glazing bead horizontal"),
+			_p("10372", "PH - glass_deduction_h + bead_allowance", "2", "45", "Glazing bead vertical"),
+			_glass("PW - glass_deduction_w", "PH - glass_deduction_h"),
 		]),
 		("Fixed", [("glass_deduction", 40)], [
 			_p("10372", "PW", "2", "45", "Glazing bead horizontal"),

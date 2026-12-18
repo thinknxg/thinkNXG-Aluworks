@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.34.1
+
+Two door systems for Gulf Extrusions: Gulf Hinged 45 Door and Gulf TB 600 Door (category Door, hinged, one series each), with their own profile masters and calculation rules: Frame, Vertical Mullion, Horizontal Transom, Door Leaf Left, Door Leaf Right and Fixed. The profiles come from the catalogue door 3D pages (Hinged 45: frame 12985, adaptor 10692, leaf 13126, bottom profile 13006, threshold 10077, bead 10464; TB 600: frame 20211, leaf 20213, bottom profile 20227, threshold 09006, bead 10372). A die used by a window and a door has one Profile Master per series. Constants `leaf_gap`, `glass_deduction_w`, `glass_deduction_h` and `bead_allowance` are typical values to confirm with Gulf Extrusions. Profile 10077 is a threshold, not a rail. Run `gulf_extrusions.load` and then `gulf_rules.load`.
+
 ## 1.34.0
 
 Calculation rules for Gulf Extrusions Hinged 45 and TB 600 casement windows: Frame, Vertical Mullion, Horizontal Transom, Casement Left, Casement Right and Fixed. Profiles come from the catalogue 3D section and assembly pages (Hinged 45: frame 12984, sash 12986, T profile 14689, bead 10464; TB 600: frame 20206, sash 20207, mullion 20208, bead 10372). Constants `sash_gap`, `glass_deduction` and `bead_allowance` are typical values to confirm with Gulf Extrusions. Door rules are not included: the doors use different profiles (Hinged 45: frame 12985 and sash 13126; TB 600: frame 20211 and leaf 20213) and need their own system and series. TB 600 profile 10372 is now a Bead (it was Other). Run `gulf_rules.load` again to add the new rules.

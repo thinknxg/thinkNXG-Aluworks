@@ -42,7 +42,7 @@ class TestNXGProfileMaster(IntegrationTestCase):
 		pairs = sum(len(D.row_systems(r)) for r in rows)
 		self.assertEqual(first["profiles_created"] + first["profiles_linked"] + first["profiles_skipped"], pairs)
 		self.assertTrue(frappe.db.exists("Supplier", D.SUPPLIER))
-		self.assertEqual(frappe.db.count("NXG Product Series", {"brand": D.BRAND}), 7)
+		self.assertEqual(frappe.db.count("NXG Product Series", {"brand": D.BRAND}), len(D.SYSTEMS))
 		system = frappe.get_doc("NXG Product System", "Gulf TB 105 Sliding")
 		self.assertEqual((system.supplier, system.thermal_break, system.operation_type, system.product_category), (D.SUPPLIER, 1, "Sliding", "Window"))
 		self.assertEqual(frappe.db.get_value("NXG Product System", "Gulf Vortex 70 Curtain Wall", "product_category"), "Curtain Wall")

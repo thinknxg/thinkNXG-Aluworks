@@ -21,7 +21,15 @@ SYSTEMS = (
 	{"key": "TB 600", "system_name": "Gulf TB 600 Hinged", "series_code": "GE-TB600", "series_name": "Gulf Thermal Break Hinged 600", "category": "Window", "operation": "Casement", "thermal_break": 1, "depth": 60},
 	{"key": "Vortex 70", "system_name": "Gulf Vortex 70 Curtain Wall", "series_code": "GE-VX70", "series_name": "Gulf Vortex 70", "category": "Curtain Wall", "operation": "Fixed", "thermal_break": 0, "depth": 70},
 	{"key": "Curtain Wall 50", "system_name": "Gulf Curtain Wall 50", "series_code": "GE-CW50", "series_name": "Gulf Curtain Wall CW 50", "category": "Curtain Wall", "operation": "Fixed", "thermal_break": 0, "depth": 50},
+	{"key": "Hinged 45 Door", "system_name": "Gulf Hinged 45 Door", "series_code": "GE-HG45D", "series_name": "Gulf Hinged 45 Door", "category": "Door", "operation": "Casement", "thermal_break": 0, "depth": 45},
+	{"key": "TB 600 Door", "system_name": "Gulf TB 600 Door", "series_code": "GE-TB600D", "series_name": "Gulf Thermal Break Hinged 600 Door", "category": "Door", "operation": "Casement", "thermal_break": 1, "depth": 60},
 )
+
+# Door systems share their dies with the window systems; these are the profiles on the catalogue door 3D pages.
+DOOR_CODES = {
+	"Hinged 45 Door": "12985 10692 13126 13006 10077 14689 10464 10296 12865".split(),
+	"TB 600 Door": "20211 20213 20227 10372 22313 09006 10300 12871 12922 12865 22317 20208 10296".split(),
+}
 SYSTEM_BY_KEY = {s["key"]: s for s in SYSTEMS}
 ORDER = [s["key"] for s in SYSTEMS]
 
@@ -37,6 +45,7 @@ REPAIRED_FROM_FRAME = {
 def row_systems(row):
 	"""The system keys a CSV row belongs to, in catalogue order."""
 	keys = [k.strip() for k in row["systems"].split(";") if k.strip()]
+	keys += [k for k, codes in DOOR_CODES.items() if row["profile_code"] in codes]
 	return sorted(keys, key=ORDER.index)
 
 

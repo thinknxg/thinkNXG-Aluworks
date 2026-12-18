@@ -29,10 +29,11 @@ class TestGulfRules(unittest.TestCase):
 
 	def test_roles_match_how_the_rules_use_the_profiles(self):
 		by = {r["profile_code"]: r["profile_role"] for r in D.read_rows()}
-		accessories = {"22193", "22159"}  # Montana cover clip and lower clipping rail
+		accessories = {"22193", "22159", "10692", "10077", "09006"}  # Montana clips and rail, door adaptor and thresholds
 		allowed = {
 			"Frame": {"Frame"}, "Sliding Left": {"Sash", "Interlock"}, "Sliding Right": {"Sash", "Interlock"},
 			"Casement Left": {"Sash", "Bead"}, "Casement Right": {"Sash", "Bead"}, "Fixed": {"Bead", "Other"},
+			"Door Leaf Left": {"Sash", "Rail", "Bead"}, "Door Leaf Right": {"Sash", "Rail", "Bead"},
 			"Vertical Mullion": {"Mullion", "Interlock", "Transom"}, "Horizontal Transom": {"Mullion", "Transom"},
 		}
 		for key, rules in RULES.items():
@@ -41,6 +42,10 @@ class TestGulfRules(unittest.TestCase):
 					code = line.get("profile_code")
 					if code and code not in accessories:
 						self.assertIn(by[code], allowed[applies_to], f"{key} {applies_to}: {code} is {by[code]}")
+
+	def test_door_systems_have_leaf_rules(self):
+		for key in ("Hinged 45 Door", "TB 600 Door"):
+			self.assertEqual({a for a, _c, _l in RULES[key]}, {"Frame", "Vertical Mullion", "Horizontal Transom", "Door Leaf Left", "Door Leaf Right", "Fixed"})
 
 	def test_casement_systems_have_the_full_set(self):
 		for key in ("Hinged 45", "TB 600"):

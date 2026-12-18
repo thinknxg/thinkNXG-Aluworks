@@ -24,6 +24,11 @@ class TestGulfExtrusionsData(unittest.TestCase):
 		self.assertTrue(all(r["profile_role"] in G.ROLES for r in self.rows))
 		systems = {k for r in self.rows for k in G.row_systems(r)}
 		self.assertEqual(systems, set(G.ORDER))
+		in_catalogue = {k.strip() for r in self.rows for k in r["systems"].split(";")}
+		self.assertEqual(in_catalogue, set(G.ORDER) - set(G.DOOR_CODES))
+		codes = {r["profile_code"] for r in self.rows}
+		for key, door_codes in G.DOOR_CODES.items():
+			self.assertTrue(set(door_codes) <= codes, key)
 
 	def test_every_system_is_defined_with_valid_choices(self):
 		self.assertEqual(len(G.ORDER), len(set(G.ORDER)))
@@ -43,7 +48,7 @@ class TestGulfExtrusionsData(unittest.TestCase):
 	def test_shared_profiles_belong_to_several_systems(self):
 		shared = [r for r in self.rows if len(G.row_systems(r)) > 1]
 		self.assertTrue(shared)
-		self.assertEqual(G.row_systems({"systems": "TB 105 Sliding; Montana TB 120 Sliding"}), ["TB 105 Sliding", "Montana TB 120 Sliding"])
+		self.assertEqual(G.row_systems({"profile_code": "00000", "systems": "TB 105 Sliding; Montana TB 120 Sliding"}), ["TB 105 Sliding", "Montana TB 120 Sliding"])
 
 	def test_most_profiles_have_a_catalogue_role(self):
 		other_unchecked = [r for r in self.rows if r["profile_role"] == "Other" and r["needs_review"] == "1"]
