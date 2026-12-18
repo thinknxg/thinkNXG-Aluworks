@@ -179,6 +179,18 @@ class TestNXGProfileMaster(IntegrationTestCase):
 		self.assertEqual((second["created"], second["skipped"], second["linked"]), (0, len(HD.HARDWARE), 1))
 		self.assertEqual(frappe.db.get_value("NXG Hardware Master", name, ["item", "max_sash_weight_kg"]), ("GE-ACC-GUXSDR0100", 80))
 
+	def test_gulf_layout_templates_load_once(self):
+		from thinknxg_aluworks.setup import gulf_layouts as GL, gulf_layouts_data as LD
+		first = GL.load()
+		self.assertEqual(first["created"] + first["skipped"], len(LD.LAYOUTS))
+		doc = frappe.get_doc("NXG Layout Template", "Gulf 3x3 Curtain Wall Top Hung Centre")
+		self.assertEqual((doc.product_category, doc.applicable_technology, doc.columns, doc.rows, len(doc.panels)), ("Curtain Wall", "Aluminium", 3, 3, 9))
+		self.assertEqual([p.panel_type for p in doc.panels].count("Top Hung"), 1)
+		frappe.db.set_value("NXG Layout Template", doc.name, "frame_face_mm", 65)
+		second = GL.load()
+		self.assertEqual((second["created"], second["skipped"]), (0, len(LD.LAYOUTS)))
+		self.assertEqual(frappe.db.get_value("NXG Layout Template", doc.name, "frame_face_mm"), 65)
+
 	def test_profiles_loaded_before_series_existed_get_linked(self):
 		from thinknxg_aluworks.setup import gulf_data as D, gulf_extrusions as G
 
