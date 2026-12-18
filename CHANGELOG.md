@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.36.0
+
+Montana TB 120 Sliding gets Fixed and Vertical Mullion rules, from assembly details B2 to B5 (fixed top and side lights). Fixed: each light is held between a 22154 glass stop on the inside and outside faces (4 pieces per edge pair, 45 degree cuts), with glass at the panel size less `glass_deduction` (40). Vertical Mullion: profile 20505, full opening height, columns minus one. 20505 is now a Mullion (it was Interlock) and 22154 a Bead (it was Other); `apply_roles` moves them. The horizontal transom 20502 between a fixed top light and the sashes, the 20504 side adaptor and the gaskets are not covered. `glass_deduction` is a typical value to confirm with Gulf Extrusions. Run `gulf_extrusions.load` and then `gulf_rules.load` again.
+
 ## 1.35.0
 
 Calculation rules for the Gulf Extrusions curtain wall systems. Vortex 70 (4-way structural glazing): Frame, Vertical Mullion, Horizontal Transom, Fixed, Casement Left, Casement Right and Top Hung, using mullion 14015, transom 14128 and vent sash 81201. Curtain Wall 50 (pressure plate): Frame, Vertical Mullion, Horizontal Transom and Fixed, using the 13794 mullion/transom with pressure plate 11388, adaptor 11472 and cover cap 11069. Mullions run the full height; transoms are cut between the mullions (qty rows minus one times columns). Constants `glass_bite`, `glass_clearance` (and `sash_gap`, `glass_deduction` on the Vortex vents) are typical values to confirm with Gulf Extrusions. Vortex 70's second kit (mullion 13509, transom 13510, sash 13511) and Curtain Wall 50 vents are not covered. Profiles 14128 and 13510 are Transom (they were Mullion); `apply_roles` now handles any listed role correction.

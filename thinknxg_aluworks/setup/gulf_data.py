@@ -44,6 +44,8 @@ REPAIRS = (
 	("Mullion", "Transom", ["14128", "13510"]),
 	# 10077 is the Hinged 45 door threshold
 	("Rail", "Other", ["10077"]),
+	# drawn as the "Mullion Section for fixed top" (Montana detail B4)
+	("Interlock", "Mullion", ["20505"]),
 )
 
 

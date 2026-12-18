@@ -101,6 +101,14 @@ RULES = {
 			_p("20503", "PH", "2", "45", "Sash vertical"),
 			_glass("PW + overlap - glass_deduction", "PH - glass_deduction"),
 		]),
+		# fixed top / side lights (assembly details B2-B5): the light is held between a glass stop on each face
+		("Fixed", [("glass_deduction", 40)], [
+			_p("22154", "PW", "4", "45", "Glass stop, top and bottom (inside and outside)"),
+			_p("22154", "PH", "4", "45", "Glass stop, sides (inside and outside)"),
+			_glass("PW - glass_deduction", "PH - glass_deduction"),
+		]),
+		# detail B4: mullion between two fixed lights
+		("Vertical Mullion", [], [_p("20505", "CH", "COLS - 1", "90", "Mullion")]),
 	],
 	"Hinged 45": [
 		("Frame", [], [

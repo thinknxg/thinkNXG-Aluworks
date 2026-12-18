@@ -44,6 +44,12 @@ class TestGulfRules(unittest.TestCase):
 						ok = allowed[applies_to] | ({"Mullion", "Transom"} if key in ("Vortex 70", "Curtain Wall 50") and applies_to == "Frame" else set())
 						self.assertIn(by[code], ok, f"{key} {applies_to}: {code} is {by[code]}")
 
+	def test_montana_has_fixed_and_mullion_rules(self):
+		applies = {a for a, _c, _l in RULES["Montana TB 120 Sliding"]}
+		self.assertEqual(applies, {"Frame", "Sliding Left", "Sliding Right", "Fixed", "Vertical Mullion"})
+		by = {r["profile_code"]: r["profile_role"] for r in D.read_rows()}
+		self.assertEqual((by["20505"], by["22154"]), ("Mullion", "Bead"))
+
 	def test_curtain_wall_rules(self):
 		self.assertEqual({a for a, _c, _l in RULES["Curtain Wall 50"]}, {"Frame", "Vertical Mullion", "Horizontal Transom", "Fixed"})
 		self.assertEqual({a for a, _c, _l in RULES["Vortex 70"]}, {"Frame", "Vertical Mullion", "Horizontal Transom", "Fixed", "Casement Left", "Casement Right", "Top Hung"})
