@@ -1,0 +1,469 @@
+profile_code,weight_per_metre_kg,profile_role,systems,child_profiles,needs_review
+01009,0.820,Other,Montana TB 120 Sliding; TB 105 Sliding,,1
+05079,1.715,Other,Vortex 70,,0
+05096,1.322,Other,Vortex 70,,0
+09006,0.755,Other,TB 600,,0
+09029,0.450,Other,Hinged 45,,0
+09365,1.280,Other,Montana TB 120 Sliding; TB 105 Sliding,,1
+09458,1.768,Other,Curtain Wall 50,,1
+09493,1.598,Other,Sliding 105/125,,1
+09495,1.775,Other,Sliding 105/125,,1
+09627,1.970,Other,Montana TB 120 Sliding,,1
+09718,0.642,Other,Curtain Wall 50,,1
+09719,0.389,Other,Curtain Wall 50,,1
+09723,0.239,Other,Curtain Wall 50,,1
+09724,1.615,Other,Curtain Wall 50,,1
+09882,3.384,Other,Vortex 70,,1
+09888,0.175,Other,Hinged 45; TB 600,,0
+09908,1.281,Other,Sliding 105/125,,1
+09909,1.495,Other,Sliding 105/125,,1
+09910,0.660,Frame,Sliding 105/125,,0
+09962,2.522,Other,Vortex 70,,1
+10077,0.288,Other,Hinged 45,,1
+10178,0.344,Other,Curtain Wall 50,,1
+10260,0.259,Other,Curtain Wall 50,,1
+10296,4.312,Other,Curtain Wall 50; Hinged 45; Montana TB 120 Sliding; TB 600,,1
+10300,0.507,Other,TB 600,,0
+10371,0.298,Other,Hinged 45; Sliding 105/125; TB 600,,1
+10372,0.279,Other,TB 600,,0
+10377,0.282,Other,Hinged 45; Sliding 105/125; TB 600,,1
+10381,0.353,Bead,Hinged 45,,0
+10462,1.319,Frame,Hinged 45,,0
+10463,0.933,Other,Hinged 45,,0
+10464,0.271,Other,Hinged 45; Sliding 105/125; TB 105 Sliding; TB 600,,1
+10485,0.852,Frame,Sliding 105/125,,0
+10486,0.282,Other,Sliding 105/125,,1
+10487,0.937,Other,Sliding 105/125,,1
+10491,0.181,Other,Sliding 105/125,,1
+10492,0.468,Other,Sliding 105/125,,1
+10493,1.057,Other,Sliding 105/125,,1
+10529,0.213,Sash,Curtain Wall 50; Vortex 70,,1
+10657,0.515,Other,Sliding 105/125,,1
+10682,1.133,Other,Curtain Wall 50; Vortex 70,,1
+10692,0.706,Other,Hinged 45,,0
+10744,0.752,Other,Curtain Wall 50,,1
+10765,0.473,Other,Hinged 45,,0
+10857,1.572,Other,Sliding 105/125,,1
+10858,1.824,Other,Sliding 105/125,,1
+10957,1.589,Other,Sliding 105/125,,1
+10958,1.880,Other,Sliding 105/125,,1
+10969,0.332,Other,Sliding 105/125,,1
+10993,1.181,Other,Sliding 105/125,,1
+10994,1.044,Other,Sliding 105/125,,1
+11049,0.295,Other,Vortex 70,,0
+11050,2.031,Other,Vortex 70,,0
+11052,5.956,Other,Vortex 70,,1
+11053,0.185,Other,Curtain Wall 50,,1
+11069,0.278,Other,Curtain Wall 50,,1
+11076,1.821,Other,Sliding 105/125,,1
+11077,2.073,Other,Sliding 105/125,,1
+11078,1.870,Other,Sliding 105/125,,1
+11079,2.122,Other,Sliding 105/125,,1
+11174,0.400,Other,Hinged 45,,1
+11198,0.609,Other,Vortex 70,,0
+11218,0.944,Other,Curtain Wall 50,,1
+11219,0.311,Other,Curtain Wall 50,,1
+11274,4.655,Other,Curtain Wall 50,,1
+11279,0.891,Frame,Sliding 105/125,,0
+11313,0.157,Sash,Vortex 70,,0
+11321,0.251,Other,Hinged 45; Sliding 105/125; TB 600,,1
+11333,0.244,Sash,Vortex 70,,0
+11334,0.206,Sash,Vortex 70,,0
+11335,0.135,Sash,Vortex 70,,0
+11346,0.523,Other,Curtain Wall 50,,1
+11347,0.315,Other,Curtain Wall 50,,1
+11348,2.313,Other,Curtain Wall 50,,1
+11349,2.777,Other,Curtain Wall 50,,1
+11350,1.123,Other,Curtain Wall 50,,1
+11354,1.004,Other,Curtain Wall 50,,1
+11359,1.503,Other,Curtain Wall 50,,1
+11382,1.193,Other,Curtain Wall 50,,1
+11383,0.834,Other,Curtain Wall 50,,1
+11388,0.438,Other,Curtain Wall 50,,1
+11395,0.876,Other,Sliding 105/125,,1
+11396,1.281,Frame,Hinged 45,,0
+11406,0.459,Other,Vortex 70,,0
+11407,0.423,Other,Curtain Wall 50,,1
+11408,0.391,Other,Curtain Wall 50,,1
+11414,0.436,Other,Curtain Wall 50,,1
+11415,0.433,Other,Curtain Wall 50,,1
+11432,0.087,Sash,Vortex 70,,0
+11434,0.454,Other,Curtain Wall 50,,1
+11472,0.365,Other,Curtain Wall 50,,1
+11476,1.286,Frame,Hinged 45,,0
+11525,0.297,Other,Curtain Wall 50,,1
+11527,0.847,Frame,Hinged 45,,0
+11546,0.267,Other,TB 600,,0
+11547,0.340,Bead,Hinged 45; Sliding 105/125,,0
+11581,0.421,Other,Curtain Wall 50,,1
+11582,0.388,Other,Curtain Wall 50,,1
+11618,0.257,Other,Curtain Wall 50,,1
+11729,0.242,Bead,Hinged 45; Sliding 105/125,,0
+11730,0.286,Bead,Hinged 45; Sliding 105/125,,0
+11753,1.352,Frame,Hinged 45,,0
+11759,0.153,Sash,Vortex 70,,0
+11761,0.384,Sash,Vortex 70,,0
+11781,7.964,Other,Vortex 70,,1
+11804,2.371,Other,Vortex 70,,0
+11872,0.364,Other,Curtain Wall 50,,1
+11892,1.083,Other,Sliding 105/125,,1
+11893,1.269,Other,Sliding 105/125,,1
+11905,1.219,Other,Vortex 70,,0
+11956,0.541,Other,Curtain Wall 50,,1
+12387,3.651,Other,Curtain Wall 50,,1
+12388,2.604,Other,Curtain Wall 50,,1
+12537,0.737,Frame,Sliding 105/125,,0
+12538,0.900,Frame,Sliding 105/125,,0
+12665,2.067,Other,Curtain Wall 50,,1
+12724,0.447,Other,Sliding 105/125,,1
+12740,0.913,Frame,Sliding 105/125,,0
+12745,0.457,Other,Sliding 105/125,,1
+12748,3.322,Other,Curtain Wall 50,,1
+12785,1.567,Other,Curtain Wall 50,,1
+12860,4.416,Other,Hinged 45; TB 600,,0
+12865,4.739,Other,Hinged 45; TB 600,,0
+12871,1.797,Other,TB 600,,0
+12922,5.369,Other,Hinged 45; TB 600,,0
+12936,1.036,Frame,Hinged 45,,0
+12937,1.160,Other,Hinged 45,,1
+12983,0.828,Frame,Hinged 45,,0
+12984,0.998,Frame,Hinged 45,,0
+12985,1.671,Frame,Hinged 45,,0
+12986,1.114,Other,Hinged 45,,1
+12987,1.029,Other,Hinged 45,,1
+13005,1.200,Other,Hinged 45,,1
+13006,1.682,Other,Hinged 45,,1
+13009,1.676,Other,Sliding 105/125,,1
+13010,2.203,Other,Sliding 105/125,,1
+13011,0.979,Frame,Sliding 105/125,,0
+13012,1.019,Frame,Sliding 105/125,,0
+13013,1.328,Frame,Sliding 105/125,,0
+13023,1.951,Other,Sliding 105/125,,1
+13024,2.628,Other,Sliding 105/125,,1
+13025,0.934,Frame,Sliding 105/125,,0
+13119,1.235,Other,Hinged 45,,1
+13126,1.474,Other,Hinged 45,,1
+13133,1.911,Other,Hinged 45,,1
+13142,0.788,Other,Hinged 45,,0
+13155,1.598,Frame,Hinged 45,,0
+13163,1.477,Other,Hinged 45,,1
+13212,1.323,Other,Curtain Wall 50,,1
+13213,1.226,Other,Curtain Wall 50,,1
+13237,1.291,Other,Hinged 45,,1
+13255,3.042,Other,Curtain Wall 50,,1
+13405,1.558,Frame,Sliding 105/125,,0
+13406,1.974,Other,Hinged 45,,1
+13441,0.455,Other,Sliding 105/125,,1
+13442,1.859,Other,Sliding 105/125,,1
+13443,2.536,Other,Sliding 105/125,,1
+13444,1.611,Other,Sliding 105/125,,1
+13445,2.138,Other,Sliding 105/125,,1
+13449,1.616,Other,Hinged 45,,1
+13466,1.715,Other,Hinged 45,,1
+13467,2.538,Other,Hinged 45,,1
+13468,2.371,Frame,Hinged 45,,0
+13509,3.495,Other,Vortex 70,,1
+13510,2.845,Other,Vortex 70,,1
+13511,1.541,Sash,Vortex 70,,0
+13512,1.727,Sash,Vortex 70,,0
+13522,2.817,Other,Vortex 70,,1
+13526,3.907,Other,Vortex 70,,0
+13527,3.971,Other,Vortex 70,,1
+13528,3.297,Other,Vortex 70,,1
+13533,4.211,Other,Vortex 70,,0
+13547,1.763,Other,Curtain Wall 50,,1
+13572,1.141,Other,Vortex 70,,0
+13621,2.242,Other,Vortex 70,,1
+13627,1.121,Other,Hinged 45,,1
+13628,1.306,Other,Hinged 45,,1
+13640,1.241,Other,Curtain Wall 50,,1
+13659,4.014,Other,Vortex 70,,1
+13660,5.194,Other,Vortex 70,,1
+13661,2.646,Other,Curtain Wall 50,,1
+13674,2.315,Other,Curtain Wall 50,,1
+13676,7.614,Other,Vortex 70,,1
+13677,1.670,Frame,Hinged 45,,0
+13709,1.025,Frame,Hinged 45,,0
+13710,1.628,Frame,Hinged 45,,0
+13711,0.455,Other,Montana TB 120 Sliding; Sliding 105/125,,1
+13784,3.006,Other,Curtain Wall 50,,1
+13785,2.662,Other,Curtain Wall 50,,1
+13786,1.523,Other,Curtain Wall 50,,1
+13787,3.671,Other,Curtain Wall 50,,1
+13788,2.448,Other,Curtain Wall 50,,1
+13789,1.089,Other,Hinged 45,,1
+13794,1.976,Other,Curtain Wall 50,,1
+13795,1.485,Other,Curtain Wall 50,,1
+13823,5.191,Other,Curtain Wall 50,,1
+13824,3.120,Other,Curtain Wall 50,,1
+13841,1.315,Frame,Hinged 45,,0
+13842,1.396,Other,Hinged 45,,1
+13843,2.098,Other,Sliding 105/125,,1
+13867,1.606,Sash,Vortex 70,,0
+13868,1.791,Sash,Vortex 70,,0
+13871,2.709,Other,Curtain Wall 50,,1
+13872,2.526,Other,Curtain Wall 50,,1
+13880,2.368,Other,Curtain Wall 50,,1
+13881,1.911,Other,Curtain Wall 50,,1
+13889,1.930,Frame,Hinged 45,,0
+13900,1.438,Frame,Hinged 45,,0
+13901,1.704,Other,Hinged 45,,1
+13905,1.963,Other,Sliding 105/125,,1
+13906,1.470,Frame,Hinged 45,,0
+13907,1.156,Frame,Hinged 45,,0
+13913,1.242,Other,Curtain Wall 50,,1
+13936,4.111,Other,Vortex 70,,0
+13937,3.555,Other,Vortex 70,,0
+13938,3.642,Other,Curtain Wall 50,,1
+13939,2.470,Other,Curtain Wall 50,,1
+13940,2.387,Other,Curtain Wall 50,,1
+13955,1.021,Frame,Sliding 105/125,,0
+14015,3.495,Other,Vortex 70,,1
+14016,2.770,Other,Vortex 70,,1
+14122,4.241,Other,Vortex 70,,1
+14128,2.487,Other,Vortex 70,,1
+14129,2.876,Other,Vortex 70,,1
+14130,1.359,Sash,Vortex 70,,0
+14131,1.521,Sash,Vortex 70,,0
+14168,2.489,Other,Curtain Wall 50,,1
+14169,2.055,Other,Curtain Wall 50,,1
+14170,2.028,Other,Curtain Wall 50,,1
+14171,2.462,Other,Curtain Wall 50,,1
+14190,1.259,Sash,Vortex 70,,0
+14233,2.803,Other,Vortex 70,,1
+14234,2.817,Other,Vortex 70,,1
+14239,1.573,Sash,Vortex 70,,0
+14351,2.710,Other,Sliding 105/125,,1
+14352,2.295,Other,Sliding 105/125,,1
+14353,2.036,Frame,Hinged 45,,0
+14354,1.363,Frame,Hinged 45,,0
+14355,1.630,Frame,Hinged 45,,0
+14433,0.825,Frame,Sliding 105/125,,0
+14434,1.063,Frame,Sliding 105/125,,0
+14435,1.021,Frame,Sliding 105/125,,0
+14464,0.500,Frame,Sliding 105/125,,0
+14465,0.633,Frame,Sliding 105/125,,0
+14466,0.650,Frame,Sliding 105/125,,0
+14494,0.946,Other,Hinged 45,,1
+14496,2.005,Other,Curtain Wall 50,,1
+14506,1.176,Frame,Hinged 45,,0
+14507,1.176,Frame,Hinged 45,,0
+14508,2.058,Other,Sliding 105/125,,1
+14509,1.275,Frame,Hinged 45,,0
+14516,2.671,Other,Sliding 105/125,,1
+14517,2.188,Other,Sliding 105/125,,1
+14518,2.489,Other,Sliding 105/125,,1
+14519,1.272,Frame,Sliding 105/125,,0
+14520,1.097,Frame,Sliding 105/125,,0
+14521,0.695,Other,Sliding 105/125,,1
+14655,1.047,Frame,Sliding 105/125,,0
+14656,1.088,Frame,Sliding 105/125,,0
+14657,1.408,Frame,Sliding 105/125,,0
+14658,1.308,Other,Hinged 45,,1
+14659,1.159,Other,Hinged 45,,1
+14682,1.665,Frame,Hinged 45,,0
+14689,1.153,Other,Hinged 45,,1
+14690,1.311,Other,Hinged 45,,1
+14691,2.033,Other,Hinged 45,,1
+14701,1.686,Other,Hinged 45,,1
+14775,1.757,Other,Hinged 45,,1
+14933,3.742,Other,Vortex 70,,1
+14950,2.553,Other,Hinged 45,,1
+14951,2.955,Other,Hinged 45,,1
+14953,1.811,Other,Hinged 45,,1
+14954,2.654,Other,Hinged 45,,1
+14956,1.013,Frame,Hinged 45,,0
+14957,1.296,Other,Hinged 45,,1
+15041,1.555,Frame,Hinged 45,,0
+15064,2.090,Other,Hinged 45,,1
+15075,3.061,Other,Hinged 45,,1
+15078,2.054,Other,Hinged 45,,1
+15112,1.429,Other,Sliding 105/125,,1
+15113,1.817,Other,Sliding 105/125,,1
+15125,1.705,Other,Curtain Wall 50,,1
+15126,2.091,Other,Curtain Wall 50,,1
+15341,4.438,Other,TB 600,,0
+15625,2.656,Other,Curtain Wall 50,,1
+15635,1.073,Other,Hinged 45,,1
+15907,0.740,Other,Curtain Wall 50,,1
+15925,1.099,Other,Hinged 45,,1
+15976,1.466,Frame,Hinged 45,,0
+15977,2.114,Frame,Hinged 45,,0
+15978,1.333,Other,Hinged 45,,1
+15979,1.268,Other,Hinged 45,,1
+15980,1.857,Other,Hinged 45,,1
+15981,1.940,Other,Hinged 45,,1
+16205,2.159,Other,Sliding 105/125,,1
+16315,1.488,Sash,Vortex 70,,0
+16316,1.466,Sash,Vortex 70,,0
+16332,2.475,Other,Sliding 105/125,,1
+16397,1.184,Other,Hinged 45,,1
+16398,1.552,Other,Hinged 45,,1
+16399,1.654,Frame,Hinged 45,,0
+16400,1.071,Frame,Hinged 45,,0
+16401,1.580,Other,Hinged 45,,1
+16441,2.990,Other,Curtain Wall 50,,1
+16678,1.118,Other,Hinged 45,,1
+16681,0.971,Other,Hinged 45,,1
+16682,0.780,Frame,Hinged 45,,0
+16683,0.918,Frame,Hinged 45,,0
+16684,1.145,Other,Hinged 45,,1
+16685,0.967,Other,Hinged 45,,1
+16686,0.982,Other,Hinged 45,,1
+16687,1.728,Other,Hinged 45,,1
+17002,2.671,Other,Hinged 45,,1
+17003,1.774,Other,Hinged 45,,1
+17004,2.742,Other,Hinged 45,,1
+17006,2.360,Other,Sliding 105/125,,1
+17020,1.421,Other,Hinged 45,,1
+17613,1.533,Frame,Hinged 45,,0
+17614,1.908,Frame,Hinged 45,,0
+17902,2.995,Other,Vortex 70,,1
+18003,3.400,Other,Curtain Wall 50,,1
+18004,4.148,Other,Curtain Wall 50,,1
+18005,3.753,Other,Curtain Wall 50,,1
+18006,4.482,Other,Curtain Wall 50,,1
+18007,2.500,Other,Curtain Wall 50,,1
+18008,4.048,Other,Curtain Wall 50,,1
+18009,5.126,Other,Curtain Wall 50,,1
+18010,2.068,Other,Curtain Wall 50,,1
+18162,1.964,Other,Curtain Wall 50,,1
+18163,1.748,Other,Curtain Wall 50,,1
+18164,1.454,Other,Curtain Wall 50,,1
+18165,1.692,Other,Curtain Wall 50,,1
+18166,1.453,Other,Curtain Wall 50,,1
+18167,3.010,Other,Curtain Wall 50,,1
+18168,2.284,Other,Curtain Wall 50,,1
+18169,2.067,Other,Curtain Wall 50,,1
+18170,1.798,Other,Curtain Wall 50,,1
+18171,1.806,Other,Curtain Wall 50,,1
+18172,1.590,Other,Curtain Wall 50,,1
+18173,1.044,Other,Curtain Wall 50,,1
+18174,0.768,Other,Curtain Wall 50,,1
+18175,0.456,Other,Curtain Wall 50,,1
+18176,0.306,Other,Curtain Wall 50,,1
+18177,0.478,Other,Curtain Wall 50,,1
+18231,6.843,Other,Curtain Wall 50,,1
+18326,2.452,Other,Curtain Wall 50,,1
+18327,2.170,Other,Curtain Wall 50,,1
+18470,1.396,Other,Curtain Wall 50,,1
+18471,0.696,Other,Curtain Wall 50,,1
+18472,0.829,Other,Curtain Wall 50,,1
+18712,3.255,Other,Vortex 70,,1
+18718,1.311,Other,Hinged 45,,1
+18719,1.979,Frame,Hinged 45,,0
+19220,2.632,Other,Curtain Wall 50,,1
+19221,2.285,Other,Curtain Wall 50,,1
+19222,1.819,Other,Curtain Wall 50,,1
+19223,2.398,Other,Curtain Wall 50,,1
+19484,0.343,Other,TB 105 Sliding,,1
+20206,1.309,Frame,TB 600,15451 + 15452,0
+20207,1.503,Sash,TB 600,15775 + 15774,0
+20208,1.449,Other,TB 600,15452 + 15776,1
+20209,1.359,Other,TB 600,15804 + 15805,0
+20210,1.805,Frame,TB 600,15812 + 15811,0
+20211,1.626,Frame,TB 600,15807 + 15808,0
+20212,1.945,Sash,TB 600,15811 + 15813,0
+20213,1.928,Sash,TB 600,15815 + 15816,0
+20214,1.768,Other,TB 600,15808 + 15809,1
+20215,2.754,Other,TB 600,15823 + 15822,1
+20216,0.963,Other,TB 600,15817 + 15818,0
+20220,1.076,Other,TB 600,15826 + 22316,0
+20221,1.107,Other,TB 600,15810 + 22314,0
+20222,0.975,Other,TB 600,15814 + 22315,0
+20223,2.054,Frame,TB 600,15806 + 15803,0
+20224,2.710,Frame,TB 600,15820 + 15819,0
+20225,2.671,Other,TB 600,15821 + 15808,1
+20226,2.470,Frame,TB 600,15820 + 15808,0
+20227,2.920,Other,TB 600,15825 + 15824,0
+20228,1.229,Other,TB 600,15843 + 15844,0
+20229,1.914,Sash,TB 600,15842 + 15841,0
+20234,1.846,Frame,TB 600,15806 + 15452,0
+20235,1.517,Frame,TB 600,15451 + 15803,0
+20501,2.488,Other,Montana TB 120 Sliding,15647 + 15648,1
+20502,2.313,Other,Montana TB 120 Sliding,15649 + 15650,1
+20503,1.418,Other,Montana TB 120 Sliding,15651 + 15651,1
+20504,0.897,Other,Montana TB 120 Sliding,22155 + 15652,1
+20505,2.027,Other,Montana TB 120 Sliding,15655 + 15656,1
+20506,2.306,Other,Montana TB 120 Sliding,15653 + 15654,1
+20507,0.688,Other,Montana TB 120 Sliding,22156 + 22156,1
+20508,2.383,Other,Montana TB 120 Sliding,15860 + 15648,1
+20509,2.674,Other,Montana TB 120 Sliding,15919 + 15918,1
+20510,1.825,Other,Montana TB 120 Sliding,15921 + 15920,1
+20511,2.484,Other,Montana TB 120 Sliding,16826 + 16827,1
+20512,2.945,Other,Montana TB 120 Sliding,17401 + 17402,1
+20513,2.840,Other,Montana TB 120 Sliding,17402 + 17403,1
+20514,1.570,Other,Montana TB 120 Sliding,17404 + 17404,1
+20515,1.216,Other,Montana TB 120 Sliding,17720 + 17719,1
+20516,3.226,Other,Montana TB 120 Sliding,17919 + 17920,1
+20519,1.238,Other,TB 105 Sliding,19483 + 19483,1
+20520,0.975,Other,TB 105 Sliding,25590 + 25591,1
+20522,1.953,Other,TB 105 Sliding,19479 + 19756,1
+20526,1.274,Other,TB 105 Sliding,28117 + 28117,1
+21055,1.349,Other,Sliding 105/125,,1
+21056,1.575,Other,Sliding 105/125,,1
+21057,1.371,Other,Sliding 105/125,,1
+21058,1.626,Other,Sliding 105/125,,1
+21059,1.622,Other,Sliding 105/125,,1
+21060,1.862,Other,Sliding 105/125,,1
+21061,1.578,Other,Sliding 105/125,,1
+21062,1.819,Other,Sliding 105/125,,1
+21073,0.167,Other,Curtain Wall 50,,1
+21074,0.331,Other,Curtain Wall 50,,1
+21098,0.661,Frame,Hinged 45,,0
+21100,0.802,Other,Hinged 45,,0
+21110,0.521,Frame,Sliding 105/125,,0
+21111,0.413,Other,Sliding 105/125,,1
+21112,1.010,Other,Sliding 105/125,,1
+21227,0.932,Frame,Sliding 105/125,,0
+21231,0.279,Other,Hinged 45,,1
+21232,0.241,Other,Hinged 45,,1
+21285,0.252,Other,Hinged 45,,1
+21662,0.843,Other,Sliding 105/125,,1
+21663,0.629,Other,Hinged 45,,0
+21762,0.935,Other,Sliding 105/125,,1
+21776,1.032,Other,Sliding 105/125,,1
+21777,1.215,Other,Sliding 105/125,,1
+21926,0.456,Other,Curtain Wall 50,,1
+22075,0.921,Other,Sliding 105/125,,1
+22153,0.542,Other,Montana TB 120 Sliding,,1
+22154,0.259,Other,Montana TB 120 Sliding,,1
+22157,0.273,Other,Montana TB 120 Sliding,,1
+22159,0.145,Other,Montana TB 120 Sliding,,1
+22193,0.117,Other,Montana TB 120 Sliding,,1
+22194,0.280,Other,Montana TB 120 Sliding,,1
+22313,0.298,Other,TB 600,,0
+22317,0.157,Other,TB 600,,0
+22331,0.561,Other,TB 600,,0
+22370,0.262,Other,Montana TB 120 Sliding,,1
+22405,0.560,Other,Curtain Wall 50,,1
+22414,0.778,Other,Montana TB 120 Sliding; TB 105 Sliding,,1
+22420,0.253,Other,Montana TB 120 Sliding,,1
+22847,0.206,Sash,Vortex 70,,0
+22848,0.297,Sash,Vortex 70,,0
+22849,0.183,Sash,Vortex 70,,0
+22922,1.091,Frame,Hinged 45,,0
+22923,1.154,Frame,Hinged 45,,0
+22927,0.269,Bead,Hinged 45,,0
+22928,0.226,Bead,Hinged 45,,0
+23188,0.224,Sash,Vortex 70,,0
+23192,1.187,Frame,Hinged 45,,0
+23193,0.820,Other,Hinged 45,,0
+23194,0.249,Bead,Hinged 45,,0
+23195,0.258,Bead,Hinged 45,,0
+23389,0.519,Other,Curtain Wall 50,,1
+24184,0.500,Other,Montana TB 120 Sliding,,1
+24185,0.148,Other,Montana TB 120 Sliding,,1
+24186,1.042,Other,Sliding 105/125,,1
+24372,0.386,Other,Curtain Wall 50,,1
+24472,1.466,Other,Curtain Wall 50,,1
+24582,0.183,Other,Curtain Wall 50,,1
+24583,1.206,Other,Curtain Wall 50,,1
+24584,0.279,Other,Curtain Wall 50,,1
+25592,0.367,Other,TB 105 Sliding,,1
+81201,1.349,Sash,Vortex 70,16750 + 16670,0
+81202,1.111,Other,Curtain Wall 50,,1
+81203,1.087,Other,Curtain Wall 50,,1
+82217,2.514,Frame,Montana TB 120 Sliding,15647 + 19496,0
+82218,2.409,Frame,Montana TB 120 Sliding,15860 + 19496,0
+82219,1.418,Frame,Montana TB 120 Sliding,15651 + 15651,0

@@ -29,6 +29,28 @@ class TestNXGProfileMaster(IntegrationTestCase):
 	def test_aluminium_requires_weight(self):
 		self.assertRaises(frappe.ValidationError, self._profile(weight_per_metre_kg=0).insert)
 
+	def test_gulf_extrusions_library_loads_and_is_safe_to_run_again(self):
+		from thinknxg_aluworks.setup import gulf_extrusions as G
+
+		first = G.load()
+		self.assertEqual(first["created"] + first["skipped"], len(G.read_rows()))
+		again = G.load()
+		self.assertEqual((again["created"], again["updated"]), (0, 0))
+		doc = frappe.get_doc("NXG Profile Master", {"profile_code": "20501", "brand": G.BRAND})
+		self.assertEqual((doc.material_technology, doc.standard_length_mm, doc.weight_per_metre_kg), ("Aluminium", 6000, 2.488))
+		self.assertAlmostEqual(doc.weight_per_bar_kg, 14.928, places=3)
+
+	def test_gulf_extrusions_load_keeps_what_you_edited(self):
+		from thinknxg_aluworks.setup import gulf_extrusions as G
+
+		G.load()
+		name = frappe.db.get_value("NXG Profile Master", {"profile_code": "20501", "brand": G.BRAND})
+		frappe.db.set_value("NXG Profile Master", name, {"profile_role": "Mullion", "purchase_rate_per_kg": 12.5})
+		G.load()
+		self.assertEqual(frappe.db.get_value("NXG Profile Master", name, "profile_role"), "Mullion")
+		G.load(overwrite=1)  # an explicit overwrite restores the catalogue values
+		self.assertNotEqual(frappe.db.get_value("NXG Profile Master", name, "profile_role"), "Mullion")
+
 	def test_cost_fields_are_permlevel_1(self):
 		meta = frappe.get_meta("NXG Profile Master")
 		self.assertEqual(meta.get_field("purchase_rate_per_kg").permlevel, 1)
