@@ -4,6 +4,8 @@ Profile choices come from the 3D section and assembly pages of the Gulf Extrusio
 cutting formulas, so the lengths follow the usual window rules and every deduction is an editable constant:
 
   - overlap		  how far a sliding sash runs into the next one
+  - sash_gap		 total clearance between a casement sash and its frame opening
+  - bead_allowance   how much longer a glazing bead is cut than the glass edge it holds
   - glass_deduction  profile faces and rebate taken off the sash or panel size to get the glass size
 
 Check the constants against Gulf Extrusions' fabrication data before you produce cutting lists.
@@ -96,6 +98,60 @@ RULES = {
 			_p("20503", "PW + overlap", "2", "45", "Sash horizontal"),
 			_p("20503", "PH", "2", "45", "Sash vertical"),
 			_glass("PW + overlap - glass_deduction", "PH - glass_deduction"),
+		]),
+	],
+	"Hinged 45": [
+		("Frame", [], [
+			_p("12984", "W", "2", "45", "Frame horizontal"),
+			_p("12984", "H", "2", "45", "Frame vertical"),
+		]),
+		("Vertical Mullion", [], [_p("14689", "CH", "COLS - 1", "90", "T profile (mullion)")]),
+		("Horizontal Transom", [], [_p("14689", "CW", "ROWS - 1", "90", "T profile (transom)")]),
+		("Casement Left", [("sash_gap", 14), ("glass_deduction", 100), ("bead_allowance", 10)], [
+			_p("12986", "PH - sash_gap", "2", "45", "Sash vertical"),
+			_p("12986", "PW - sash_gap", "2", "45", "Sash horizontal"),
+			_p("10464", "PW - glass_deduction + bead_allowance", "2", "45", "Glazing bead horizontal"),
+			_p("10464", "PH - glass_deduction + bead_allowance", "2", "45", "Glazing bead vertical"),
+			_glass("PW - glass_deduction", "PH - glass_deduction"),
+		]),
+		("Casement Right", [("sash_gap", 14), ("glass_deduction", 100), ("bead_allowance", 10)], [
+			_p("12986", "PH - sash_gap", "2", "45", "Sash vertical"),
+			_p("12986", "PW - sash_gap", "2", "45", "Sash horizontal"),
+			_p("10464", "PW - glass_deduction + bead_allowance", "2", "45", "Glazing bead horizontal"),
+			_p("10464", "PH - glass_deduction + bead_allowance", "2", "45", "Glazing bead vertical"),
+			_glass("PW - glass_deduction", "PH - glass_deduction"),
+		]),
+		("Fixed", [("glass_deduction", 40)], [
+			_p("10464", "PW", "2", "45", "Glazing bead horizontal"),
+			_p("10464", "PH", "2", "45", "Glazing bead vertical"),
+			_glass("PW - glass_deduction", "PH - glass_deduction"),
+		]),
+	],
+	"TB 600": [
+		("Frame", [], [
+			_p("20206", "W", "2", "45", "Frame horizontal"),
+			_p("20206", "H", "2", "45", "Frame vertical"),
+		]),
+		("Vertical Mullion", [], [_p("20208", "CH", "COLS - 1", "90", "T profile (mullion)")]),
+		("Horizontal Transom", [], [_p("20208", "CW", "ROWS - 1", "90", "T profile (transom)")]),
+		("Casement Left", [("sash_gap", 14), ("glass_deduction", 100), ("bead_allowance", 10)], [
+			_p("20207", "PH - sash_gap", "2", "45", "Sash vertical"),
+			_p("20207", "PW - sash_gap", "2", "45", "Sash horizontal"),
+			_p("10372", "PW - glass_deduction + bead_allowance", "2", "45", "Glazing bead horizontal"),
+			_p("10372", "PH - glass_deduction + bead_allowance", "2", "45", "Glazing bead vertical"),
+			_glass("PW - glass_deduction", "PH - glass_deduction"),
+		]),
+		("Casement Right", [("sash_gap", 14), ("glass_deduction", 100), ("bead_allowance", 10)], [
+			_p("20207", "PH - sash_gap", "2", "45", "Sash vertical"),
+			_p("20207", "PW - sash_gap", "2", "45", "Sash horizontal"),
+			_p("10372", "PW - glass_deduction + bead_allowance", "2", "45", "Glazing bead horizontal"),
+			_p("10372", "PH - glass_deduction + bead_allowance", "2", "45", "Glazing bead vertical"),
+			_glass("PW - glass_deduction", "PH - glass_deduction"),
+		]),
+		("Fixed", [("glass_deduction", 40)], [
+			_p("10372", "PW", "2", "45", "Glazing bead horizontal"),
+			_p("10372", "PH", "2", "45", "Glazing bead vertical"),
+			_glass("PW - glass_deduction", "PH - glass_deduction"),
 		]),
 	],
 }

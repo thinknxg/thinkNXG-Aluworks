@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.34.0
+
+Calculation rules for Gulf Extrusions Hinged 45 and TB 600 casement windows: Frame, Vertical Mullion, Horizontal Transom, Casement Left, Casement Right and Fixed. Profiles come from the catalogue 3D section and assembly pages (Hinged 45: frame 12984, sash 12986, T profile 14689, bead 10464; TB 600: frame 20206, sash 20207, mullion 20208, bead 10372). Constants `sash_gap`, `glass_deduction` and `bead_allowance` are typical values to confirm with Gulf Extrusions. Door rules are not included: the doors use different profiles (Hinged 45: frame 12985 and sash 13126; TB 600: frame 20211 and leaf 20213) and need their own system and series. TB 600 profile 10372 is now a Bead (it was Other). Run `gulf_rules.load` again to add the new rules.
+
 ## 1.33.3
 
 Calculation rules for the Gulf Extrusions sliding systems (Sliding 105-125, TB 105 Sliding, Montana TB 120 Sliding): Frame, Sliding Left, Sliding Right, and for the first two also Vertical Mullion and Fixed. Run `bench --site <site> execute thinknxg_aluworks.setup.gulf_rules.load` after the profile library. Each rule is tied to the system's series, uses the profile codes shown on the catalogue 3D section pages, and carries the editable constants `overlap` and `glass_deduction` (typical values, to be confirmed with Gulf Extrusions fabrication data). An active rule that already exists is never overwritten. Hardware and accessories are not in the rules because no hardware masters exist for Gulf Extrusions yet.

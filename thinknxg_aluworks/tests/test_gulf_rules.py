@@ -30,16 +30,21 @@ class TestGulfRules(unittest.TestCase):
 	def test_roles_match_how_the_rules_use_the_profiles(self):
 		by = {r["profile_code"]: r["profile_role"] for r in D.read_rows()}
 		accessories = {"22193", "22159"}  # Montana cover clip and lower clipping rail
+		allowed = {
+			"Frame": {"Frame"}, "Sliding Left": {"Sash", "Interlock"}, "Sliding Right": {"Sash", "Interlock"},
+			"Casement Left": {"Sash", "Bead"}, "Casement Right": {"Sash", "Bead"}, "Fixed": {"Bead", "Other"},
+			"Vertical Mullion": {"Mullion", "Interlock", "Transom"}, "Horizontal Transom": {"Mullion", "Transom"},
+		}
 		for key, rules in RULES.items():
 			for applies_to, _c, lines in rules:
 				for line in lines:
 					code = line.get("profile_code")
-					if not code or code in accessories:
-						continue
-					if applies_to == "Frame":
-						self.assertEqual(by[code], "Frame", f"{key} {applies_to}: {code}")
-					elif applies_to in ("Sliding Left", "Sliding Right"):
-						self.assertIn(by[code], ("Sash", "Interlock"), f"{key} {applies_to}: {code}")
+					if code and code not in accessories:
+						self.assertIn(by[code], allowed[applies_to], f"{key} {applies_to}: {code} is {by[code]}")
+
+	def test_casement_systems_have_the_full_set(self):
+		for key in ("Hinged 45", "TB 600"):
+			self.assertEqual({a for a, _c, _l in RULES[key]}, {"Frame", "Vertical Mullion", "Horizontal Transom", "Casement Left", "Casement Right", "Fixed"})
 
 	def test_sliding_105_sashes_were_not_left_as_frame(self):
 		by = {r["profile_code"]: r["profile_role"] for r in D.read_rows()}
