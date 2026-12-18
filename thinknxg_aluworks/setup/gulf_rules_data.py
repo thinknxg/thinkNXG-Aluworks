@@ -272,5 +272,38 @@ RULES = {
 			_p("11069", "(CW - (COLS - 1) * MULLION) / COLS", "(ROWS - 1) * COLS", "90", "Transom cover cap"),
 		]),
 		("Fixed", [("glass_bite", 15), ("glass_clearance", 5)], [_glass("PW + 2 * glass_bite - 2 * glass_clearance", "PH + 2 * glass_bite - 2 * glass_clearance")]),
+		("Casement Left", [("sash_gap", 40), ("glass_deduction", 130)], [
+			_p("10744", "PH", "2", "45", "Vent frame vertical"),
+			_p("10744", "PW", "2", "45", "Vent frame horizontal"),
+			_p("13212", "PH - sash_gap", "2", "45", "Sash vertical"),
+			_p("13212", "PW - sash_gap", "2", "45", "Sash horizontal"),
+			_glass("PW - glass_deduction", "PH - glass_deduction"),
+		]),
+		("Casement Right", [("sash_gap", 40), ("glass_deduction", 130)], [
+			_p("10744", "PH", "2", "45", "Vent frame vertical"),
+			_p("10744", "PW", "2", "45", "Vent frame horizontal"),
+			_p("13212", "PH - sash_gap", "2", "45", "Sash vertical"),
+			_p("13212", "PW - sash_gap", "2", "45", "Sash horizontal"),
+			_glass("PW - glass_deduction", "PH - glass_deduction"),
+		]),
+		("Top Hung", [("sash_gap", 40), ("glass_deduction", 130)], [
+			_p("10744", "PH", "2", "45", "Vent frame vertical"),
+			_p("10744", "PW", "2", "45", "Vent frame horizontal"),
+			_p("13212", "PH - sash_gap", "2", "45", "Sash vertical"),
+			_p("13212", "PW - sash_gap", "2", "45", "Sash horizontal"),
+			_glass("PW - glass_deduction", "PH - glass_deduction"),
+		]),
 	],
 }
+
+
+def _recode(rules, mapping):
+	"""The same rules with other profile codes (a second kit of the same system)."""
+	out = []
+	for applies_to, constants, lines in rules:
+		out.append((applies_to, list(constants), [dict(line, profile_code=mapping.get(line.get("profile_code"), line.get("profile_code"))) for line in lines]))
+	return out
+
+
+# the catalogue's second Vortex 70 kit (3D pages 86-87): the same layout with mullion 13509, transom 13510 and sash 13511
+RULES["Vortex 70 Kit B"] = _recode(RULES["Vortex 70"], {"14015": "13509", "14128": "13510", "81201": "13511"})

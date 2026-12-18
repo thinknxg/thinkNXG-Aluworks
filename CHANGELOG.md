@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.37.0
+
+Two more Gulf Extrusions curtain wall pieces. (1) The second Vortex 70 kit (mullion 13509, transom 13510, sash 13511, catalogue 3D pages 86-87) is its own system, Gulf Vortex 70 Kit B Curtain Wall (series GE-VX70B), with the same seven rules as Vortex 70 on the new codes; a system uses one set of rules, so the kits are separate systems. The three profiles now belong to Kit B; sites that loaded 1.33.x keep their old masters for them in the Vortex 70 series, unused, and can disable them. (2) Curtain Wall 50 vents: Casement Left, Casement Right and Top Hung, using vent frame 10744 and sash 13212 (3D page 102). `sash_gap` (40) and `glass_deduction` (130) are typical values to confirm with Gulf Extrusions. Profiles 13212, 13213, 13913, 13640 and 15907 are Sash (they were Frame): the catalogue calls them Curtain Wall Sash Profiles. Stay arms and hinges are not covered. Run `gulf_extrusions.load` and then `gulf_rules.load`.
+
 ## 1.36.0
 
 Montana TB 120 Sliding gets Fixed and Vertical Mullion rules, from assembly details B2 to B5 (fixed top and side lights). Fixed: each light is held between a 22154 glass stop on the inside and outside faces (4 pieces per edge pair, 45 degree cuts), with glass at the panel size less `glass_deduction` (40). Vertical Mullion: profile 20505, full opening height, columns minus one. 20505 is now a Mullion (it was Interlock) and 22154 a Bead (it was Other); `apply_roles` moves them. The horizontal transom 20502 between a fixed top light and the sashes, the 20504 side adaptor and the gaskets are not covered. `glass_deduction` is a typical value to confirm with Gulf Extrusions. Run `gulf_extrusions.load` and then `gulf_rules.load` again.

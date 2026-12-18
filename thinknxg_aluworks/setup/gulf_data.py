@@ -20,6 +20,7 @@ SYSTEMS = (
 	{"key": "Hinged 45", "system_name": "Gulf Hinged 45", "series_code": "GE-HG45", "series_name": "Gulf Hinged 45", "category": "Window", "operation": "Casement", "thermal_break": 0, "depth": 45},
 	{"key": "TB 600", "system_name": "Gulf TB 600 Hinged", "series_code": "GE-TB600", "series_name": "Gulf Thermal Break Hinged 600", "category": "Window", "operation": "Casement", "thermal_break": 1, "depth": 60},
 	{"key": "Vortex 70", "system_name": "Gulf Vortex 70 Curtain Wall", "series_code": "GE-VX70", "series_name": "Gulf Vortex 70", "category": "Curtain Wall", "operation": "Fixed", "thermal_break": 0, "depth": 70},
+	{"key": "Vortex 70 Kit B", "system_name": "Gulf Vortex 70 Kit B Curtain Wall", "series_code": "GE-VX70B", "series_name": "Gulf Vortex 70 Kit B", "category": "Curtain Wall", "operation": "Fixed", "thermal_break": 0, "depth": 70},
 	{"key": "Curtain Wall 50", "system_name": "Gulf Curtain Wall 50", "series_code": "GE-CW50", "series_name": "Gulf Curtain Wall CW 50", "category": "Curtain Wall", "operation": "Fixed", "thermal_break": 0, "depth": 50},
 	{"key": "Hinged 45 Door", "system_name": "Gulf Hinged 45 Door", "series_code": "GE-HG45D", "series_name": "Gulf Hinged 45 Door", "category": "Door", "operation": "Casement", "thermal_break": 0, "depth": 45},
 	{"key": "TB 600 Door", "system_name": "Gulf TB 600 Door", "series_code": "GE-TB600D", "series_name": "Gulf Thermal Break Hinged 600 Door", "category": "Door", "operation": "Casement", "thermal_break": 1, "depth": 60},
@@ -46,6 +47,8 @@ REPAIRS = (
 	("Rail", "Other", ["10077"]),
 	# drawn as the "Mullion Section for fixed top" (Montana detail B4)
 	("Interlock", "Mullion", ["20505"]),
+	# labelled "Curtain Wall Sash Profile" on the Curtain Wall 50 profile pages
+	("Frame", "Sash", ["13212", "13213", "13913", "13640", "15907"]),
 )
 
 

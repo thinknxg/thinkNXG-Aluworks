@@ -147,8 +147,8 @@ profile_code,weight_per_metre_kg,profile_role,systems,child_profiles,needs_revie
 13142,0.788,Other,Hinged 45,,0
 13155,1.598,Frame,Hinged 45,,0
 13163,1.477,Sash,Hinged 45,,0
-13212,1.323,Frame,Curtain Wall 50,,1
-13213,1.226,Frame,Curtain Wall 50,,1
+13212,1.323,Sash,Curtain Wall 50,,0
+13213,1.226,Sash,Curtain Wall 50,,0
 13237,1.291,Stile,Hinged 45,,1
 13255,3.042,Mullion,Curtain Wall 50,,1
 13405,1.558,Sash,Sliding 105/125,,0
@@ -162,9 +162,9 @@ profile_code,weight_per_metre_kg,profile_role,systems,child_profiles,needs_revie
 13466,1.715,Stile,Hinged 45,,1
 13467,2.538,Mullion,Hinged 45,,1
 13468,2.371,Frame,Hinged 45,,0
-13509,3.495,Mullion,Vortex 70,,0
-13510,2.845,Transom,Vortex 70,,0
-13511,1.541,Sash,Vortex 70,,0
+13509,3.495,Mullion,Vortex 70 Kit B,,0
+13510,2.845,Transom,Vortex 70 Kit B,,0
+13511,1.541,Sash,Vortex 70 Kit B,,0
 13512,1.727,Sash,Vortex 70,,0
 13522,2.817,Mullion,Vortex 70,,1
 13526,3.907,Other,Vortex 70,,0
@@ -176,7 +176,7 @@ profile_code,weight_per_metre_kg,profile_role,systems,child_profiles,needs_revie
 13621,2.242,Mullion,Vortex 70,,1
 13627,1.121,Sash,Hinged 45,,0
 13628,1.306,Sash,Hinged 45,,0
-13640,1.241,Frame,Curtain Wall 50,,1
+13640,1.241,Sash,Curtain Wall 50,,0
 13659,4.014,Mullion,Vortex 70,,1
 13660,5.194,Mullion,Vortex 70,,1
 13661,2.646,Mullion,Curtain Wall 50,,1
@@ -211,7 +211,7 @@ profile_code,weight_per_metre_kg,profile_role,systems,child_profiles,needs_revie
 13905,1.963,Frame,Sliding 105/125,,0
 13906,1.470,Frame,Hinged 45,,0
 13907,1.156,Frame,Hinged 45,,0
-13913,1.242,Frame,Curtain Wall 50,,1
+13913,1.242,Sash,Curtain Wall 50,,0
 13936,4.111,Other,Vortex 70,,0
 13937,3.555,Other,Vortex 70,,0
 13938,3.642,Mullion,Curtain Wall 50,,1
@@ -285,7 +285,7 @@ profile_code,weight_per_metre_kg,profile_role,systems,child_profiles,needs_revie
 15341,4.438,Other,TB 600,,0
 15625,2.656,Mullion,Curtain Wall 50,,1
 15635,1.073,Mullion,Hinged 45,,1
-15907,0.740,Frame,Curtain Wall 50,,1
+15907,0.740,Sash,Curtain Wall 50,,0
 15925,1.099,Sash,Hinged 45,,0
 15976,1.466,Frame,Hinged 45,,0
 15977,2.114,Frame,Hinged 45,,0
