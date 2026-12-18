@@ -13,6 +13,8 @@ cutting formulas, so the lengths follow the usual window rules and every deducti
 Check the constants against Gulf Extrusions' fabrication data before you produce cutting lists.
 """
 
+from thinknxg_aluworks.setup.gulf_accessories_data import ITEM_PREFIX
+
 CHECK_NOTE = "Profiles from the Gulf Extrusions catalogue 3D section pages. Lengths follow the usual window rules and the constants overlap and glass_deduction are typical values: confirm them with Gulf Extrusions fabrication data before cutting."
 
 
@@ -295,6 +297,104 @@ RULES = {
 		]),
 	],
 }
+
+
+def _a(ref, qty, text):
+	return {"component_kind": "Accessory", "item": ITEM_PREFIX + ref, "qty_formula": qty, "description": text}
+
+
+def _perim(glass, times=1):
+	"""Metres of edge around a glass line, from that line's own width and height formulas."""
+	expr = f"(2 * ({glass['width_formula']}) + 2 * ({glass['height_formula']})) / 1000"
+	return expr if times == 1 else f"{times} * {expr}"
+
+
+_SASH_M = "(2 * PW + 2 * PH) / 1000"  # round the opening of a casement sash
+
+# gaskets, cleats and operating hardware per (system, panel type); each builder gets the rule's glass line
+# (a catalogue reference with the same code is in gulf_accessories_data)
+_MONTANA_SASH = lambda g: [
+	_a("CA-20503", "4", "Sash corner cleat"),
+	_a("EPDM-20503-3", _perim(g), "Sealing rubber, outward side"),
+	_a("EPDM-20503-4", _perim(g), "Sealing rubber, inward side"),
+	_a("GUXSDR0100", "2", "Double adjustable roller"),
+	_a("HOS-503", "2", "Roller holding strip"),
+	_a("SCR-20", "4", "Roller fixing screw"),
+	_a("GUXPCM0100", "1", "Operating handle"),
+	_a("GUXBSM0100", "1", "Manual lock"),
+]
+_TB105_SASH = lambda g: [
+	_a("CA-20519", "4", "Sash corner cleat"),
+	_a("EPDM-20519", _perim(g), "Sealing U-type rubber"),
+	_a("EPDM-INTERLOCK-20519", "PH / 1000", "Interlock rubber"),
+	_a("ROLLER-20517-1", "2", "Two wheel adjustable carriage"),
+	_a("HANDLE-20519", "1", "Inside handle set"),
+]
+_FIXED_RUBBERS = lambda g: [
+	_a("EPDM-20503-3", _perim(g), "Sealing rubber, outward side"),
+	_a("600.13.007", _perim(g), "Sealing rubber, inward side"),
+]
+_TB600_GLASS = lambda g: [
+	_a("600.13.001", _perim(g), "Front glazing rubber"),
+	_a("600.13.003", _perim(g), "Glazing bead rubber"),
+]
+_TB600_CASEMENT = lambda g: _TB600_GLASS(g) + [
+	_a("600.13.005", _SASH_M, "Central gasket on the frame"),
+	_a("600.13.004", _SASH_M, "Contact gasket"),
+	_a("600.13.008", _SASH_M, "Sash rubber"),
+	_a("600.16.040", "1", "Side hung hardware set"),
+	_a("600.16.020", "1", "Handle no. 26"),
+]
+_HINGED_CASEMENT = lambda g: [
+	_a("HI-45", "2 if PH <= 1500 else 3", "Hinge"),
+	_a("HA-45", "1", "Handle"),
+]
+_VENT_HARDWARE = lambda g: [
+	_a("GE-STAY-ARM", "2", "Friction stay arm"),
+	_a("GE-LOCKING-SYSTEM", "1", "Locking system"),
+]
+ACCESSORY_LINES = {
+	"Sliding 105/125": {
+		"Sliding Left": lambda g: [_a("GE-G-010", _perim(g, 2), "Glazing bead gasket, both faces"), _a("NED-105", "2", "Needle bearing roller"), _a("HOS-503", "2", "Roller holding strip"), _a("SCR-20", "4", "Roller fixing screw"), _a("FLUSH-HANDLE", "1", "Flush handle")],
+		"Sliding Right": lambda g: [_a("GE-G-010", _perim(g, 2), "Glazing bead gasket, both faces"), _a("NED-105", "2", "Needle bearing roller"), _a("HOS-503", "2", "Roller holding strip"), _a("SCR-20", "4", "Roller fixing screw"), _a("FLUSH-HANDLE", "1", "Flush handle")],
+	},
+	"TB 105 Sliding": {
+		"Frame": lambda g: [_a("CA-20517", "4", "Frame corner cleat")],
+		"Sliding Left": _TB105_SASH, "Sliding Right": _TB105_SASH, "Fixed": _FIXED_RUBBERS,
+	},
+	"Montana TB 120 Sliding": {
+		"Frame": lambda g: [_a("CA-20501", "4", "Frame corner cleat")],
+		"Sliding Left": _MONTANA_SASH, "Sliding Right": _MONTANA_SASH, "Fixed": _FIXED_RUBBERS,
+	},
+	"Hinged 45": {"Casement Left": _HINGED_CASEMENT, "Casement Right": _HINGED_CASEMENT},
+	"TB 600": {"Casement Left": _TB600_CASEMENT, "Casement Right": _TB600_CASEMENT, "Fixed": _TB600_GLASS},
+	"Hinged 45 Door": {
+		"Door Leaf Left": lambda g: [_a("HI-45", "3", "Hinge"), _a("HA-45", "1", "Handle"), _a("GE-G-025", "(PW - leaf_gap) / 1000", "Bottom door gasket")],
+		"Door Leaf Right": lambda g: [_a("HI-45", "3", "Hinge"), _a("HA-45", "1", "Handle"), _a("GE-G-025", "(PW - leaf_gap) / 1000", "Bottom door gasket")],
+	},
+	"TB 600 Door": {
+		"Door Leaf Left": lambda g: _TB600_GLASS(g) + [_a("600.16.026", "3", "Hinge"), _a("600.16.021", "1", "Handle no. 26 with lock"), _a("600.13.006", "(PW - leaf_gap) / 1000", "Bottom door rubber")],
+		"Door Leaf Right": lambda g: _TB600_GLASS(g) + [_a("600.16.026", "3", "Hinge"), _a("600.16.021", "1", "Handle no. 26 with lock"), _a("600.13.006", "(PW - leaf_gap) / 1000", "Bottom door rubber")],
+		"Fixed": _TB600_GLASS,
+	},
+	"Vortex 70": {"Casement Left": _VENT_HARDWARE, "Casement Right": _VENT_HARDWARE, "Top Hung": _VENT_HARDWARE},
+	"Curtain Wall 50": {
+		a: (lambda g: [_a("GE-G-034", "(2 * (PW - sash_gap) + 2 * (PH - sash_gap)) / 1000", "Sash rubber")] + _VENT_HARDWARE(g))
+		for a in ("Casement Left", "Casement Right", "Top Hung")
+	},
+}
+
+
+def _add_accessories():
+	for key, per_panel in ACCESSORY_LINES.items():
+		for applies_to, _constants, lines in RULES[key]:
+			builder = per_panel.get(applies_to)
+			if builder:
+				glass = next((l for l in lines if l["component_kind"] == "Glass"), None)
+				lines.extend(builder(glass))
+
+
+_add_accessories()
 
 
 def _recode(rules, mapping):

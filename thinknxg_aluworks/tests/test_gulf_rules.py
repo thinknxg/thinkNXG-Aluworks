@@ -45,6 +45,41 @@ class TestGulfRules(unittest.TestCase):
 						ok = ok | ({"Frame"} if key == "Curtain Wall 50" and applies_to in ("Casement Left", "Casement Right", "Top Hung") else set())
 						self.assertIn(by[code], ok, f"{key} {applies_to}: {code} is {by[code]}")
 
+	def test_every_accessory_line_uses_a_catalogue_accessory(self):
+		from thinknxg_aluworks.setup.gulf_accessories_data import ACCESSORIES, BY_REF, ITEM_PREFIX
+
+		refs = [a[0] for a in ACCESSORIES]
+		self.assertEqual(len(refs), len(set(refs)))
+		self.assertTrue(all(a[2] in ("Meter", "Nos") and a[3] in ("Gasket", "Cleat", "Hardware") for a in ACCESSORIES))
+		self.assertTrue(all(a[2] == "Meter" for a in ACCESSORIES if a[3] == "Gasket"))
+		used = set()
+		for key, rules in RULES.items():
+			for applies_to, _c, lines in rules:
+				items = [l["item"] for l in lines if l["component_kind"] == "Accessory"]
+				self.assertEqual(len(items), len(set(items)), f"{key} {applies_to} repeats an accessory")
+				for item in items:
+					self.assertTrue(item.startswith(ITEM_PREFIX), item)
+					self.assertIn(item[len(ITEM_PREFIX):], BY_REF, f"{key} {applies_to}: {item}")
+					used.add(item[len(ITEM_PREFIX):])
+		self.assertEqual(used, set(refs), "every accessory in the list is used by a rule")
+
+	def test_gaskets_are_in_metres_and_cleats_are_counted(self):
+		from thinknxg_aluworks.setup.gulf_accessories_data import BY_REF, ITEM_PREFIX
+
+		montana = {a: lines for a, _c, lines in RULES["Montana TB 120 Sliding"]}
+		by_item = {l["item"][len(ITEM_PREFIX):]: l for l in montana["Sliding Left"] if l["component_kind"] == "Accessory"}
+		self.assertEqual(by_item["CA-20503"]["qty_formula"], "4")
+		self.assertEqual(by_item["EPDM-20503-3"]["qty_formula"], "(2 * (PW + overlap - glass_deduction) + 2 * (PH - glass_deduction)) / 1000")
+		self.assertEqual(BY_REF["EPDM-20503-3"][2], "Meter")
+		sliding = {a: lines for a, _c, lines in RULES["Sliding 105/125"]}
+		gasket = next(l for l in sliding["Sliding Left"] if l.get("item", "").endswith("GE-G-010"))
+		self.assertTrue(gasket["qty_formula"].startswith("2 * "))
+
+	def test_second_vortex_kit_gets_the_vent_hardware_too(self):
+		kit_b = {a: lines for a, _c, lines in RULES["Vortex 70 Kit B"]}
+		for applies_to in ("Casement Left", "Casement Right", "Top Hung"):
+			self.assertEqual(len([l for l in kit_b[applies_to] if l["component_kind"] == "Accessory"]), 2)
+
 	def test_vortex_second_kit_mirrors_the_first(self):
 		first, second = RULES["Vortex 70"], RULES["Vortex 70 Kit B"]
 		self.assertEqual([a for a, _c, _l in first], [a for a, _c, _l in second])

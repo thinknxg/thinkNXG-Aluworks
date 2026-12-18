@@ -103,6 +103,28 @@ class TestNXGProfileMaster(IntegrationTestCase):
 		self.assertEqual([l.profile_code for l in rule.lines if l.component_kind == "Profile"], ["11279", "13013", "13011", "11279"])
 		self.assertEqual(frappe.db.get_value("NXG Profile Master", {"profile_code": "13011", "brand": D.BRAND}, "profile_role"), "Sash")
 
+	def test_gulf_accessories_are_items_and_rules_use_them(self):
+		from thinknxg_aluworks.setup import gulf_extrusions as G, gulf_rules as R
+		from thinknxg_aluworks.setup.gulf_accessories_data import ACCESSORIES, item_code
+
+		G.load()
+		R.load()
+		for ref, _name, _uom, _kind in ACCESSORIES:
+			self.assertTrue(frappe.db.exists("Item", item_code(ref)), ref)
+		self.assertEqual(frappe.db.get_value("Item", item_code("EPDM-20503-3"), "stock_uom"), "Meter")
+		self.assertEqual(frappe.db.get_value("Item", item_code("CA-20503"), "stock_uom"), "Nos")
+		# a rule loaded before the accessory lines existed: they are added, and nothing you edited is touched
+		name = frappe.db.get_value("NXG Calculation Rule", {"product_system": "Gulf Montana TB 120 Sliding", "applies_to": "Sliding Left", "disabled": 0})
+		doc = frappe.get_doc("NXG Calculation Rule", name)
+		doc.set("lines", [l for l in doc.lines if l.component_kind != "Accessory"])
+		doc.lines[0].description = "My own wording"
+		doc.save()
+		self.assertGreaterEqual(R.add_accessory_lines(), 8)
+		doc.reload()
+		self.assertEqual(doc.lines[0].description, "My own wording")
+		self.assertEqual(len([l for l in doc.lines if l.component_kind == "Accessory"]), 8)
+		self.assertEqual(R.add_accessory_lines(), 0)
+
 	def test_profiles_loaded_before_series_existed_get_linked(self):
 		from thinknxg_aluworks.setup import gulf_data as D, gulf_extrusions as G
 

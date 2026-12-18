@@ -78,6 +78,28 @@ def ensure_item(code, weight, supplier, group):
 	return name, True
 
 
+def ensure_accessories(supplier=None):
+	"""Create the gasket, cleat and hardware Items the calculation rules use. Returns the number created."""
+	from thinknxg_aluworks.setup.gulf_accessories_data import ACCESSORIES, ACCESSORY_GROUP, item_code as acc_code
+
+	_ensure_brand()
+	supplier = supplier or ensure_supplier()[0]
+	parent = "Raw Material" if frappe.db.exists("Item Group", "Raw Material") else "All Item Groups"
+	_ensure("Item Group", {"item_group_name": ACCESSORY_GROUP}, {"item_group_name": ACCESSORY_GROUP, "parent_item_group": parent, "is_group": 0})
+	created = 0
+	for ref, name, uom, kind in ACCESSORIES:
+		code = acc_code(ref)
+		if frappe.db.exists("Item", code):
+			continue
+		frappe.get_doc({
+			"doctype": "Item", "item_code": code, "item_name": name[:140], "item_group": ACCESSORY_GROUP, "stock_uom": uom,
+			"is_stock_item": 1, "is_purchase_item": 1, "is_sales_item": 0, "brand": BRAND,
+			"description": f"{kind} from the Gulf Extrusions catalogue, reference {ref}", "supplier_items": [{"supplier": supplier, "supplier_part_no": ref}],
+		}).insert(ignore_permissions=True)
+		created += 1
+	return created
+
+
 def _ensure_brand():
 	if not frappe.db.exists("Brand", BRAND):
 		frappe.get_doc({"doctype": "Brand", "brand": BRAND}).insert(ignore_permissions=True)
@@ -113,11 +135,12 @@ def apply_roles():
 def load(overwrite=0, standard_length_mm=STANDARD_LENGTH_MM):
 	"""Create or complete the Gulf Extrusions library. Returns counts of what was created, updated or linked."""
 	frappe.only_for(("System Manager", "NXG Product Engineer", "Administrator"))
-	result = {"supplier": 0, "systems": 0, "series": 0, "items": 0, "profiles_created": 0, "profiles_linked": 0, "profiles_updated": 0, "profiles_skipped": 0}
+	result = {"supplier": 0, "systems": 0, "series": 0, "items": 0, "accessories": 0, "profiles_created": 0, "profiles_linked": 0, "profiles_updated": 0, "profiles_skipped": 0}
 	_ensure_brand()
 	supplier, new = ensure_supplier()
 	result["supplier"] = int(new)
 	group = ensure_item_group()
+	result["accessories"] = ensure_accessories(supplier)
 	mapping, made = ensure_systems(supplier)
 	result["systems"], result["series"] = made["systems"], made["series"]
 	for row in read_rows():
