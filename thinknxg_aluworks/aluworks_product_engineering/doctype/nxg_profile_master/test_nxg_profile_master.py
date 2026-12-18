@@ -142,6 +142,22 @@ class TestNXGProfileMaster(IntegrationTestCase):
 		self.assertIn("fly_screen", [c.constant_name for c in frame.constants])
 		self.assertEqual(R.add_missing_lines(), 0)
 
+	def test_gulf_glass_specifications_load_once_with_derived_values(self):
+		from thinknxg_aluworks.setup import gulf_glass as GG, gulf_glass_data as GD
+		first = GG.load()
+		self.assertEqual(first["created"] + first["skipped"], len(GD.SPECS))
+		for name in GD.NAMES:
+			self.assertTrue(frappe.db.exists("NXG Glass Specification", name), name)
+		igu = frappe.get_doc("NXG Glass Specification", "GE IGU 4T+20A+8T")
+		self.assertEqual((igu.thickness_mm, igu.pane_count, igu.is_tempered), (32, 2, 1))
+		self.assertEqual(frappe.db.get_value("NXG Glass Specification", "GE IGU 6T+16Ar+6T", "gas_fill"), "Argon")
+		self.assertEqual(frappe.db.get_value("NXG Glass Specification", "GE Laminated 6.38 mm", "interlayer_thickness_mm"), 0.38)
+		frappe.db.set_value("NXG Glass Specification", "GE Clear Float 6 mm", "purchase_rate_per_sqm", 41)
+		second = GG.load()
+		self.assertEqual((second["created"], second["skipped"]), (0, len(GD.SPECS)))
+		self.assertEqual(frappe.db.get_value("NXG Glass Specification", "GE Clear Float 6 mm", "purchase_rate_per_sqm"), 41)
+		self.assertEqual(frappe.db.get_value("NXG Product Series", "Gulf TB 600 Hinged-GE-TB600", "max_glass_thickness_mm"), 38)
+
 	def test_profiles_loaded_before_series_existed_get_linked(self):
 		from thinknxg_aluworks.setup import gulf_data as D, gulf_extrusions as G
 
