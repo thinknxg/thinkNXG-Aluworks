@@ -108,6 +108,8 @@ def run(cfg, layout, rules, catalog):
 	result["geometry"] = geo
 	finish, glass = cfg.get("colour_finish"), catalog.get("glass")
 	comps = []
+	# an accessory line whose Item is a rated Hardware Master is checked against the sash weight like a Hardware line
+	rated_by_item = {h["item"]: _flt(h.get("max_sash_weight_kg")) for h in catalog.get("hardware") or [] if h.get("item") and _flt(h.get("max_sash_weight_kg"))}
 
 	def add(base, **kw):
 		c = {k: None for k in COMPONENT_KEYS}
@@ -161,6 +163,7 @@ def run(cfg, layout, rules, catalog):
 					elif kind == "Accessory":
 						add(base, item=line.get("item"), resolved=bool(line.get("item")), note="" if line.get("item") else "No item set on rule line",
 							description=line.get("description") or line.get("item") or "Accessory")
+						comps[-1]["_rated_kg"] = rated_by_item.get(line.get("item"), 0.0)
 					else:
 						raise FormulaError(f"Unknown component kind {kind}")
 				except FormulaError as exc:
@@ -177,7 +180,7 @@ def run(cfg, layout, rules, catalog):
 		if max_sash and weight > max_sash:
 			warnings.append(f"Panel {p['index']}: glass weighs about {weight:.1f} kg, above the series limit of {max_sash:g} kg")
 		for c in comps:
-			if c["component_kind"] == "Hardware" and c["panel_no"] == p["index"] and c.get("_rated_kg") and weight > c["_rated_kg"]:
+			if c["component_kind"] in ("Hardware", "Accessory") and c["panel_no"] == p["index"] and c.get("_rated_kg") and weight > c["_rated_kg"]:
 				warnings.append(f"Panel {p['index']}: glass weighs about {weight:.1f} kg, above the {c['_rated_kg']:g} kg rating of {c['description']}")
 
 	engine = ENGINES[engine_key_for(technology)]

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.44.0
+
+Hardware Masters for the Gulf Extrusions operating hardware. `gulf_hardware.load` creates a Hardware Master for each of the 17 hardware pieces (rollers, handles, locks, hinges, stay arms, the TB 600 hardware set, the roller holding strip and the roller screw), each linked to the Item the rules already use, so rule quantities do not change. The Rated Sash Weight is 0 (not known) because neither the Gulf Extrusions catalogues nor any public source gives a load rating for these parts; nothing was estimated. Enter the rating on each Hardware Master, or in `gulf_hardware_data.RATINGS`, from Gulf Extrusions' technical data. The calculator now also checks an accessory line against the rating of the Hardware Master that has the same Item, warning when a panel's glass is heavier than the rating; a rating of 0 never warns. Existing rules need no change. Run `gulf_extrusions.load` and then `bench --site <site> execute thinknxg_aluworks.setup.gulf_hardware.load`.
+
 ## 1.43.0
 
 The Gulf Extrusions glass specifications now have a stock Item and a sheet size. `gulf_glass.load` creates one Item per specification (code `GE-GL-` plus the composition, for example `GE-GL-IGU-4T-20A-8T`, item group Glass, unit Square Meter, stock and purchase item) and links it, and sets the sheet size to 6000 x 3210 mm, the usual jumbo float sheet; the Gulf catalogues give no glass sheet size, so confirm it with your glass supplier. Specifications loaded by 1.42.0 get the Item and sheet size when they lack them; an Item link or sheet size you have set is never changed. The purchase rate is still zero.

@@ -167,6 +167,18 @@ class TestNXGProfileMaster(IntegrationTestCase):
 		self.assertEqual(frappe.db.get_value("NXG Glass Specification", "GE Clear Float 6 mm", "purchase_rate_per_sqm"), 41)
 		self.assertEqual(frappe.db.get_value("NXG Product Series", "Gulf TB 600 Hinged-GE-TB600", "max_glass_thickness_mm"), 38)
 
+	def test_gulf_hardware_masters_load_once_and_keep_your_rating(self):
+		from thinknxg_aluworks.setup import gulf_hardware as GH, gulf_hardware_data as HD
+		first = GH.load()
+		self.assertEqual(first["created"] + first["skipped"], len(HD.HARDWARE))
+		name = frappe.db.get_value("NXG Hardware Master", {"hardware_code": "GUXSDR0100"})
+		row = frappe.db.get_value("NXG Hardware Master", name, ["hardware_type", "item", "usage_basis", "max_sash_weight_kg", "brand"], as_dict=True)
+		self.assertEqual((row.hardware_type, row.item, row.usage_basis, row.brand), ("Roller", "GE-ACC-GUXSDR0100", "Per Sash", "Gulf Extrusions"))
+		frappe.db.set_value("NXG Hardware Master", name, {"max_sash_weight_kg": 80, "item": None})
+		second = GH.load()
+		self.assertEqual((second["created"], second["skipped"], second["linked"]), (0, len(HD.HARDWARE), 1))
+		self.assertEqual(frappe.db.get_value("NXG Hardware Master", name, ["item", "max_sash_weight_kg"]), ("GE-ACC-GUXSDR0100", 80))
+
 	def test_profiles_loaded_before_series_existed_get_linked(self):
 		from thinknxg_aluworks.setup import gulf_data as D, gulf_extrusions as G
 

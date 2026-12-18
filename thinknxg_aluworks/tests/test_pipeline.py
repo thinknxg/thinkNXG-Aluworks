@@ -127,6 +127,22 @@ class TestPipeline(unittest.TestCase):
 		self.assertTrue(any("series limit" in w for w in r["warnings"]))
 		self.assertTrue(any("rating" in w for w in r["warnings"]))
 
+	def test_rated_hardware_master_checks_an_accessory_line_by_item(self):
+		rules = [{"name": "A", "product_system": "SYS", "applies_to": "Any Panel", "lines": [
+			line("Glass", width_formula="PW", height_formula="PH"),
+			line("Accessory", item="ITM-ROLL", qty_formula="2", description="Roller"),
+			line("Accessory", item="ITM-OTHER", qty_formula="1", description="Other"),
+		]}]
+		heavy = {**CATALOG, "glass": {"name": "G", "weight_kg_per_sqm": 60.0}, "limits": {**CATALOG["limits"], "max_sash_weight_kg": 0},
+				 "hardware": [{"name": "H9", "hardware_code": "ROLL", "hardware_type": "Roller", "material_technology": "Aluminium", "item": "ITM-ROLL", "max_sash_weight_kg": 50}]}
+		r = P.run({**CFG, "width_mm": 3200, "height_mm": 2200}, LAYOUT, rules, heavy)
+		warned = [w for w in r["warnings"] if "rating" in w]
+		self.assertTrue(warned and all("Roller" in w for w in warned))
+		# a rating of zero means "not known": no warning
+		unrated = {**heavy, "hardware": [{**heavy["hardware"][0], "max_sash_weight_kg": 0}]}
+		self.assertFalse([w for w in P.run({**CFG, "width_mm": 3200, "height_mm": 2200}, LAYOUT, rules, unrated)["warnings"] if "rating" in w])
+		self.assertTrue(all("_rated_kg" not in c for c in r["components"]))
+
 	def test_panel_numbers_and_types(self):
 		r = self.run_it()
 		sash = [c for c in r["components"] if c["profile_role"] == "Sash"]
