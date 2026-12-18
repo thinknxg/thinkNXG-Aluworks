@@ -191,6 +191,21 @@ class TestNXGProfileMaster(IntegrationTestCase):
 		self.assertEqual((second["created"], second["skipped"]), (0, len(LD.LAYOUTS)))
 		self.assertEqual(frappe.db.get_value("NXG Layout Template", doc.name, "frame_face_mm"), 65)
 
+	def test_gulf_rule_corrections_apply_only_to_unedited_old_lines(self):
+		from thinknxg_aluworks.setup import gulf_rules as R
+		name = frappe.db.get_value("NXG Calculation Rule", {"product_system": "Gulf Hinged 45", "applies_to": "Horizontal Transom", "disabled": 0})
+		doc = frappe.get_doc("NXG Calculation Rule", name)
+		doc.lines[0].length_formula, doc.lines[0].qty_formula = "CW", "ROWS - 1"  # as an earlier version generated it
+		doc.save()
+		sash = frappe.get_doc("NXG Calculation Rule", frappe.db.get_value("NXG Calculation Rule", {"product_system": "Gulf TB 600 Hinged", "applies_to": "Horizontal Transom", "disabled": 0}))
+		sash.lines[0].length_formula, sash.lines[0].qty_formula = "CW - 10", "ROWS - 1"  # edited by the user: must stay
+		sash.save()
+		self.assertGreaterEqual(R.correct_rules(), 1)
+		doc.reload(); sash.reload()
+		self.assertEqual((doc.lines[0].length_formula, doc.lines[0].qty_formula), ("(CW - (COLS - 1) * MULLION) / COLS", "(ROWS - 1) * COLS"))
+		self.assertEqual((sash.lines[0].length_formula, sash.lines[0].qty_formula), ("CW - 10", "ROWS - 1"))
+		self.assertEqual(R.correct_rules(), 0)
+
 	def test_profiles_loaded_before_series_existed_get_linked(self):
 		from thinknxg_aluworks.setup import gulf_data as D, gulf_extrusions as G
 

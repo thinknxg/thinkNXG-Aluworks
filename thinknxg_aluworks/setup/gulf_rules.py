@@ -10,7 +10,7 @@ import frappe
 
 from thinknxg_aluworks.setup.gulf_data import SYSTEM_BY_KEY
 from thinknxg_aluworks.setup.gulf_extrusions import ensure_accessories
-from thinknxg_aluworks.setup.gulf_rules_data import CHECK_NOTE, RULES
+from thinknxg_aluworks.setup.gulf_rules_data import CHECK_NOTE, CORRECTIONS, RULES
 
 
 def _rule_names(key, applies_to):
@@ -57,6 +57,30 @@ def add_missing_lines():
 				doc.save(ignore_permissions=True)
 	frappe.db.commit()
 	return added
+
+
+@frappe.whitelist()
+def correct_rules():
+	"""Apply the corrections a newer version made to rules you already have (see CORRECTIONS in gulf_rules_data).
+
+	A correction changes a line only when the line still has exactly the values an earlier version generated, so a line
+	you edited is left alone. Safe to run again: a corrected line no longer matches. Returns how many lines changed.
+	"""
+	frappe.only_for(("System Manager", "NXG Product Engineer", "Administrator"))
+	changed = 0
+	for fix in CORRECTIONS:
+		_system, _series, name = _rule_names(fix["system"], fix["applies_to"])
+		if not name:
+			continue
+		doc = frappe.get_doc("NXG Calculation Rule", name)
+		hits = [l for l in doc.lines if all((l.get(k) or "") == v for k, v in fix["match"].items())]
+		if len(hits) != 1:
+			continue
+		hits[0].update(fix["set"])
+		doc.save(ignore_permissions=True)
+		changed += 1
+	frappe.db.commit()
+	return changed
 
 
 @frappe.whitelist()

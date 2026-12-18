@@ -57,6 +57,8 @@ def series_errors(v):
 		lo_v, hi_v = flt(v.get(lo)), flt(v.get(hi))
 		if hi_v and lo_v > hi_v:
 			errors.append(f"Minimum {label.lower()} ({lo_v:g}) is greater than maximum {label.lower()} ({hi_v:g})")
+	if flt(v.get("max_glass_thickness_mm")) and flt(v.get("min_glass_thickness_mm")) > flt(v.get("max_glass_thickness_mm")):
+		errors.append("Minimum glass thickness is greater than maximum glass thickness")
 	return errors
 
 

@@ -11,6 +11,7 @@ PROFILE_FIELDS = [
 HARDWARE_FIELDS = ["name", "hardware_code", "hardware_type", "material_technology", "colour_finish", "item", "disabled", "max_sash_weight_kg"]
 LIMIT_FIELDS = [
 	"product_system", "min_width_mm", "max_width_mm", "min_height_mm", "max_height_mm", "max_sash_weight_kg",
+	"min_glass_thickness_mm", "max_glass_thickness_mm",
 ]
 
 

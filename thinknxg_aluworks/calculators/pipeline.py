@@ -172,6 +172,11 @@ def run(cfg, layout, rules, catalog):
 		return result
 
 	glass_kg = _flt((glass or {}).get("weight_kg_per_sqm"))
+	thickness, thin, thick = _flt((glass or {}).get("thickness_mm")), _flt(limits.get("min_glass_thickness_mm")), _flt(limits.get("max_glass_thickness_mm"))
+	if thickness and thick and thickness > thick:
+		warnings.append(f"Glass {(glass or {}).get('name')} is {thickness:g} mm thick, above the {thick:g} mm this series takes")
+	if thickness and thin and thickness < thin:
+		warnings.append(f"Glass {(glass or {}).get('name')} is {thickness:g} mm thick, below the {thin:g} mm this series needs")
 	max_sash = _flt(limits.get("max_sash_weight_kg"))
 	for p in geo["panels"]:
 		if p["type"] in NON_OPENING:

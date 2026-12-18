@@ -68,13 +68,13 @@ RULES = {
 		("Vertical Mullion", [], [_p("25592", "CH", "COLS - 1", "90", "Interlock profile")]),
 		("Sliding Left", [("overlap", 40), ("glass_deduction", 66)], [
 			_p("20519", "PW + overlap", "2", "45", "Sash horizontal"),
-			_p("20519", "PH", "1", "45", "Sash stile"),
+			_p("20519", "PH", "2", "45", "Sash vertical"),
 			_p("25592", "PH", "1", "90", "Interlock profile"),
 			_glass("PW + overlap - glass_deduction", "PH - glass_deduction"),
 		]),
 		("Sliding Right", [("overlap", 40), ("glass_deduction", 66)], [
 			_p("20519", "PW + overlap", "2", "45", "Sash horizontal"),
-			_p("20519", "PH", "1", "45", "Sash stile"),
+			_p("20519", "PH", "2", "45", "Sash vertical"),
 			_p("25592", "PH", "1", "90", "Interlock profile"),
 			_glass("PW + overlap - glass_deduction", "PH - glass_deduction"),
 		]),
@@ -121,7 +121,7 @@ RULES = {
 			_p("12984", "H", "2", "45", "Frame vertical"),
 		]),
 		("Vertical Mullion", [], [_p("14689", "CH", "COLS - 1", "90", "T profile (mullion)")]),
-		("Horizontal Transom", [], [_p("14689", "CW", "ROWS - 1", "90", "T profile (transom)")]),
+		("Horizontal Transom", [], [_p("14689", "(CW - (COLS - 1) * MULLION) / COLS", "(ROWS - 1) * COLS", "90", "T profile (transom)")]),
 		("Casement Left", [("sash_gap", 14), ("glass_deduction", 100), ("bead_allowance", 10)], [
 			_p("12986", "PH - sash_gap", "2", "45", "Sash vertical"),
 			_p("12986", "PW - sash_gap", "2", "45", "Sash horizontal"),
@@ -148,7 +148,7 @@ RULES = {
 			_p("20206", "H", "2", "45", "Frame vertical"),
 		]),
 		("Vertical Mullion", [], [_p("20208", "CH", "COLS - 1", "90", "T profile (mullion)")]),
-		("Horizontal Transom", [], [_p("20208", "CW", "ROWS - 1", "90", "T profile (transom)")]),
+		("Horizontal Transom", [], [_p("20208", "(CW - (COLS - 1) * MULLION) / COLS", "(ROWS - 1) * COLS", "90", "T profile (transom)")]),
 		("Casement Left", [("sash_gap", 14), ("glass_deduction", 100), ("bead_allowance", 10)], [
 			_p("20207", "PH - sash_gap", "2", "45", "Sash vertical"),
 			_p("20207", "PW - sash_gap", "2", "45", "Sash horizontal"),
@@ -178,7 +178,7 @@ RULES = {
 			_p("10077", "W", "1", "90", "Threshold"),
 		]),
 		("Vertical Mullion", [], [_p("14689", "CH", "COLS - 1", "90", "T profile (mullion)")]),
-		("Horizontal Transom", [], [_p("14689", "CW", "ROWS - 1", "90", "T profile (transom)")]),
+		("Horizontal Transom", [], [_p("14689", "(CW - (COLS - 1) * MULLION) / COLS", "(ROWS - 1) * COLS", "90", "T profile (transom)")]),
 		("Door Leaf Left", [("leaf_gap", 10), ("glass_deduction_w", 130), ("glass_deduction_h", 300), ("bead_allowance", 10)], [
 			_p("13126", "PH - leaf_gap", "2", "45", "Leaf stile"),
 			_p("13126", "PW - leaf_gap", "1", "45", "Leaf top rail"),
@@ -208,7 +208,7 @@ RULES = {
 			_p("09006", "W", "1", "90", "Threshold"),
 		]),
 		("Vertical Mullion", [], [_p("20208", "CH", "COLS - 1", "90", "T profile (mullion)")]),
-		("Horizontal Transom", [], [_p("20208", "CW", "ROWS - 1", "90", "T profile (transom)")]),
+		("Horizontal Transom", [], [_p("20208", "(CW - (COLS - 1) * MULLION) / COLS", "(ROWS - 1) * COLS", "90", "T profile (transom)")]),
 		("Door Leaf Left", [("leaf_gap", 10), ("glass_deduction_w", 130), ("glass_deduction_h", 300), ("bead_allowance", 10)], [
 			_p("20213", "PH - leaf_gap", "2", "45", "Leaf stile"),
 			_p("20213", "PW - leaf_gap", "1", "45", "Leaf top rail"),
@@ -316,6 +316,7 @@ def _perim(glass, times=1):
 
 
 _SASH_M = "(2 * PW + 2 * PH) / 1000"  # round the opening of a casement sash
+_SASH_OUT_M = "(2 * (PW - sash_gap) + 2 * (PH - sash_gap)) / 1000"  # round the outside of the sash itself
 
 # gaskets, cleats, brushes, fixings and operating hardware per (system, panel type); each builder gets the rule's glass line
 # (a catalogue reference with the same code is in gulf_accessories_data)
@@ -368,13 +369,13 @@ _TB600_GLASS = lambda g: [
 _TB600_CASEMENT = lambda g: _TB600_GLASS(g) + [
 	_a("600.13.005", _SASH_M, "Central gasket on the frame"),
 	_a("600.13.004", _SASH_M, "Contact gasket"),
-	_a("600.13.008", _SASH_M, "Sash rubber"),
+	_a("600.13.008", _SASH_OUT_M, "Sash rubber"),
 	_a("THERMAL-STRIP-16MM", "2 * (2 * (PW - sash_gap) + 2 * (PH - sash_gap)) / 1000", "Thermal strips, 2 per sash profile"),
 	_a("600.16.040", "1", "Side hung hardware set"),
 	_a("600.16.020", "1", "Handle no. 26"),
 ]
 _HINGED_CASEMENT = lambda g: _GLAZING_45(g) + [
-	_a("GE-G-013", _SASH_M, "Outer contact gasket"),
+	_a("GE-G-013", _SASH_OUT_M, "Outer contact gasket"),
 	_a("GE-G-018", _SASH_M, "Central gasket on the frame"),
 	_a("HI-45", "2 if PH <= 1500 else 3", "Hinge"),
 	_a("HA-45", "1", "Handle"),
@@ -383,9 +384,9 @@ _HINGED_DOOR_LEAF = lambda g: _GLAZING_45(g) + [
 	_a("HI-45", "3", "Hinge"),
 	_a("HA-45", "1", "Handle"),
 	_a("GE-G-025", "2 * (PW - leaf_gap) / 1000", "Bottom door gasket, both sides"),
-	_a("GE-G-013", "(2 * PH + (PW - leaf_gap)) / 1000", "Outer contact gasket, sides and top"),
+	_a("GE-G-013", "(2 * (PH - leaf_gap) + (PW - leaf_gap)) / 1000", "Outer contact gasket, sides and top"),
 	_a("GE-G-018", "(2 * PH + (PW - leaf_gap)) / 1000", "Central gasket on the frame, sides and top"),
-	_a("GE-G-012", "(2 * PH + (PW - leaf_gap)) / 1000", "Inner gasket on the leaf, sides and top"),
+	_a("GE-G-012", "(2 * (PH - leaf_gap) + (PW - leaf_gap)) / 1000", "Inner gasket on the leaf, sides and top"),
 	_a("BRUSH-4MM", "(PW - leaf_gap) / 1000", "Swing door brush, bottom of the leaf"),
 ]
 _TB600_DOOR_LEAF = lambda g: _TB600_GLASS(g) + [
@@ -471,6 +472,31 @@ def _recode(rules, mapping):
 	for applies_to, constants, lines in rules:
 		out.append((applies_to, list(constants), [dict(line, profile_code=mapping.get(line.get("profile_code"), line.get("profile_code"))) for line in lines]))
 	return out
+
+
+# Corrections to rules made by an earlier version. correct_rules() in gulf_rules.py applies one to a line only when the
+# line still has exactly the old values (a line you have edited is left alone). Each entry: system key, panel type, the
+# line as an earlier version generated it (match) and the values to set.
+_PIECE_F = "(CW - (COLS - 1) * MULLION) / COLS"
+CORRECTIONS = [
+	{"system": key, "applies_to": "Horizontal Transom", "match": {"profile_code": code, "length_formula": "CW", "qty_formula": "ROWS - 1"},
+	 "set": {"length_formula": _PIECE_F, "qty_formula": "(ROWS - 1) * COLS"}}
+	for key, code in (("Hinged 45", "14689"), ("Hinged 45 Door", "14689"), ("TB 600", "20208"), ("TB 600 Door", "20208"))
+] + [
+	{"system": "TB 105 Sliding", "applies_to": side, "match": {"profile_code": "20519", "length_formula": "PH", "qty_formula": "1", "description": "Sash stile"},
+	 "set": {"qty_formula": "2", "description": "Sash vertical"}}
+	for side in ("Sliding Left", "Sliding Right")
+] + [
+	{"system": "Hinged 45", "applies_to": side, "match": {"item": ITEM_PREFIX + "GE-G-013", "qty_formula": "(2 * PW + 2 * PH) / 1000"},
+	 "set": {"qty_formula": _SASH_OUT_M}} for side in ("Casement Left", "Casement Right")
+] + [
+	{"system": "TB 600", "applies_to": side, "match": {"item": ITEM_PREFIX + "600.13.008", "qty_formula": "(2 * PW + 2 * PH) / 1000"},
+	 "set": {"qty_formula": _SASH_OUT_M}} for side in ("Casement Left", "Casement Right")
+] + [
+	{"system": "Hinged 45 Door", "applies_to": side, "match": {"item": ITEM_PREFIX + ref, "qty_formula": "(2 * PH + (PW - leaf_gap)) / 1000"},
+	 "set": {"qty_formula": "(2 * (PH - leaf_gap) + (PW - leaf_gap)) / 1000"}}
+	for side in ("Door Leaf Left", "Door Leaf Right") for ref in ("GE-G-013", "GE-G-012")
+]
 
 
 # the catalogue's second Vortex 70 kit (3D pages 86-87): the same layout with mullion 13509, transom 13510 and sash 13511

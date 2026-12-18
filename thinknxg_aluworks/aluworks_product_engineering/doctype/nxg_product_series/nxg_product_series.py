@@ -34,6 +34,7 @@ class NXGProductSeries(Document):
 		max_sash_weight_kg: DF.Float
 		frame_depth_mm: DF.Float
 		sash_depth_mm: DF.Float
+		min_glass_thickness_mm: DF.Float
 		max_glass_thickness_mm: DF.Float
 	# end: auto-generated types
 

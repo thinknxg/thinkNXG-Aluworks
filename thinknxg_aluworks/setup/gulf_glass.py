@@ -6,7 +6,8 @@ A specification that already exists is left as it is, so your edits and rates ar
 sheet size or an empty Item link is filled in. Each specification gets a stock Item (group Glass, unit Square Meter) and
 a sheet size of 6000 x 3210 mm. The purchase rate is left at zero (the catalogues give no glass prices); enter your
 supplier's rate per m2 on each one you use.
-Also fills the maximum glass thickness on the Gulf Extrusions series that have a stated limit and none set yet.
+Also fills the minimum and maximum glass thickness on the Gulf Extrusions series that have a stated limit and none set yet;
+the calculator warns when the chosen glass is outside them.
 """
 
 import frappe
@@ -62,5 +63,7 @@ def load():
 		if frappe.db.exists("NXG Product Series", series) and not frappe.db.get_value("NXG Product Series", series, "max_glass_thickness_mm"):
 			frappe.db.set_value("NXG Product Series", series, "max_glass_thickness_mm", limit[1])
 			result["series_limits_set"] += 1
+		if frappe.db.exists("NXG Product Series", series) and not frappe.db.get_value("NXG Product Series", series, "min_glass_thickness_mm"):
+			frappe.db.set_value("NXG Product Series", series, "min_glass_thickness_mm", limit[0])
 	frappe.db.commit()
 	return result

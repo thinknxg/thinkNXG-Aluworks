@@ -125,6 +125,29 @@ class TestGulfRules(unittest.TestCase):
 			for applies in ("Casement Left", "Casement Right", "Top Hung"):
 				self.assertIn("CW70-RUB-4", items(key, applies))
 
+	def test_transoms_are_cut_between_the_mullions(self):
+		for key in ("Hinged 45", "TB 600", "Hinged 45 Door", "TB 600 Door"):
+			lines = next(l for a, _c, l in RULES[key] if a == "Horizontal Transom")
+			self.assertEqual([(l["length_formula"], l["qty_formula"]) for l in lines], [("(CW - (COLS - 1) * MULLION) / COLS", "(ROWS - 1) * COLS")], key)
+
+	def test_tb105_sash_has_four_sash_pieces_for_its_four_cleats(self):
+		for applies in ("Sliding Left", "Sliding Right"):
+			lines = next(l for a, _c, l in RULES["TB 105 Sliding"] if a == applies)
+			self.assertEqual(sum(int(x["qty_formula"]) for x in lines if x.get("profile_code") == "20519"), 4)
+			self.assertEqual(next(x["qty_formula"] for x in lines if x.get("item") == "GE-ACC-CA-20519"), "4")
+
+	def test_corrections_describe_the_old_line_and_the_current_line_has_the_new_values(self):
+		from thinknxg_aluworks.setup.gulf_rules_data import CORRECTIONS
+		self.assertEqual(len(CORRECTIONS), 14)
+		for fix in CORRECTIONS:
+			lines = next(l for a, _c, l in RULES[fix["system"]] if a == fix["applies_to"])
+			same = {k: v for k, v in fix["match"].items() if k not in fix["set"]}  # the fields a correction leaves alone identify the line
+			current = [l for l in lines if all(l.get(k) == v for k, v in same.items())]
+			self.assertEqual(len(current), 1, fix)
+			for field, value in fix["set"].items():
+				self.assertEqual(current[0][field], value, fix)
+			self.assertNotEqual({k: current[0].get(k) for k in fix["match"]}, fix["match"], fix)
+
 	def test_montana_has_fixed_and_mullion_rules(self):
 		applies = {a for a, _c, _l in RULES["Montana TB 120 Sliding"]}
 		self.assertEqual(applies, {"Frame", "Sliding Left", "Sliding Right", "Fixed", "Vertical Mullion"})

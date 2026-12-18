@@ -28,6 +28,7 @@
   "sr_cb4",
   "sash_depth_mm",
   "sr_cb5",
+  "min_glass_thickness_mm",
   "max_glass_thickness_mm"
  ],
  "fields": [
@@ -151,6 +152,12 @@
    "fieldname": "sr_cb5",
    "fieldtype": "Column Break",
    "label": ""
+  },
+  {
+   "fieldname": "min_glass_thickness_mm",
+   "fieldtype": "Float",
+   "label": "Min Glass Thickness",
+   "non_negative": 1
   },
   {
    "fieldname": "max_glass_thickness_mm",

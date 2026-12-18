@@ -143,6 +143,15 @@ class TestPipeline(unittest.TestCase):
 		self.assertFalse([w for w in P.run({**CFG, "width_mm": 3200, "height_mm": 2200}, LAYOUT, rules, unrated)["warnings"] if "rating" in w])
 		self.assertTrue(all("_rated_kg" not in c for c in r["components"]))
 
+	def test_glass_thickness_against_series_limits(self):
+		def run_with(thickness, lo, hi):
+			cat = {**CATALOG, "glass": {"name": "G", "weight_kg_per_sqm": 15.0, "thickness_mm": thickness}, "limits": {**CATALOG["limits"], "min_glass_thickness_mm": lo, "max_glass_thickness_mm": hi}}
+			return [w for w in P.run(CFG, LAYOUT, RULES, cat)["warnings"] if "thick" in w]
+		self.assertEqual(run_with(24, 18, 38), [])
+		self.assertTrue(any("above the 28 mm" in w for w in run_with(32, 4, 28)))
+		self.assertTrue(any("below the 18 mm" in w for w in run_with(10, 18, 38)))
+		self.assertEqual(run_with(32, 0, 0), [])  # no limits set: no warning
+
 	def test_panel_numbers_and_types(self):
 		r = self.run_it()
 		sash = [c for c in r["components"] if c["profile_role"] == "Sash"]
