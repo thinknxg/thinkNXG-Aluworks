@@ -50,8 +50,9 @@ class TestGulfRules(unittest.TestCase):
 
 		refs = [a[0] for a in ACCESSORIES]
 		self.assertEqual(len(refs), len(set(refs)))
-		self.assertTrue(all(a[2] in ("Meter", "Nos") and a[3] in ("Gasket", "Cleat", "Hardware") for a in ACCESSORIES))
-		self.assertTrue(all(a[2] == "Meter" for a in ACCESSORIES if a[3] == "Gasket"))
+		self.assertTrue(all(a[2] in ("Meter", "Nos") and a[3] in ("Gasket", "Brush", "Cleat", "Fastener", "Fitting", "Hardware") for a in ACCESSORIES))
+		self.assertTrue(all(a[2] == "Meter" for a in ACCESSORIES if a[3] in ("Gasket", "Brush")))
+		self.assertTrue(all(a[2] == "Nos" for a in ACCESSORIES if a[3] not in ("Gasket", "Brush")))
 		used = set()
 		for key, rules in RULES.items():
 			for applies_to, _c, lines in rules:

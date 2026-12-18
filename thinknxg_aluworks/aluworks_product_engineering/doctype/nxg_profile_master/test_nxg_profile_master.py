@@ -119,10 +119,10 @@ class TestNXGProfileMaster(IntegrationTestCase):
 		doc.set("lines", [l for l in doc.lines if l.component_kind != "Accessory"])
 		doc.lines[0].description = "My own wording"
 		doc.save()
-		self.assertGreaterEqual(R.add_accessory_lines(), 8)
+		self.assertGreaterEqual(R.add_accessory_lines(), 10)
 		doc.reload()
 		self.assertEqual(doc.lines[0].description, "My own wording")
-		self.assertEqual(len([l for l in doc.lines if l.component_kind == "Accessory"]), 8)
+		self.assertEqual(len([l for l in doc.lines if l.component_kind == "Accessory"]), 10)
 		self.assertEqual(R.add_accessory_lines(), 0)
 
 	def test_profiles_loaded_before_series_existed_get_linked(self):

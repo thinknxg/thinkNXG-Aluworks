@@ -311,8 +311,13 @@ def _perim(glass, times=1):
 
 _SASH_M = "(2 * PW + 2 * PH) / 1000"  # round the opening of a casement sash
 
-# gaskets, cleats and operating hardware per (system, panel type); each builder gets the rule's glass line
+# gaskets, cleats, brushes, fixings and operating hardware per (system, panel type); each builder gets the rule's glass line
 # (a catalogue reference with the same code is in gulf_accessories_data)
+_FRAME_M = "(2 * W + 2 * H) / 1000"  # round the whole frame
+_PIECE = "((CW - (COLS - 1) * MULLION) / COLS)"  # one transom piece between two mullions
+_EDGE_TRANSOM_M = "(CW - (COLS - 1) * MULLION)"  # the top and bottom edge transoms, per run of the width
+_DRAIN = lambda ref_valve, ref_deflector: [_a(ref_valve, "2", "Drainage valve"), _a(ref_deflector, "2", "Deflector")]
+_GLAZING_45 = lambda g: [_a("GE-G-002", _perim(g), "Front glazing gasket"), _a("GE-G-011", _perim(g), "Glazing bead gasket")]
 _MONTANA_SASH = lambda g: [
 	_a("CA-20503", "4", "Sash corner cleat"),
 	_a("EPDM-20503-3", _perim(g), "Sealing rubber, outward side"),
@@ -320,6 +325,8 @@ _MONTANA_SASH = lambda g: [
 	_a("GUXSDR0100", "2", "Double adjustable roller"),
 	_a("HOS-503", "2", "Roller holding strip"),
 	_a("SCR-20", "4", "Roller fixing screw"),
+	_a("SCR-32", "8", "Sash corner screw"),
+	_a("BRUSH-10MM", "2 * PH / 1000", "Fin brush on the sash"),
 	_a("GUXPCM0100", "1", "Operating handle"),
 	_a("GUXBSM0100", "1", "Manual lock"),
 ]
@@ -327,8 +334,20 @@ _TB105_SASH = lambda g: [
 	_a("CA-20519", "4", "Sash corner cleat"),
 	_a("EPDM-20519", _perim(g), "Sealing U-type rubber"),
 	_a("EPDM-INTERLOCK-20519", "PH / 1000", "Interlock rubber"),
+	_a("SCR-45", "8", "Sash corner screw"),
+	_a("SCR-19", "4", "Interlock fixing screw"),
+	_a("BRUSH-3MM", "2 * PH / 1000", "Sash brush"),
 	_a("ROLLER-20517-1", "2", "Two wheel adjustable carriage"),
 	_a("HANDLE-20519", "1", "Inside handle set"),
+]
+_SLIDING_105_SASH = lambda g: [
+	_a("GE-G-010", _perim(g, 2), "Glazing bead gasket, both faces"),
+	_a("SCR-45", "8", "Sash corner screw"),
+	_a("BRUSH-3MM", "2 * PH / 1000", "Sash brush"),
+	_a("NED-105", "2", "Needle bearing roller"),
+	_a("HOS-503", "2", "Roller holding strip"),
+	_a("SCR-20", "4", "Roller fixing screw"),
+	_a("FLUSH-HANDLE", "1", "Flush handle"),
 ]
 _FIXED_RUBBERS = lambda g: [
 	_a("EPDM-20503-3", _perim(g), "Sealing rubber, outward side"),
@@ -345,9 +364,21 @@ _TB600_CASEMENT = lambda g: _TB600_GLASS(g) + [
 	_a("600.16.040", "1", "Side hung hardware set"),
 	_a("600.16.020", "1", "Handle no. 26"),
 ]
-_HINGED_CASEMENT = lambda g: [
+_HINGED_CASEMENT = lambda g: _GLAZING_45(g) + [
+	_a("GE-G-013", _SASH_M, "Outer contact gasket"),
+	_a("GE-G-018", _SASH_M, "Central gasket on the frame"),
 	_a("HI-45", "2 if PH <= 1500 else 3", "Hinge"),
 	_a("HA-45", "1", "Handle"),
+] + _DRAIN("SUC-45", "SUP-45")
+_HINGED_DOOR_LEAF = lambda g: _GLAZING_45(g) + [
+	_a("HI-45", "3", "Hinge"),
+	_a("HA-45", "1", "Handle"),
+	_a("GE-G-025", "2 * (PW - leaf_gap) / 1000", "Bottom door gasket, both sides"),
+]
+_TB600_DOOR_LEAF = lambda g: _TB600_GLASS(g) + [
+	_a("600.16.026", "3", "Hinge"),
+	_a("600.16.021", "1", "Handle no. 26 with lock"),
+	_a("600.13.006", "(PW - leaf_gap) / 1000", "Bottom door rubber"),
 ]
 _VENT_HARDWARE = lambda g: [
 	_a("GE-STAY-ARM", "2", "Friction stay arm"),
@@ -355,32 +386,34 @@ _VENT_HARDWARE = lambda g: [
 ]
 ACCESSORY_LINES = {
 	"Sliding 105/125": {
-		"Sliding Left": lambda g: [_a("GE-G-010", _perim(g, 2), "Glazing bead gasket, both faces"), _a("NED-105", "2", "Needle bearing roller"), _a("HOS-503", "2", "Roller holding strip"), _a("SCR-20", "4", "Roller fixing screw"), _a("FLUSH-HANDLE", "1", "Flush handle")],
-		"Sliding Right": lambda g: [_a("GE-G-010", _perim(g, 2), "Glazing bead gasket, both faces"), _a("NED-105", "2", "Needle bearing roller"), _a("HOS-503", "2", "Roller holding strip"), _a("SCR-20", "4", "Roller fixing screw"), _a("FLUSH-HANDLE", "1", "Flush handle")],
+		"Frame": lambda g: _DRAIN("SUC-120", "SUP-120"),
+		"Sliding Left": _SLIDING_105_SASH, "Sliding Right": _SLIDING_105_SASH,
+		"Fixed": _GLAZING_45,
+		"Vertical Mullion": lambda g: [_a("BEC-13012", "COLS - 1", "Interlock bottom end cap"), _a("TEC-13012", "COLS - 1", "Interlock top end cap"), _a("SCR-19", "4 * (COLS - 1)", "Interlock fixing screw")],
 	},
 	"TB 105 Sliding": {
-		"Frame": lambda g: [_a("CA-20517", "4", "Frame corner cleat")],
+		"Frame": lambda g: [_a("CA-20517", "4", "Frame corner cleat"), _a("EPDM-20517", _FRAME_M, "Frame rubber gasket")],
 		"Sliding Left": _TB105_SASH, "Sliding Right": _TB105_SASH, "Fixed": _FIXED_RUBBERS,
 	},
 	"Montana TB 120 Sliding": {
-		"Frame": lambda g: [_a("CA-20501", "4", "Frame corner cleat")],
+		"Frame": lambda g: [_a("CA-20501", "4", "Frame corner cleat"), _a("EPDM-20501-1", _FRAME_M, "Frame filler rubber")] + _DRAIN("SUC-120", "SUP-120"),
 		"Sliding Left": _MONTANA_SASH, "Sliding Right": _MONTANA_SASH, "Fixed": _FIXED_RUBBERS,
 	},
-	"Hinged 45": {"Casement Left": _HINGED_CASEMENT, "Casement Right": _HINGED_CASEMENT},
+	"Hinged 45": {"Casement Left": _HINGED_CASEMENT, "Casement Right": _HINGED_CASEMENT, "Fixed": _GLAZING_45},
 	"TB 600": {"Casement Left": _TB600_CASEMENT, "Casement Right": _TB600_CASEMENT, "Fixed": _TB600_GLASS},
-	"Hinged 45 Door": {
-		"Door Leaf Left": lambda g: [_a("HI-45", "3", "Hinge"), _a("HA-45", "1", "Handle"), _a("GE-G-025", "(PW - leaf_gap) / 1000", "Bottom door gasket")],
-		"Door Leaf Right": lambda g: [_a("HI-45", "3", "Hinge"), _a("HA-45", "1", "Handle"), _a("GE-G-025", "(PW - leaf_gap) / 1000", "Bottom door gasket")],
+	"Hinged 45 Door": {"Door Leaf Left": _HINGED_DOOR_LEAF, "Door Leaf Right": _HINGED_DOOR_LEAF, "Fixed": _GLAZING_45},
+	"TB 600 Door": {"Door Leaf Left": _TB600_DOOR_LEAF, "Door Leaf Right": _TB600_DOOR_LEAF, "Fixed": _TB600_GLASS},
+	"Vortex 70": {
+		"Frame": lambda g: [_a("CW70-RUB-3", f"(2 * H + 2 * {_EDGE_TRANSOM_M}) / 1000", "Edge gasket")],
+		"Vertical Mullion": lambda g: [_a("CW70-RUB-3", "2 * H * (COLS - 1) / 1000", "Mullion gasket, both edges"), _a("CW70-RUB-2", "H * (COLS - 1) / 1000", "Central gasket")],
+		"Horizontal Transom": lambda g: [_a("CW70-RUB-3", f"2 * {_PIECE} * (ROWS - 1) * COLS / 1000", "Transom gasket, both edges"), _a("CW70-RUB-2", f"{_PIECE} * (ROWS - 1) * COLS / 1000", "Central gasket")],
+		"Casement Left": _VENT_HARDWARE, "Casement Right": _VENT_HARDWARE, "Top Hung": _VENT_HARDWARE,
 	},
-	"TB 600 Door": {
-		"Door Leaf Left": lambda g: _TB600_GLASS(g) + [_a("600.16.026", "3", "Hinge"), _a("600.16.021", "1", "Handle no. 26 with lock"), _a("600.13.006", "(PW - leaf_gap) / 1000", "Bottom door rubber")],
-		"Door Leaf Right": lambda g: _TB600_GLASS(g) + [_a("600.16.026", "3", "Hinge"), _a("600.16.021", "1", "Handle no. 26 with lock"), _a("600.13.006", "(PW - leaf_gap) / 1000", "Bottom door rubber")],
-		"Fixed": _TB600_GLASS,
-	},
-	"Vortex 70": {"Casement Left": _VENT_HARDWARE, "Casement Right": _VENT_HARDWARE, "Top Hung": _VENT_HARDWARE},
 	"Curtain Wall 50": {
-		a: (lambda g: [_a("GE-G-034", "(2 * (PW - sash_gap) + 2 * (PH - sash_gap)) / 1000", "Sash rubber")] + _VENT_HARDWARE(g))
-		for a in ("Casement Left", "Casement Right", "Top Hung")
+		"Frame": lambda g: [_a("GE-G-055", f"(2 * H + 2 * {_EDGE_TRANSOM_M}) / 1000", "Edge gasket on the structure"), _a("GE-G-033", f"(2 * H + 2 * {_EDGE_TRANSOM_M}) / 1000", "Edge gasket on the pressure plate")],
+		"Vertical Mullion": lambda g: [_a("GE-G-055", "H * (COLS - 1) / 1000", "Mullion gasket on the structure"), _a("GE-G-033", "H * (COLS - 1) / 1000", "Mullion gasket on the pressure plate")],
+		"Horizontal Transom": lambda g: [_a("GE-G-055", f"{_PIECE} * (ROWS - 1) * COLS / 1000", "Transom gasket on the structure"), _a("GE-G-033", f"{_PIECE} * (ROWS - 1) * COLS / 1000", "Transom gasket on the pressure plate")],
+		**{a: (lambda g: [_a("GE-G-034", "(2 * (PW - sash_gap) + 2 * (PH - sash_gap)) / 1000", "Sash rubber")] + _VENT_HARDWARE(g)) for a in ("Casement Left", "Casement Right", "Top Hung")},
 	},
 }
 
