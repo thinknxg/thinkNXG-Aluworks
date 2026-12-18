@@ -36,7 +36,12 @@ ACCESSORIES = (
 	("GE-G-033", "EPDM rubber used with the pressure plate (Curtain Wall 50)", "Meter", "Gasket"),
 	# brushes, linear metres
 	("BRUSH-3MM", "3.0 mm normal brush for sash and interlock", "Meter", "Brush"),
-	("BRUSH-10MM", "10 mm fin type brush for sash profile (6.5-6.8 wide)", "Meter", "Brush"),
+	("BRUSH-10MM", "10 mm fin type brush for sash profile and fly screen profile (6.5-6.8 wide)", "Meter", "Brush"),
+	("BRUSH-4MM", "4.0 mm normal brush for swing doors", "Meter", "Brush"),
+	("THERMAL-STRIP-TB105", "Polyamide thermal strip (TB 105; width and reference not stated in the catalogue)", "Meter", "Thermal Strip"),
+	("CW70-RUB-4", "Thermal strip (Vortex 70)", "Meter", "Thermal Strip"),
+	("GE-I-01", "Thermal strip (Vortex 70)", "Meter", "Thermal Strip"),
+	("GE-I-02", "Thermal strip (Vortex 70; printed GE-1-02 in the catalogue)", "Meter", "Thermal Strip"),
 	# screws, pieces
 	("SCR-19", "Screw B 4.2 x 19 DIN 7982 A2, labyrinth and interlock fastening", "Nos", "Fastener"),
 	("SCR-32", "Screw B 4.2 x 32 DIN 7981 A2, sash corner assembly", "Nos", "Fastener"),

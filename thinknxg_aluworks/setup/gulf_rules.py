@@ -24,19 +24,21 @@ def _rule_names(key, applies_to):
 def add_missing_lines():
 	"""Add the lines a newer version of the rules has and your rules do not yet have.
 
-	Appends accessory lines whose item the rule does not use, and profile lines whose profile code the rule does not use.
-	A line you have edited is left alone, and nothing is removed. New rules made by load() already include everything.
+	Appends accessory lines whose item the rule does not use, and profile lines whose profile code the rule does not use,
+	plus any constant the rule lacks (for example fly_screen). A line or constant you have edited is left alone, and nothing is removed. New rules made by load() already include everything.
 	Returns how many lines were added.
 	"""
 	frappe.only_for(("System Manager", "NXG Product Engineer", "Administrator"))
 	ensure_accessories()
 	added = 0
 	for key, rules in RULES.items():
-		for applies_to, _constants, lines in rules:
+		for applies_to, constants, lines in rules:
 			system, series, name = _rule_names(key, applies_to)
 			if not name:
 				continue
 			doc = frappe.get_doc("NXG Calculation Rule", name)
+			have = {c.constant_name for c in doc.constants}
+			new_constants = [(n, v) for n, v in constants if n not in have]
 			items = {l.item for l in doc.lines if l.component_kind == "Accessory"}
 			codes = {l.profile_code for l in doc.lines if l.component_kind == "Profile"}
 			before = added
@@ -49,7 +51,9 @@ def add_missing_lines():
 					continue
 				doc.append("lines", dict(line))
 				added += 1
-			if added > before:
+			if added > before or new_constants:
+				for n, v in new_constants:
+					doc.append("constants", {"constant_name": n, "value": v, "description": "Typical value, confirm with Gulf Extrusions"})
 				doc.save(ignore_permissions=True)
 	frappe.db.commit()
 	return added

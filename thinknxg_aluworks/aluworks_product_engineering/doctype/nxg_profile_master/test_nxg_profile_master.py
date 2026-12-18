@@ -132,6 +132,15 @@ class TestNXGProfileMaster(IntegrationTestCase):
 		right.reload()
 		self.assertIn("22153", [l.profile_code for l in right.lines])
 		self.assertEqual(R.add_missing_lines(), 0)
+		# the fly_screen constant is added to a rule that lacks it, and the fly screen brush line with it
+		frame = frappe.get_doc("NXG Calculation Rule", frappe.db.get_value("NXG Calculation Rule", {"product_system": "Gulf Sliding 105-125", "applies_to": "Frame", "disabled": 0}))
+		frame.set("constants", [c for c in frame.constants if c.constant_name != "fly_screen"])
+		frame.set("lines", [l for l in frame.lines if l.condition != "fly_screen == 1"])
+		frame.save()
+		self.assertEqual(R.add_missing_lines(), 1)
+		frame.reload()
+		self.assertIn("fly_screen", [c.constant_name for c in frame.constants])
+		self.assertEqual(R.add_missing_lines(), 0)
 
 	def test_profiles_loaded_before_series_existed_get_linked(self):
 		from thinknxg_aluworks.setup import gulf_data as D, gulf_extrusions as G

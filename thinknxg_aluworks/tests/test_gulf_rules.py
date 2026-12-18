@@ -79,7 +79,7 @@ class TestGulfRules(unittest.TestCase):
 	def test_second_vortex_kit_gets_the_vent_hardware_too(self):
 		kit_b = {a: lines for a, _c, lines in RULES["Vortex 70 Kit B"]}
 		for applies_to in ("Casement Left", "Casement Right", "Top Hung"):
-			self.assertEqual(len([l for l in kit_b[applies_to] if l["component_kind"] == "Accessory"]), 2)
+			self.assertEqual(len([l for l in kit_b[applies_to] if l["component_kind"] == "Accessory"]), 3)  # stay arm, locking system, thermal strip
 
 	def test_vortex_second_kit_mirrors_the_first(self):
 		first, second = RULES["Vortex 70"], RULES["Vortex 70 Kit B"]
@@ -106,6 +106,24 @@ class TestGulfRules(unittest.TestCase):
 		self.assertNotIn("22153", [l.get("profile_code") for l in montana["Sliding Left"]])
 		self.assertIn("22414", [l.get("profile_code") for l in montana["Frame"]])
 		self.assertIn("10657", [l.get("profile_code") for a, _c, lines in RULES["Sliding 105/125"] if a == "Frame" for l in lines])
+
+	def test_door_brushes_fly_screen_and_thermal_strips(self):
+		def items(key, applies):
+			return {l["item"][len("GE-ACC-"):]: l for a, _c, lines in RULES[key] if a == applies for l in lines if l["component_kind"] == "Accessory"}
+		for key, leaf in (("Hinged 45 Door", "Door Leaf Left"), ("Hinged 45 Door", "Door Leaf Right"), ("TB 600 Door", "Door Leaf Left"), ("TB 600 Door", "Door Leaf Right")):
+			self.assertIn("BRUSH-4MM", items(key, leaf))
+		fly = items("Sliding 105/125", "Frame")["BRUSH-10MM"]
+		self.assertEqual(fly["condition"], "fly_screen == 1")
+		frame = next(c for a, c, _l in RULES["Sliding 105/125"] if a == "Frame")
+		self.assertIn(("fly_screen", 0), frame)
+		for applies in ("Frame", "Sliding Left", "Sliding Right"):
+			self.assertIn("THERMAL-STRIP-TB105", items("TB 105 Sliding", applies))
+		for key in ("Vortex 70", "Vortex 70 Kit B"):
+			self.assertIn("GE-I-01", items(key, "Vertical Mullion"))
+			self.assertIn("GE-I-02", items(key, "Horizontal Transom"))
+			self.assertEqual({"GE-I-01", "GE-I-02"} <= set(items(key, "Frame")), True)
+			for applies in ("Casement Left", "Casement Right", "Top Hung"):
+				self.assertIn("CW70-RUB-4", items(key, applies))
 
 	def test_montana_has_fixed_and_mullion_rules(self):
 		applies = {a for a, _c, _l in RULES["Montana TB 120 Sliding"]}

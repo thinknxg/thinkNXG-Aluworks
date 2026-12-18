@@ -33,7 +33,7 @@ def _sash(lines, constants):
 # system key -> list of (applies_to, constants, lines)
 RULES = {
 	"Sliding 105/125": [
-		("Frame", [], [
+		("Frame", [("fly_screen", 0)], [
 			_p("13009", "W", "1", "45", "Upper frame"),
 			_p("13010", "W", "1", "45", "Lower frame"),
 			_p("13009", "H", "2", "45", "Side frame"),
@@ -302,8 +302,11 @@ RULES = {
 }
 
 
-def _a(ref, qty, text):
-	return {"component_kind": "Accessory", "item": ITEM_PREFIX + ref, "qty_formula": qty, "description": text}
+def _a(ref, qty, text, condition=None):
+	line = {"component_kind": "Accessory", "item": ITEM_PREFIX + ref, "qty_formula": qty, "description": text}
+	if condition:
+		line["condition"] = condition
+	return line
 
 
 def _perim(glass, times=1):
@@ -343,6 +346,7 @@ _TB105_SASH = lambda g: [
 	_a("BRUSH-3MM", "2 * PH / 1000", "Sash brush"),
 	_a("ROLLER-20517-1", "2", "Two wheel adjustable carriage"),
 	_a("HANDLE-20519", "1", "Inside handle set"),
+	_a("THERMAL-STRIP-TB105", "2 * (2 * (PW + overlap) + 2 * PH) / 1000", "Thermal strips, 2 per sash profile"),
 ]
 _SLIDING_105_SASH = lambda g: [
 	_a("GE-G-010", _perim(g, 2), "Glazing bead gasket, both faces"),
@@ -382,25 +386,30 @@ _HINGED_DOOR_LEAF = lambda g: _GLAZING_45(g) + [
 	_a("GE-G-013", "(2 * PH + (PW - leaf_gap)) / 1000", "Outer contact gasket, sides and top"),
 	_a("GE-G-018", "(2 * PH + (PW - leaf_gap)) / 1000", "Central gasket on the frame, sides and top"),
 	_a("GE-G-012", "(2 * PH + (PW - leaf_gap)) / 1000", "Inner gasket on the leaf, sides and top"),
+	_a("BRUSH-4MM", "(PW - leaf_gap) / 1000", "Swing door brush, bottom of the leaf"),
 ]
 _TB600_DOOR_LEAF = lambda g: _TB600_GLASS(g) + [
 	_a("600.16.026", "3", "Hinge"),
 	_a("600.16.021", "1", "Handle no. 26 with lock"),
 	_a("600.13.006", "(PW - leaf_gap) / 1000", "Bottom door rubber"),
+	_a("BRUSH-4MM", "(PW - leaf_gap) / 1000", "Swing door brush, bottom of the leaf"),
 ]
+_VORTEX_VENT = lambda g: [_a("CW70-RUB-4", "2 * (2 * (PW - sash_gap) + 2 * (PH - sash_gap)) / 1000", "Thermal strips, 2 per sash profile")] + _VENT_HARDWARE(g)
 _VENT_HARDWARE = lambda g: [
 	_a("GE-STAY-ARM", "2", "Friction stay arm"),
 	_a("GE-LOCKING-SYSTEM", "1", "Locking system"),
 ]
 ACCESSORY_LINES = {
 	"Sliding 105/125": {
-		"Frame": lambda g: _DRAIN("SUC-120", "SUP-120") + [_a("BRUSH-8MM", "W / 1000", "Dust proof profile brush"), _a("SCR-60", "ceil(W / 600)", "Top frame fixing screw, every 600 mm")],
+		"Frame": lambda g: _DRAIN("SUC-120", "SUP-120") + [_a("BRUSH-8MM", "W / 1000", "Dust proof profile brush"), _a("SCR-60", "ceil(W / 600)", "Top frame fixing screw, every 600 mm"),
+			_a("BRUSH-10MM", "2 * H / 1000", "Fly screen fin brush, both vertical edges (set fly_screen to 1 when a fly screen is fitted)", "fly_screen == 1")],
 		"Sliding Left": _SLIDING_105_SASH, "Sliding Right": _SLIDING_105_SASH,
 		"Fixed": _GLAZING_45,
 		"Vertical Mullion": lambda g: [_a("BEC-13012", "COLS - 1", "Interlock bottom end cap"), _a("TEC-13012", "COLS - 1", "Interlock top end cap"), _a("SCR-19", "4 * (COLS - 1)", "Interlock fixing screw")],
 	},
 	"TB 105 Sliding": {
-		"Frame": lambda g: [_a("CA-20517", "4", "Frame corner cleat"), _a("EPDM-20517", _FRAME_M, "Frame rubber gasket")],
+		"Frame": lambda g: [_a("CA-20517", "4", "Frame corner cleat"), _a("EPDM-20517", _FRAME_M, "Frame rubber gasket"),
+							_a("THERMAL-STRIP-TB105", "2 * (2 * W + 2 * H) / 1000", "Thermal strips, 2 per frame profile")],
 		"Sliding Left": _TB105_SASH,
 		"Sliding Right": lambda g: _TB105_SASH(g) + [_a("ENDCAP-25592", "2", "Interlock end caps, top and bottom")],
 		"Fixed": _FIXED_RUBBERS,
@@ -429,10 +438,11 @@ ACCESSORY_LINES = {
 	},
 	"TB 600 Door": {"Door Leaf Left": _TB600_DOOR_LEAF, "Door Leaf Right": _TB600_DOOR_LEAF, "Fixed": _TB600_GLASS},
 	"Vortex 70": {
-		"Frame": lambda g: [_a("CW70-RUB-3", f"(2 * H + 2 * {_EDGE_TRANSOM_M}) / 1000", "Edge gasket")],
-		"Vertical Mullion": lambda g: [_a("CW70-RUB-3", "2 * H * (COLS - 1) / 1000", "Mullion gasket, both edges"), _a("CW70-RUB-2", "H * (COLS - 1) / 1000", "Central gasket")],
-		"Horizontal Transom": lambda g: [_a("CW70-RUB-3", f"2 * {_PIECE} * (ROWS - 1) * COLS / 1000", "Transom gasket, both edges"), _a("CW70-RUB-2", f"{_PIECE} * (ROWS - 1) * COLS / 1000", "Central gasket")],
-		"Casement Left": _VENT_HARDWARE, "Casement Right": _VENT_HARDWARE, "Top Hung": _VENT_HARDWARE,
+		"Frame": lambda g: [_a("CW70-RUB-3", f"(2 * H + 2 * {_EDGE_TRANSOM_M}) / 1000", "Edge gasket"),
+							_a("GE-I-01", "2 * 2 * H / 1000", "Thermal strips, 2 per edge mullion"), _a("GE-I-02", f"2 * 2 * {_EDGE_TRANSOM_M} / 1000", "Thermal strips, 2 per edge transom")],
+		"Vertical Mullion": lambda g: [_a("CW70-RUB-3", "2 * H * (COLS - 1) / 1000", "Mullion gasket, both edges"), _a("CW70-RUB-2", "H * (COLS - 1) / 1000", "Central gasket"), _a("GE-I-01", "2 * H * (COLS - 1) / 1000", "Thermal strips, 2 per mullion")],
+		"Horizontal Transom": lambda g: [_a("CW70-RUB-3", f"2 * {_PIECE} * (ROWS - 1) * COLS / 1000", "Transom gasket, both edges"), _a("CW70-RUB-2", f"{_PIECE} * (ROWS - 1) * COLS / 1000", "Central gasket"), _a("GE-I-02", f"2 * {_PIECE} * (ROWS - 1) * COLS / 1000", "Thermal strips, 2 per transom")],
+		"Casement Left": _VORTEX_VENT, "Casement Right": _VORTEX_VENT, "Top Hung": _VORTEX_VENT,
 	},
 	"Curtain Wall 50": {
 		"Frame": lambda g: [_a("GE-G-055", f"(2 * H + 2 * {_EDGE_TRANSOM_M}) / 1000", "Edge gasket on the structure"), _a("GE-G-033", f"(2 * H + 2 * {_EDGE_TRANSOM_M}) / 1000", "Edge gasket on the pressure plate")],
