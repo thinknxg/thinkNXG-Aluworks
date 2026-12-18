@@ -29,7 +29,7 @@ class TestGulfRules(unittest.TestCase):
 
 	def test_roles_match_how_the_rules_use_the_profiles(self):
 		by = {r["profile_code"]: r["profile_role"] for r in D.read_rows()}
-		accessories = {"22193", "22159", "10692", "10077", "09006", "11388", "11472", "11069"}  # clips, adaptor, thresholds, pressure plates and caps
+		accessories = {"22193", "22159", "10692", "10077", "09006", "11388", "11472", "11069", "10657", "22414"}  # clips, adaptor, thresholds, pressure plates and caps
 		allowed = {
 			"Frame": {"Frame"}, "Sliding Left": {"Sash", "Interlock"}, "Sliding Right": {"Sash", "Interlock"},
 			"Casement Left": {"Sash", "Bead"}, "Casement Right": {"Sash", "Bead"}, "Top Hung": {"Sash", "Bead"}, "Fixed": {"Bead", "Other"},
@@ -50,9 +50,9 @@ class TestGulfRules(unittest.TestCase):
 
 		refs = [a[0] for a in ACCESSORIES]
 		self.assertEqual(len(refs), len(set(refs)))
-		self.assertTrue(all(a[2] in ("Meter", "Nos") and a[3] in ("Gasket", "Brush", "Cleat", "Fastener", "Fitting", "Hardware") for a in ACCESSORIES))
-		self.assertTrue(all(a[2] == "Meter" for a in ACCESSORIES if a[3] in ("Gasket", "Brush")))
-		self.assertTrue(all(a[2] == "Nos" for a in ACCESSORIES if a[3] not in ("Gasket", "Brush")))
+		self.assertTrue(all(a[2] in ("Meter", "Nos") and a[3] in ("Gasket", "Brush", "Cleat", "Fastener", "Fitting", "Hardware", "Thermal Strip") for a in ACCESSORIES))
+		self.assertTrue(all(a[2] == "Meter" for a in ACCESSORIES if a[3] in ("Gasket", "Brush", "Thermal Strip")))
+		self.assertTrue(all(a[2] == "Nos" for a in ACCESSORIES if a[3] not in ("Gasket", "Brush", "Thermal Strip")))
 		used = set()
 		for key, rules in RULES.items():
 			for applies_to, _c, lines in rules:
@@ -97,6 +97,15 @@ class TestGulfRules(unittest.TestCase):
 			self.assertEqual({l["profile_code"] for l in lines if l.get("profile_code")}, {"10744", "13212"})
 		by = {r["profile_code"]: r["profile_role"] for r in D.read_rows()}
 		self.assertEqual((by["13212"], by["10744"]), ("Sash", "Frame"))
+
+	def test_montana_interlock_and_dust_proof_profiles(self):
+		by = {r["profile_code"]: r["profile_role"] for r in D.read_rows()}
+		self.assertEqual(by["22153"], "Interlock")
+		montana = {a: lines for a, _c, lines in RULES["Montana TB 120 Sliding"]}
+		self.assertIn("22153", [l.get("profile_code") for l in montana["Sliding Right"]])
+		self.assertNotIn("22153", [l.get("profile_code") for l in montana["Sliding Left"]])
+		self.assertIn("22414", [l.get("profile_code") for l in montana["Frame"]])
+		self.assertIn("10657", [l.get("profile_code") for a, _c, lines in RULES["Sliding 105/125"] if a == "Frame" for l in lines])
 
 	def test_montana_has_fixed_and_mullion_rules(self):
 		applies = {a for a, _c, _l in RULES["Montana TB 120 Sliding"]}

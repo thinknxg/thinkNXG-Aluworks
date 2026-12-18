@@ -119,11 +119,19 @@ class TestNXGProfileMaster(IntegrationTestCase):
 		doc.set("lines", [l for l in doc.lines if l.component_kind != "Accessory"])
 		doc.lines[0].description = "My own wording"
 		doc.save()
-		self.assertGreaterEqual(R.add_accessory_lines(), 10)
+		self.assertGreaterEqual(R.add_accessory_lines(), 11)
 		doc.reload()
 		self.assertEqual(doc.lines[0].description, "My own wording")
-		self.assertEqual(len([l for l in doc.lines if l.component_kind == "Accessory"]), 10)
+		self.assertEqual(len([l for l in doc.lines if l.component_kind == "Accessory"]), 11)
 		self.assertEqual(R.add_accessory_lines(), 0)
+		# a profile line a newer version added (the Montana interlock) is appended when the rule lacks it
+		right = frappe.get_doc("NXG Calculation Rule", frappe.db.get_value("NXG Calculation Rule", {"product_system": "Gulf Montana TB 120 Sliding", "applies_to": "Sliding Right", "disabled": 0}))
+		right.set("lines", [l for l in right.lines if l.profile_code != "22153"])
+		right.save()
+		self.assertEqual(R.add_missing_lines(), 1)
+		right.reload()
+		self.assertIn("22153", [l.profile_code for l in right.lines])
+		self.assertEqual(R.add_missing_lines(), 0)
 
 	def test_profiles_loaded_before_series_existed_get_linked(self):
 		from thinknxg_aluworks.setup import gulf_data as D, gulf_extrusions as G

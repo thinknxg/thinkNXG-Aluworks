@@ -48,6 +48,13 @@ ACCESSORIES = (
 	("SUP-120", "Deflector (Sliding 105/125 and Montana 120)", "Nos", "Fitting"),
 	("SUC-45", "Drainage valve (Hinged 45)", "Nos", "Fitting"),
 	("SUP-45", "Deflector (Hinged 45)", "Nos", "Fitting"),
+	("BRUSH-8MM", "8.0 mm normal brush for interlock 22153 / 22157 and dust proof profiles 22414 and 10657", "Meter", "Brush"),
+	("EPDM-20503-1", "EPDM rubber for interlock profiles 20503 and 22153 (Montana 120)", "Meter", "Gasket"),
+	("GE-G-012", "Inner gasket fixed onto the sash profile (Hinged 45)", "Meter", "Gasket"),
+	("THERMAL-STRIP-16MM", "16 mm polyamide thermal strip (no catalogue reference; Montana 120 and TB 600)", "Meter", "Thermal Strip"),
+	("SCR-60", "Screw B 4.8 x 60 DIN 7981 A2, top fixed frame and door bottom frame", "Nos", "Fastener"),
+	("BEC-22153", "Plastic end cap, top or bottom of interlock profile 22153", "Nos", "Fitting"),
+	("ENDCAP-25592", "Plastic end cap, top or bottom of interlock profile 25592 (TB 105; no catalogue reference)", "Nos", "Fitting"),
 	# corner cleats, pieces
 	("CA-20501", "1.5 mm corner cleat for frame 20501 / 20506", "Nos", "Cleat"),
 	("CA-20503", "2.0 mm corner cleat for sash 20503", "Nos", "Cleat"),

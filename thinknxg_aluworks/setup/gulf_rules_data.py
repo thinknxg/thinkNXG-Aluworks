@@ -37,6 +37,7 @@ RULES = {
 			_p("13009", "W", "1", "45", "Upper frame"),
 			_p("13010", "W", "1", "45", "Lower frame"),
 			_p("13009", "H", "2", "45", "Side frame"),
+			_p("10657", "W", "1", "90", "Dust proof profile"),
 		]),
 		("Vertical Mullion", [], [_p("13012", "CH", "COLS - 1", "90", "Interlock profile")]),
 		("Sliding Left", [("overlap", 40), ("glass_deduction", 62)], [
@@ -92,6 +93,7 @@ RULES = {
 			_p("22193", "W", "1", "90", "Upper cover clip"),
 			_p("22193", "H", "2", "90", "Side cover clip"),
 			_p("22159", "W", "1", "90", "Lower clipping rail"),
+			_p("22414", "W", "1", "90", "Dust proof profile"),
 		]),
 		("Sliding Left", [("overlap", 40), ("glass_deduction", 70)], [
 			_p("20503", "PW + overlap", "2", "45", "Sash horizontal"),
@@ -101,6 +103,7 @@ RULES = {
 		("Sliding Right", [("overlap", 40), ("glass_deduction", 70)], [
 			_p("20503", "PW + overlap", "2", "45", "Sash horizontal"),
 			_p("20503", "PH", "2", "45", "Sash vertical"),
+			_p("22153", "PH", "1", "90", "Interlock profile"),
 			_glass("PW + overlap - glass_deduction", "PH - glass_deduction"),
 		]),
 		# fixed top / side lights (assembly details B2-B5): the light is held between a glass stop on each face
@@ -319,6 +322,7 @@ _EDGE_TRANSOM_M = "(CW - (COLS - 1) * MULLION)"  # the top and bottom edge trans
 _DRAIN = lambda ref_valve, ref_deflector: [_a(ref_valve, "2", "Drainage valve"), _a(ref_deflector, "2", "Deflector")]
 _GLAZING_45 = lambda g: [_a("GE-G-002", _perim(g), "Front glazing gasket"), _a("GE-G-011", _perim(g), "Glazing bead gasket")]
 _MONTANA_SASH = lambda g: [
+	_a("THERMAL-STRIP-16MM", "2 * (2 * (PW + overlap) + 2 * PH) / 1000", "Thermal strips, 2 per sash profile"),
 	_a("CA-20503", "4", "Sash corner cleat"),
 	_a("EPDM-20503-3", _perim(g), "Sealing rubber, outward side"),
 	_a("EPDM-20503-4", _perim(g), "Sealing rubber, inward side"),
@@ -361,6 +365,7 @@ _TB600_CASEMENT = lambda g: _TB600_GLASS(g) + [
 	_a("600.13.005", _SASH_M, "Central gasket on the frame"),
 	_a("600.13.004", _SASH_M, "Contact gasket"),
 	_a("600.13.008", _SASH_M, "Sash rubber"),
+	_a("THERMAL-STRIP-16MM", "2 * (2 * (PW - sash_gap) + 2 * (PH - sash_gap)) / 1000", "Thermal strips, 2 per sash profile"),
 	_a("600.16.040", "1", "Side hung hardware set"),
 	_a("600.16.020", "1", "Handle no. 26"),
 ]
@@ -374,6 +379,9 @@ _HINGED_DOOR_LEAF = lambda g: _GLAZING_45(g) + [
 	_a("HI-45", "3", "Hinge"),
 	_a("HA-45", "1", "Handle"),
 	_a("GE-G-025", "2 * (PW - leaf_gap) / 1000", "Bottom door gasket, both sides"),
+	_a("GE-G-013", "(2 * PH + (PW - leaf_gap)) / 1000", "Outer contact gasket, sides and top"),
+	_a("GE-G-018", "(2 * PH + (PW - leaf_gap)) / 1000", "Central gasket on the frame, sides and top"),
+	_a("GE-G-012", "(2 * PH + (PW - leaf_gap)) / 1000", "Inner gasket on the leaf, sides and top"),
 ]
 _TB600_DOOR_LEAF = lambda g: _TB600_GLASS(g) + [
 	_a("600.16.026", "3", "Hinge"),
@@ -386,22 +394,39 @@ _VENT_HARDWARE = lambda g: [
 ]
 ACCESSORY_LINES = {
 	"Sliding 105/125": {
-		"Frame": lambda g: _DRAIN("SUC-120", "SUP-120"),
+		"Frame": lambda g: _DRAIN("SUC-120", "SUP-120") + [_a("BRUSH-8MM", "W / 1000", "Dust proof profile brush"), _a("SCR-60", "ceil(W / 600)", "Top frame fixing screw, every 600 mm")],
 		"Sliding Left": _SLIDING_105_SASH, "Sliding Right": _SLIDING_105_SASH,
 		"Fixed": _GLAZING_45,
 		"Vertical Mullion": lambda g: [_a("BEC-13012", "COLS - 1", "Interlock bottom end cap"), _a("TEC-13012", "COLS - 1", "Interlock top end cap"), _a("SCR-19", "4 * (COLS - 1)", "Interlock fixing screw")],
 	},
 	"TB 105 Sliding": {
 		"Frame": lambda g: [_a("CA-20517", "4", "Frame corner cleat"), _a("EPDM-20517", _FRAME_M, "Frame rubber gasket")],
-		"Sliding Left": _TB105_SASH, "Sliding Right": _TB105_SASH, "Fixed": _FIXED_RUBBERS,
+		"Sliding Left": _TB105_SASH,
+		"Sliding Right": lambda g: _TB105_SASH(g) + [_a("ENDCAP-25592", "2", "Interlock end caps, top and bottom")],
+		"Fixed": _FIXED_RUBBERS,
 	},
 	"Montana TB 120 Sliding": {
-		"Frame": lambda g: [_a("CA-20501", "4", "Frame corner cleat"), _a("EPDM-20501-1", _FRAME_M, "Frame filler rubber")] + _DRAIN("SUC-120", "SUP-120"),
-		"Sliding Left": _MONTANA_SASH, "Sliding Right": _MONTANA_SASH, "Fixed": _FIXED_RUBBERS,
+		"Frame": lambda g: [
+			_a("CA-20501", "4", "Frame corner cleat"), _a("EPDM-20501-1", _FRAME_M, "Frame filler rubber"),
+			_a("THERMAL-STRIP-16MM", "2 * (2 * W + 2 * H) / 1000", "Thermal strips, 2 per frame profile"),
+			_a("BRUSH-8MM", "W / 1000", "Dust proof profile brush"), _a("SCR-60", "ceil(W / 600)", "Top frame fixing screw, every 600 mm"),
+		] + _DRAIN("SUC-120", "SUP-120"),
+		"Sliding Left": _MONTANA_SASH,
+		"Sliding Right": lambda g: _MONTANA_SASH(g) + [
+			_a("EPDM-20503-1", "PH / 1000", "Interlock rubber"), _a("BRUSH-8MM", "PH / 1000", "Interlock brush"),
+			_a("BEC-22153", "2", "Interlock end caps, top and bottom"), _a("SCR-19", "4", "Interlock fixing screw"),
+		],
+		"Fixed": _FIXED_RUBBERS,
 	},
 	"Hinged 45": {"Casement Left": _HINGED_CASEMENT, "Casement Right": _HINGED_CASEMENT, "Fixed": _GLAZING_45},
-	"TB 600": {"Casement Left": _TB600_CASEMENT, "Casement Right": _TB600_CASEMENT, "Fixed": _TB600_GLASS},
-	"Hinged 45 Door": {"Door Leaf Left": _HINGED_DOOR_LEAF, "Door Leaf Right": _HINGED_DOOR_LEAF, "Fixed": _GLAZING_45},
+	"TB 600": {
+		"Frame": lambda g: [_a("THERMAL-STRIP-16MM", "2 * (2 * W + 2 * H) / 1000", "Thermal strips, 2 per frame profile")],
+		"Casement Left": _TB600_CASEMENT, "Casement Right": _TB600_CASEMENT, "Fixed": _TB600_GLASS,
+	},
+	"Hinged 45 Door": {
+		"Frame": lambda g: [_a("SCR-60", "ceil(W / 600)", "Bottom frame fixing screw, every 600 mm"), _a("SCR-32", "ceil(W / 600)", "Threshold screw, every 600 mm")],
+		"Door Leaf Left": _HINGED_DOOR_LEAF, "Door Leaf Right": _HINGED_DOOR_LEAF, "Fixed": _GLAZING_45,
+	},
 	"TB 600 Door": {"Door Leaf Left": _TB600_DOOR_LEAF, "Door Leaf Right": _TB600_DOOR_LEAF, "Fixed": _TB600_GLASS},
 	"Vortex 70": {
 		"Frame": lambda g: [_a("CW70-RUB-3", f"(2 * H + 2 * {_EDGE_TRANSOM_M}) / 1000", "Edge gasket")],

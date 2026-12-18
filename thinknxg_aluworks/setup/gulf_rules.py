@@ -21,11 +21,12 @@ def _rule_names(key, applies_to):
 
 
 @frappe.whitelist()
-def add_accessory_lines():
-	"""Add the gasket, cleat and hardware lines to rules you already loaded before they had them.
+def add_missing_lines():
+	"""Add the lines a newer version of the rules has and your rules do not yet have.
 
-	Only appends: a rule line you have edited or removed is left alone, and an accessory item the rule already uses is not
-	added again. New rules made by load() already include these lines. Returns how many lines were added.
+	Appends accessory lines whose item the rule does not use, and profile lines whose profile code the rule does not use.
+	A line you have edited is left alone, and nothing is removed. New rules made by load() already include everything.
+	Returns how many lines were added.
 	"""
 	frappe.only_for(("System Manager", "NXG Product Engineer", "Administrator"))
 	ensure_accessories()
@@ -36,17 +37,28 @@ def add_accessory_lines():
 			if not name:
 				continue
 			doc = frappe.get_doc("NXG Calculation Rule", name)
-			have = {l.item for l in doc.lines if l.component_kind == "Accessory"}
+			items = {l.item for l in doc.lines if l.component_kind == "Accessory"}
+			codes = {l.profile_code for l in doc.lines if l.component_kind == "Profile"}
 			before = added
 			for line in lines:
-				if line["component_kind"] == "Accessory" and line["item"] not in have:
-					doc.append("lines", dict(line))
-					have.add(line["item"])
-					added += 1
+				if line["component_kind"] == "Accessory" and line["item"] not in items:
+					items.add(line["item"])
+				elif line["component_kind"] == "Profile" and line["profile_code"] not in codes:
+					codes.add(line["profile_code"])
+				else:
+					continue
+				doc.append("lines", dict(line))
+				added += 1
 			if added > before:
 				doc.save(ignore_permissions=True)
 	frappe.db.commit()
 	return added
+
+
+@frappe.whitelist()
+def add_accessory_lines():
+	"""The name used since 1.38.0; does the same as add_missing_lines."""
+	return add_missing_lines()
 
 
 @frappe.whitelist()
